@@ -205,21 +205,9 @@ rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 
 ---
 
-## 🥃 ФИНАЛЬНОЕ СЛОВО
+## Поддержать проект 💸 (на пиво и нервы)
 
-Я сделал этот инструмент, чтобы ты мог зарабатывать, а не админить. Видишь баг? Пиши. Нравится фича? Пользуйся.
-
-**Удачи в бизнесе.** 👊
-
-  <br>
-  
-### КТО ЮЗАЕТ И НЕ СТАВИТ ЗВЕЗДУ, ТОТ 🐓
-
-  <br>
-  
-### Поддержать проект 💸 (на пиво и нервы)
-
-#### Криптовалюта
+### Криптовалюта
 
 - **USDT (TRC20):** `TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9` 💎
 - **Bitcoin (BTC):** `bc1q235adg3dd4t43jmkpqka0hj305la43md38fc0n` ₿
@@ -234,11 +222,3 @@ rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 [![Star History Chart](https://api.star-history.com/svg?repos=Al3xanderMakunin/vps-manager-tui&type=Date)](https://star-history.com/#Al3xanderMakunin/vps-manager-tui&Date)
 
 </details>
-
-## 🤝 Братва (Контрибьюторы)
-
-Респект всем, кто помогает делать этот инструмент лучше:
-
-<a href="https://github.com/Al3xanderMakunin/vps-manager-tui/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Al3xanderMakunin/vps-manager-tui" />
-</a>
