@@ -17,6 +17,7 @@ type maintenanceView struct {
 }
 
 type systemUpdateResult struct{ err error }
+type aptCacheCleanResult struct{ err error }
 type motdInstallResult struct{ err error }
 type dockerInstallResult struct{ err error }
 
@@ -33,6 +34,8 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 				return runMOTDInstall(m.lang)
 			case "4":
 				return runDockerInstall(m.lang)
+			case "5":
+				return runAPTCacheClean(m.lang)
 			}
 			return runSystemUpdate(m.lang)
 		case "n", "N", "н", "Н", "esc":
@@ -41,7 +44,7 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 		return nil
 	}
 	switch key {
-	case "1", "2", "4":
+	case "1", "2", "4", "5":
 		view.confirming = key
 	case "3":
 		view.status = ""
@@ -60,8 +63,10 @@ func (v *maintenanceView) view(lang language) string {
 		return lang.text("Установить кастомный MOTD на этой машине?\n\nСкрипт с dignezzz.github.io будет запущен с правами root и параметром --force.\n\n[y] Установить  [n/Esc] Отмена", "Install a custom MOTD on this machine?\n\nThe script from dignezzz.github.io will run as root with --force.\n\n[y] Install  [n/Esc] Cancel")
 	case "4":
 		return lang.text("Установить Docker на этой машине?\n\nСкрипт с get.docker.com будет запущен с правами root.\n\n[y] Установить  [n/Esc] Отмена", "Install Docker on this machine?\n\nThe script from get.docker.com will run as root.\n\n[y] Install  [n/Esc] Cancel")
+	case "5":
+		return lang.text("Очистить кэш APT на этой машине?\n\nAPT удалит скачанные архивы пакетов из кэша.\n\n[y] Очистить  [n/Esc] Отмена", "Clear the APT cache on this machine?\n\nAPT will remove downloaded package archives from its cache.\n\n[y] Clear cache  [n/Esc] Cancel")
 	}
-	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n[4] Установить Docker\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n[4] Install Docker\n\nEsc back\n") + terminalText(v.status)
+	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n[4] Установить Docker\n[5] Очистить кэш APT\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n[4] Install Docker\n[5] Clear the APT cache\n\nEsc back\n") + terminalText(v.status)
 }
 
 func runMOTDInstall(lang language) tea.Cmd {
@@ -100,20 +105,21 @@ printf '%s\n' "$script" | /bin/sh`
 	return tea.ExecProcess(cmd, complete)
 }
 
-type aptUpdate struct {
+type aptOperation struct {
 	aptPath  string
+	steps    []string
 	sudoPath string
 	stdin    io.Reader
 	stdout   io.Writer
 	stderr   io.Writer
 }
 
-func (u *aptUpdate) SetStdin(r io.Reader)  { u.stdin = r }
-func (u *aptUpdate) SetStdout(w io.Writer) { u.stdout = w }
-func (u *aptUpdate) SetStderr(w io.Writer) { u.stderr = w }
+func (u *aptOperation) SetStdin(r io.Reader)  { u.stdin = r }
+func (u *aptOperation) SetStdout(w io.Writer) { u.stdout = w }
+func (u *aptOperation) SetStderr(w io.Writer) { u.stderr = w }
 
-func (u *aptUpdate) Run() error {
-	for _, step := range []string{"update", "upgrade", "full-upgrade", "autoremove", "autoclean"} {
+func (u *aptOperation) Run() error {
+	for _, step := range u.steps {
 		args := []string{step}
 		if step == "update" {
 			args = append(args, "-o", "APT::Update::Error-Mode=any")
@@ -134,10 +140,21 @@ func (u *aptUpdate) Run() error {
 }
 
 func runSystemUpdate(lang language) tea.Cmd {
-	complete := func(err error) tea.Msg { return systemUpdateResult{err: err} }
+	return runAPT(lang, []string{"update", "upgrade", "full-upgrade", "autoremove", "autoclean"}, func(err error) tea.Msg {
+		return systemUpdateResult{err: err}
+	})
+}
+
+func runAPTCacheClean(lang language) tea.Cmd {
+	return runAPT(lang, []string{"clean"}, func(err error) tea.Msg {
+		return aptCacheCleanResult{err: err}
+	})
+}
+
+func runAPT(lang language, steps []string, complete tea.ExecCallback) tea.Cmd {
 	if runtime.GOOS != "linux" {
 		return func() tea.Msg {
-			return complete(errors.New(lang.text("обновление APT доступно на Linux", "APT updates are available on Linux")))
+			return complete(errors.New(lang.text("операции APT доступны на Linux", "APT operations are available on Linux")))
 		}
 	}
 	path, err := exec.LookPath("/usr/bin/apt-get")
@@ -146,14 +163,14 @@ func runSystemUpdate(lang language) tea.Cmd {
 			return complete(errors.New(lang.text("apt-get не найден", "apt-get was not found")))
 		}
 	}
-	update := &aptUpdate{aptPath: path}
+	operation := &aptOperation{aptPath: path, steps: steps}
 	if os.Geteuid() != 0 {
-		update.sudoPath, err = exec.LookPath("/usr/bin/sudo")
+		operation.sudoPath, err = exec.LookPath("/usr/bin/sudo")
 		if err != nil {
 			return func() tea.Msg {
-				return complete(errors.New(lang.text("для обновления нужны права root или sudo", "updating requires root or sudo")))
+				return complete(errors.New(lang.text("для операций APT нужны права root или sudo", "APT operations require root or sudo")))
 			}
 		}
 	}
-	return tea.Exec(update, complete)
+	return tea.Exec(operation, complete)
 }

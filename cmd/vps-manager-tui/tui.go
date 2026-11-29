@@ -189,6 +189,15 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.maintenance.status = m.lang.text("Обновление завершено", "Update complete")
 		}
 		return m, nil
+	case aptCacheCleanResult:
+		if m.maintenance != nil {
+			if msg.err != nil {
+				m.maintenance.status = fmt.Sprintf(m.lang.text("Не удалось очистить кэш APT — %v", "Could not clear the APT cache — %v"), msg.err)
+			} else {
+				m.maintenance.status = m.lang.text("Кэш APT очищен", "APT cache cleared")
+			}
+		}
+		return m, nil
 	case dockerInstallResult:
 		if m.maintenance == nil {
 			return m, nil

@@ -16,18 +16,22 @@ func TestAPTUpdate(t *testing.T) {
 	}
 	for _, tt := range []struct {
 		name     string
+		steps    []string
 		failStep string
 		want     string
 	}{
 		{
-			name: "success",
-			want: "update -o APT::Update::Error-Mode=any\nupgrade\nfull-upgrade\nautoremove\nautoclean\n",
+			name:  "success",
+			steps: []string{"update", "upgrade", "full-upgrade", "autoremove", "autoclean"},
+			want:  "update -o APT::Update::Error-Mode=any\nupgrade\nfull-upgrade\nautoremove\nautoclean\n",
 		},
 		{
 			name:     "stops on failure",
+			steps:    []string{"update", "upgrade"},
 			failStep: "update",
 			want:     "update -o APT::Update::Error-Mode=any\n",
 		},
+		{name: "cache clean only", steps: []string{"clean"}, want: "clean\n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("VPS_TEST_APT_FAIL_STEP", tt.failStep)
@@ -37,7 +41,7 @@ func TestAPTUpdate(t *testing.T) {
 				t.Fatal(err)
 			}
 			var commands bytes.Buffer
-			update := aptUpdate{aptPath: path, stdout: io.Discard, stderr: &commands}
+			update := aptOperation{aptPath: path, steps: tt.steps, stdout: io.Discard, stderr: &commands}
 			err := update.Run()
 			if tt.failStep == "" && err != nil {
 				t.Fatal(err)
