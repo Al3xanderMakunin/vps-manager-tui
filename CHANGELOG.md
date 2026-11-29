@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v2.1.0...v2.2.0) (2026-11-29)
+
+
+### Features
+
+* добавить переход в подкаталоги анализатора диска ([98f1ac8](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/98f1ac88c5600ac92dbefc1225577afdbc433946))
+* перенести анализатор диска в Go ([dd43a2e](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/dd43a2e058b2ba2b8de9c5ac9783c6d5d3a952f0))
+
 ## [2.1.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v2.0.0...v2.1.0) (2026-11-29)
 
 
