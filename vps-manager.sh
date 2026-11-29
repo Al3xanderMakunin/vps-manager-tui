@@ -219,9 +219,7 @@ show_main_menu() {
                 printf_critical_warning "🔥 ЕСТЬ КРИТИЧЕСКИЕ ОБНОВЛЕНИЯ БЕЗОПАСНОСТИ ($pending_mig)!"
             fi
         fi
-        
-        printf "\n%s\n\n" "Чё делать будем, босс?"
-        
+
         # 1. Рендерим все пункты меню из 'main'
         render_menu_items "main"
 
