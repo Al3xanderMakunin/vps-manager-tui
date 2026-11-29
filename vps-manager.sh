@@ -372,12 +372,7 @@ show_main_menu() {
                     show_support_page
                     ;;
                 q|Q)
-                    if [ "${SKYNET_MODE:-0}" -eq 1 ]; then
-                        exit 0
-                    else
-                        echo "Был рад помочь. Не обосрись. 🥃"
-                        exit 0
-                    fi
+                    exit 0
                     ;;
                 *)
                     printf_error "Нет такого пункта."
