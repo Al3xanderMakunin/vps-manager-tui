@@ -364,7 +364,7 @@ def create_app(config_path: str = "config/gateway.yml") -> FastAPI:
                 text_body = body_content.decode("utf-8", errors="ignore")
                 body_content = _obfuscate_return_in_text(text_body, public_domain).encode("utf-8")
 
-        # ── CSS-инъекция для Bedolaga-Cabinet ──────────────────────────────
+        # ── CSS-инъекция для веб-кабинета ──────────────────────────────
         # Проблема: React/Next.js рендерит описания тарифов как текстовый узел
         # в <p>. Браузер по HTML-стандарту схлопывает \n в пробел.
         # Решение: white-space:pre-line — уважает \n, схлопывает пробелы.
@@ -373,7 +373,7 @@ def create_app(config_path: str = "config/gateway.yml") -> FastAPI:
         if is_html and b"</head>" in body_content:
             _CABINET_CSS = (
                 b"<style>"
-                # Описания тарифов в Bedolaga-Cabinet (Tailwind-классы)
+                # Описания тарифов в веб-кабинета (Tailwind-классы)
                 b"p.text-xs{white-space:pre-line}"
                 b".text-xs.text-dark-400{white-space:pre-line}"
                 b".text-dark-400.text-xs{white-space:pre-line}"

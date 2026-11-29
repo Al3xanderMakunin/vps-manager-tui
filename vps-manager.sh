@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================ #
-# ==      ИНСТРУМЕНТ «РЕШАЛА» v3.134                        == #
+# ==      ИНСТРУМЕНТ «VPS Manager» v3.134                        == #
 # ============================================================ #
 #
 # Точка входа. Этот скрипт — прораб. Он только отдаёт команды
@@ -8,7 +8,7 @@
 #
 # @menu.manifest
 #
-# @item( main | d | 🗑️  Снести Решалу | _reshala_uninstall_wrapper | 90 | 90 | Удаляет все файлы и конфигурацию Решалы. )
+# @item( main | d | 🗑️  Снести VPS Manager | _vps_manager_uninstall_wrapper | 90 | 90 | Удаляет все файлы и конфигурацию VPS Manager. )
 #
 
 set -uo pipefail
@@ -33,10 +33,10 @@ readonly VERSION="v3.134"
 # ============================================================ #
 
 # Загружаем конфигурацию
-if [ -f "${SCRIPT_DIR}/config/reshala.conf" ]; then
-    source "${SCRIPT_DIR}/config/reshala.conf"
+if [ -f "${SCRIPT_DIR}/config/vps-manager.conf" ]; then
+    source "${SCRIPT_DIR}/config/vps-manager.conf"
 else
-    echo "[FATAL ERROR] Configuration file config/reshala.conf not found."
+    echo "[FATAL ERROR] Configuration file config/vps-manager.conf not found."
     exit 1
 fi
 
@@ -73,7 +73,7 @@ fi
 
 # Это функции-обертки для действий, определенных в манифесте
 # этого файла. Они позволяют вызывать логику из других модулей.
-_reshala_uninstall_wrapper() {
+_vps_manager_uninstall_wrapper() {
     run_module core/self_update uninstall_script
 }
 
@@ -120,8 +120,8 @@ show_support_page() {
     local SHOW_TON=0
     local SHOW_PLATEGA=0     # По умолчанию скрыто, как ты просил
     local SHOW_TRIBUT=1      # Донат через Tribut (Telegram)
-    local SHOW_GROUP=1       # Группа ТГ Решалы
-    local SHOW_SITE=1        # Сайт Решалы
+    local SHOW_DISCUSSIONS=1       # Обсуждения VPS Manager
+    local SHOW_SITE=1        # Сайт VPS Manager
     
     # === НАСТРОЙКИ (Просто поменяй значения ниже) ===
     local DON_USDT_ADDR="TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9" 
@@ -130,18 +130,12 @@ show_support_page() {
     local DON_PLATEGA_URL="https://platega.com/secret"
     local DON_TRIBUT_URL="https://t.me/tribute/app?startapp=dxrn"
     
-    local LINK_GROUP_URL="https://t.me/reshala_prod"
-    local LINK_SITE_URL="https://github.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga"
+    local LINK_DISCUSSIONS_URL="${REPO_URL}/discussions"
+    local LINK_SITE_URL="${REPO_URL}"
     # ========================================================
 
     clear
-    # Логотип РЕШАЛА с градиентом
-    echo -e "  ${C_CYAN}  ██████╗ ███████╗███████╗██╗  ██╗ █████╗ ██╗      █████╗ ${C_RESET}"
-    echo -e "  ${C_CYAN}  ██╔══██╗██╔════╝██╔════╝██║  ██║██╔══██╗██║     ██╔══██╗${C_RESET}"
-    echo -e "  ${C_BLUE}  ██████╔╝█████╗  ███████╗███████║███████║██║     ███████║${C_RESET}"
-    echo -e "  ${C_BLUE}  ██╔══██╗██╔══╝  ╚════██║██╔══██║██╔══██║██║     ██╔══██║${C_RESET}"
-    echo -e "  ${C_RED}  ██║  ██║███████╗███████║██║  ██║██║  ██║███████╗██║  ██║${C_RESET}"
-    echo -e "  ${C_RED}  ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝${C_RESET}"
+    echo -e "  ${C_CYAN}${C_BOLD}VPS Manager${C_RESET}"
     echo
     echo -e "           ${C_BOLD}${C_WHITE}от ${C_YELLOW}DonMatteo${C_WHITE} с любовью блять!${C_RESET}"
     echo
@@ -181,15 +175,15 @@ show_support_page() {
         echo -e "  ${C_MAGENTA}║${C_RESET}"
     fi
 
-    if [[ "$SHOW_GROUP" == "1" || "$SHOW_SITE" == "1" ]]; then
+    if [[ "$SHOW_DISCUSSIONS" == "1" || "$SHOW_SITE" == "1" ]]; then
         echo -e "  ${C_MAGENTA}╠═════════════════════════════════════════════════════════════════╗${C_RESET}"
         echo -e "  ${C_MAGENTA}║${C_RESET}  ${C_YELLOW}🔗 ПОЛЕЗНЫЕ ССЫЛКИ:${C_RESET}"
         echo -e "  ${C_MAGENTA}╠═════════════════════════════════════════════════════════════════╝${C_RESET}"
         echo -e "  ${C_MAGENTA}║${C_RESET}"
         
-        if [[ "$SHOW_GROUP" == "1" ]]; then
-            echo -e "  ${C_MAGENTA}║${C_RESET}  ${C_GREEN}🚀 Группа ТГ Решалы:${C_RESET}"
-            _printf_link "✈️ Вступить в сообщество" "${LINK_GROUP_URL}" "${C_CYAN}"
+        if [[ "$SHOW_DISCUSSIONS" == "1" ]]; then
+            echo -e "  ${C_MAGENTA}║${C_RESET}  ${C_GREEN}🚀 Обсуждения VPS Manager:${C_RESET}"
+            _printf_link "💬 Открыть обсуждения на GitHub" "${LINK_DISCUSSIONS_URL}" "${C_CYAN}"
             echo -e "  ${C_MAGENTA}║${C_RESET}"
         fi
 
@@ -209,7 +203,7 @@ show_support_page() {
 # Главное меню
 show_main_menu() {
     # Перехватываем Ctrl+C только в главном меню, чтобы вывести сообщение
-    trap 'printf "\n%b\n" "Для выхода из Решалы используй [q]." >&2' SIGINT
+    trap 'printf "\n%b\n" "Для выхода из VPS Manager используй [q]." >&2' SIGINT
 
     while true; do
         run_module ui/dashboard show
@@ -235,7 +229,7 @@ show_main_menu() {
 
         # 3. Обрабатываем специальные, контекстно-зависимые пункты
         if [[ ${UPDATE_AVAILABLE:-0} -eq 1 ]]; then
-            printf_menu_option "u" "‼️ ОБНОВИТЬ РЕШАЛУ ‼️" "${C_BOLD}${C_YELLOW}"
+            printf_menu_option "u" "‼️ ОБНОВИТЬ VPS Manager ‼️" "${C_BOLD}${C_YELLOW}"
         fi
 
         # Пункт меню для миграций (динамический)
@@ -248,7 +242,7 @@ show_main_menu() {
         if [ "${SKYNET_MODE:-0}" -eq 1 ]; then
             printf_menu_option "q" "🔙 ВЕРНУТЬСЯ В ЦУП" "${C_CYAN}"
         else
-            printf_menu_option "q" "🚪 Выйти из решалы" "${C_CYAN}"
+            printf_menu_option "q" "🚪 Выйти из VPS Manager" "${C_CYAN}"
         fi
 
         # Кнопка поддержки (Стильно и заметно)
@@ -412,10 +406,10 @@ main() {
         exit 0
     fi
 
-    log "Запуск фреймворка Решала ${VERSION}"
+    log "Запуск фреймворка VPS Manager ${VERSION}"
     run_module core/self_update check_for_updates
 
-    # Автоматическое восстановление конфига и сертификатов Bedolaga при запуске / после обновлений
+    # Автоматическое восстановление конфига и сертификатов VPS Manager при запуске / после обновлений
     if [[ -f "${SCRIPT_DIR}/modules/vpn_gateway/menu.sh" ]]; then
         run_module vpn_gateway/menu _vgw_auto_restore_on_boot 2>/dev/null || true
     fi

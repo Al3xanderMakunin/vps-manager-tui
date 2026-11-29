@@ -1,12 +1,12 @@
 #!/bin/bash
 # ============================================================ #
-# ==        VPN GATEWAY MODULE: ДЛЯ RESHALA-ECOSYSTEM        == #
+# ==        VPN GATEWAY MODULE: ДЛЯ VPS Manager        == #
 # ============================================================ #
 #
 # Упрощенное и автоматизированное меню управления лендингом/gateway.
 #
 # @menu.manifest
-# @item( main | g | 🛡️ Маскировщик лендинга Bedolaga ${C_CYAN}(быстрый мастер)${C_RESET} | show_vpn_gateway_menu | 55 | 3 | Единый мастер настройки для маскировки лендинга Bedolaga. )
+# @item( main | g | 🛡️ Маскировщик лендинга VPS Manager ${C_CYAN}(быстрый мастер)${C_RESET} | show_vpn_gateway_menu | 55 | 3 | Единый мастер настройки для маскировки лендинга VPS Manager. )
 # @item( vpn_gateway | 1 | 🚀 Мастер: первичная настройка | vgw_install_wizard | 10 | 1 | Запрашивает параметры, обновляет конфиг и поднимает стек. )
 # @item( vpn_gateway | 2 | 🔁 Мастер: изменить параметры | vgw_reconfigure_wizard | 20 | 1 | Обновляет quick_setup и перезапускает шлюз с nginx. )
 # @item( vpn_gateway | 3 | ♻️ Перезапуск стека (анти-502) | vgw_run | 30 | 1 | Пересоздаёт контейнеры шлюза и перезапускает nginx. )
@@ -97,12 +97,12 @@ _vgw_cfg_file()    { echo "$(_vgw_project_dir)/config/gateway.yml"; }
 
 # ══════════════════════════════════════════════════════════════════
 # Персистентное хранилище — вне git, git pull не трогает
-# Путь: /etc/reshala-bedolaga/
+# Путь: /etc/vps-manager-gateway/
 #   gateway.yml        — конфиг шлюза
 #   certs/fullchain.pem — TLS сертификат
 #   certs/privkey.pem   — приватный ключ
 # ══════════════════════════════════════════════════════════════════
-_VGW_PERSIST_DIR="/etc/reshala-bedolaga"
+_VGW_PERSIST_DIR="/etc/vps-manager-gateway"
 _VGW_PERSIST_CERTS_DIR="${_VGW_PERSIST_DIR}/certs"
 
 _vgw_cfg_backup_file()  { echo "${_VGW_PERSIST_DIR}/gateway.yml"; }
@@ -195,7 +195,7 @@ PY
 }
 
 # ── Сертификаты ───────────────────────────────────────────────────
-# Сохраняет сертификаты в /etc/reshala-bedolaga/certs/<domain>/ после выпуска/продления
+# Сохраняет сертификаты в /etc/vps-manager-gateway/certs/<domain>/ после выпуска/продления
 _vgw_certs_save_persistent() {
     local domain; domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
     [[ -n "$domain" && "$domain" != "vpn.example.com" ]] || return 0
@@ -385,7 +385,7 @@ if isinstance(landing, dict) and isinstance(landing.get('pages'), list) and land
 p.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
 print('ok')
 PY2
-    # Сохраняем копию в персистентное хранилище (/etc/bedolaga/) — не зависит от git
+    # Сохраняем копию в персистентное хранилище (/etc/vps-manager/) — не зависит от git
     _vgw_cfg_save_persistent
 }
 
@@ -480,7 +480,7 @@ show_vpn_gateway_menu() {
     enable_graceful_ctrlc
     while true; do
         clear
-        menu_header "🛡️ Маскировщик лендинга Bedolaga" 64 "${C_CYAN}"
+        menu_header "🛡️ Маскировщик лендинга VPS Manager" 64 "${C_CYAN}"
         # Автовосстановление конфига и сертификатов если git pull их удалил
         _vgw_cfg_restore_if_needed
         _vgw_certs_restore_if_needed
@@ -1045,10 +1045,10 @@ _vgw_detect_cert_source() {
     local domain; domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
     local domain_backup=""
     if [[ -n "$domain" ]]; then
-        domain_backup="/etc/reshala-bedolaga/certs/${domain}/fullchain.pem"
+        domain_backup="/etc/vps-manager-gateway/certs/${domain}/fullchain.pem"
     fi
-    if [[ -f "${live_certs_dir}/fullchain.pem" || ( -n "$domain_backup" && -f "$domain_backup" ) || -f /etc/reshala-bedolaga/certs/fullchain.pem ]]; then
-        echo "reshala:${live_certs_dir}:/etc/nginx/certs"
+    if [[ -f "${live_certs_dir}/fullchain.pem" || ( -n "$domain_backup" && -f "$domain_backup" ) || -f /etc/vps-manager-gateway/certs/fullchain.pem ]]; then
+        echo "vps-manager:${live_certs_dir}:/etc/nginx/certs"
         return 0
     fi
     echo "none"
@@ -1118,7 +1118,7 @@ PY
     fi
     cat <<NGINXCONF
 # ================================================================
-# BEDOLAGA LANDING GATEWAY — proxy_pass конфиг
+# VPS Manager LANDING GATEWAY — proxy_pass конфиг
 # Домен:     ${domain}
 # Дополнительные домены: ${add_domains:-нет}
 # Gateway:   ${upstream_host}:${gw_port}
@@ -1166,7 +1166,7 @@ ${ssl_block}
 NGINXCONF
 }
 
-# Сохраняет данные об инжектированном nginx-конфиге в /etc/reshala-bedolaga/
+# Сохраняет данные об инжектированном nginx-конфиге в /etc/vps-manager-gateway/
 _vgw_prepare_monolith_certs() {
     local domain="$1"
     local persist_certs_dir; persist_certs_dir="$(_vgw_certs_dir)"
@@ -1258,8 +1258,8 @@ _vgw_detect_show_plan() {
             ;;
     esac
 
-    if [[ "$csrc" == "certwarden"* && "$CSRC_EFFECTIVE" == "reshala" ]]; then
-        echo -e "  ${C}║${E}  SSL:        ${G}certwarden -> Let's Encrypt (reshala)${E} ${W}(не совпадает домен!)${E}"
+    if [[ "$csrc" == "certwarden"* && "$CSRC_EFFECTIVE" == "vps-manager" ]]; then
+        echo -e "  ${C}║${E}  SSL:        ${G}certwarden -> Let's Encrypt (vps-manager)${E} ${W}(не совпадает домен!)${E}"
     else
         echo -e "  ${C}║${E}  SSL:        ${G}${CSRC_EFFECTIVE}${E}"
     fi
@@ -1287,14 +1287,14 @@ _vgw_detect_show_plan() {
         docker:conf.d:*)
             if [[ "$VOLUME_NEEDED" == "0" && ( "$CSRC_EFFECTIVE" == "certwarden" || "$CSRC_EFFECTIVE" == "letsencrypt" ) ]]; then
                 echo -e "  ${C}║${E}  1. ${G}Сертификаты уже смонтированы (${CSRC_EFFECTIVE})${E}"
-                echo -e "  ${C}║${E}  2. Создать ${G}${cpath}/80-bedolaga.conf${E}"
+                echo -e "  ${C}║${E}  2. Создать ${G}${cpath}/80-vps-manager.conf${E}"
                 echo -e "  ${C}║${E}  3. docker exec ${cname} nginx -t && nginx -s reload"
             else
                 echo -e "  ${C}║${E}  1. Найти docker-compose.yml контейнера ${G}${cname}${E}"
                 echo -e "  ${C}║${E}  2. ${G}Автоматически добавить volume сертификатов${E}"
                 echo -e "     ${G}${VOLUME_HOST:-$(_vgw_certs_dir)}:${VOLUME_CONT:-/etc/nginx/certs}:ro${E}"
                 echo -e "  ${C}║${E}  3. Перезапустить контейнер ${G}${cname}${E}"
-                echo -e "  ${C}║${E}  4. Создать ${G}${cpath}/80-bedolaga.conf${E}"
+                echo -e "  ${C}║${E}  4. Создать ${G}${cpath}/80-vps-manager.conf${E}"
                 echo -e "  ${C}║${E}  5. docker exec ${cname} nginx -t && nginx -s reload"
             fi
             echo -e "  ${C}║${E}  Gateway на порту ${G}${gport}${E}"
@@ -1302,14 +1302,14 @@ _vgw_detect_show_plan() {
         docker:templates:*)
             if [[ "$VOLUME_NEEDED" == "0" && ( "$CSRC_EFFECTIVE" == "certwarden" || "$CSRC_EFFECTIVE" == "letsencrypt" ) ]]; then
                 echo -e "  ${C}║${E}  1. ${G}Сертификаты уже смонтированы (${CSRC_EFFECTIVE})${E}"
-                echo -e "  ${C}║${E}  2. Создать шаблон ${G}${cpath}/80-bedolaga.conf.template${E}"
+                echo -e "  ${C}║${E}  2. Создать шаблон ${G}${cpath}/80-vps-manager.conf.template${E}"
                 echo -e "  ${C}║${E}  3. Запустить envsubst и перезагрузить Nginx"
             else
                 echo -e "  ${C}║${E}  1. Найти docker-compose.yml контейнера ${G}${cname}${E}"
                 echo -e "  ${C}║${E}  2. ${G}Автоматически добавить volume сертификатов${E}"
                 echo -e "     ${G}${VOLUME_HOST:-$(_vgw_certs_dir)}:${VOLUME_CONT:-/etc/nginx/certs}:ro${E}"
                 echo -e "  ${C}║${E}  3. Перезапустить контейнер ${G}${cname}${E}"
-                echo -e "  ${C}║${E}  4. Создать шаблон ${G}${cpath}/80-bedolaga.conf.template${E}"
+                echo -e "  ${C}║${E}  4. Создать шаблон ${G}${cpath}/80-vps-manager.conf.template${E}"
                 echo -e "  ${C}║${E}  5. Запустить envsubst и Nginx reload"
             fi
             echo -e "  ${C}║${E}  Gateway на порту ${G}${gport}${E}"
@@ -1334,7 +1334,7 @@ _vgw_detect_show_plan() {
 
 # ══════════════════════════════════════════════════════════════════
 # Разрешает реальные пути к SSL-сертификатам внутри контейнера
-# с учётом csrc (certwarden / letsencrypt / reshala / none)
+# с учётом csrc (certwarden / letsencrypt / vps-manager / none)
 # и public_domain (домен лендинга).
 #
 # Аргументы:
@@ -1402,38 +1402,38 @@ _vgw_resolve_ssl_paths() {
                 CSRC_EFFECTIVE="certwarden"
             else
                 # ❌ certwarden для ДРУГОГО домена (donmatteo.monster ≠ lendinghello.mooo.com)
-                # → Используем наши reshala/acme сертификаты для public_domain
+                # → Используем наши vps-manager/acme сертификаты для public_domain
                 warn "certwarden смонтирован для домена '${cw_domain}',"
                 warn "  а домен лендинга '${public_domain:-?}' — это другой домен."
-                warn "  Переключаюсь на наши reshala-сертификаты (Let's Encrypt / ACME)."
+                warn "  Переключаюсь на наши vps-manager-сертификаты (Let's Encrypt / ACME)."
                 CERT="/etc/nginx/certs/fullchain.pem"
                 KEY="/etc/nginx/certs/privkey.pem"
                 VOLUME_NEEDED="1"
                 VOLUME_HOST="$(_vgw_certs_dir)"
                 VOLUME_CONT="/etc/nginx/certs"
-                CSRC_EFFECTIVE="reshala"
+                CSRC_EFFECTIVE="vps-manager"
                 # Проверяем что наши сертификаты уже существуют
                 _vgw_check_our_certs_exist "$public_domain"
             fi
             ;;
         letsencrypt)
-            # LE смонтирован в контейнер — используем наши reshala-сертификаты
+            # LE смонтирован в контейнер — используем наши vps-manager-сертификаты
             # т.к. LE live/<domain>/... требует знать точное имя домена внутри контейнера
             CERT="/etc/nginx/certs/fullchain.pem"
             KEY="/etc/nginx/certs/privkey.pem"
             VOLUME_NEEDED="1"
             VOLUME_HOST="$(_vgw_certs_dir)"
             VOLUME_CONT="/etc/nginx/certs"
-            CSRC_EFFECTIVE="reshala"
+            CSRC_EFFECTIVE="vps-manager"
             _vgw_check_our_certs_exist "$public_domain"
             ;;
-        reshala)
+        vps-manager)
             CERT="/etc/nginx/certs/fullchain.pem"
             KEY="/etc/nginx/certs/privkey.pem"
             VOLUME_NEEDED="1"
             VOLUME_HOST="$(_vgw_certs_dir)"
             VOLUME_CONT="/etc/nginx/certs"
-            CSRC_EFFECTIVE="reshala"
+            CSRC_EFFECTIVE="vps-manager"
             _vgw_check_our_certs_exist "$public_domain"
             ;;
         none|*)
@@ -1487,7 +1487,7 @@ _vgw_check_our_certs_exist() {
     if [[ ! -f "$cert_file" || ! -s "$cert_file" || ! -f "$key_file" || ! -s "$key_file" ]]; then
         # Пробуем найти существующие валидные сертификаты в других местах перед тем как создавать self-signed
         local found_valid="0"
-        for p_dir in "/etc/letsencrypt/live/${domain}" "/etc/reshala-bedolaga/certs/${domain}" "${certs_dir}/../letsencrypt/live/${domain}"; do
+        for p_dir in "/etc/letsencrypt/live/${domain}" "/etc/vps-manager-gateway/certs/${domain}" "${certs_dir}/../letsencrypt/live/${domain}"; do
             if [[ -f "${p_dir}/fullchain.pem" && -f "${p_dir}/privkey.pem" ]]; then
                 if ! _vgw_is_cert_self_signed "${p_dir}/fullchain.pem"; then
                     info "Найден существующий валидный сертификат в ${p_dir}. Копирую..."
@@ -1927,10 +1927,10 @@ PY
 
         docker:conf.d|docker:conf.d:*|docker:templates|docker:templates:*)
             local is_templates=0
-            local conf_file_name="80-bedolaga.conf"
+            local conf_file_name="80-vps-manager.conf"
             if [[ "$ntype" == "docker:templates"* ]]; then
                 is_templates=1
-                conf_file_name="80-bedolaga.conf.template"
+                conf_file_name="80-vps-manager.conf.template"
             fi
             local conf_host="${cpath}/${conf_file_name}"
 
@@ -2073,7 +2073,7 @@ PY
             # ── Шаг 3: Проверяем конфиг nginx внутри контейнера ─
             if [[ "$is_templates" -eq 1 ]]; then
                 # Компилируем шаблон внутри контейнера с заменой переменных (для корректной проверки и немедленного подхвата)
-                docker exec "$cname" sh -c "envsubst < /etc/nginx/templates/80-bedolaga.conf.template > /etc/nginx/conf.d/80-bedolaga.conf" || {
+                docker exec "$cname" sh -c "envsubst < /etc/nginx/templates/80-vps-manager.conf.template > /etc/nginx/conf.d/80-vps-manager.conf" || {
                     printf_error "Не удалось скомпилировать шаблон в контейнере!"; rm -f "$conf_host"; return 1
                 }
             fi
@@ -2088,7 +2088,7 @@ PY
                 docker logs "$cname" 2>&1 | tail -n 30 | sed 's/^/  /'
                 rm -f "$conf_host"
                 if [[ "$is_templates" -eq 1 ]]; then
-                    docker exec "$cname" rm -f "/etc/nginx/conf.d/80-bedolaga.conf" 2>/dev/null
+                    docker exec "$cname" rm -f "/etc/nginx/conf.d/80-vps-manager.conf" 2>/dev/null
                 fi
                 # Восстанавливаем backup docker-compose.yml если он был создан
                 local compose_file; compose_file=$(_vgw_find_compose_file "$cname")
@@ -2173,7 +2173,7 @@ with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
 
 # Check if already injected
 target_server_name_line = f"        server_name {domains_space};"
-if f"# BEDOLAGA LANDING - AUTOMATICALLY INJECTED" in content and target_server_name_line in content:
+if f"# VPS Manager LANDING - AUTOMATICALLY INJECTED" in content and target_server_name_line in content:
     map_match = re.search(r'map\s+\$ssl_preread_server_name\s+\$route_to\s*\{([^}]*)\}', content)
     if map_match:
         map_content = map_match.group(1)
@@ -2184,7 +2184,7 @@ if f"# BEDOLAGA LANDING - AUTOMATICALLY INJECTED" in content and target_server_n
 # Define the new server block content
 server_block = f'''
     # ==========================================================================
-    # BEDOLAGA LANDING - AUTOMATICALLY INJECTED
+    # VPS Manager LANDING - AUTOMATICALLY INJECTED
     # ==========================================================================
     server {{
         listen 80;
@@ -2243,8 +2243,8 @@ server_block = f'''
     }}
 '''
 
-# 1. Clean up any existing Bedolaga server blocks
-injected_comment = "# BEDOLAGA LANDING - AUTOMATICALLY INJECTED"
+# 1. Clean up any existing VPS Manager server blocks
+injected_comment = "# VPS Manager LANDING - AUTOMATICALLY INJECTED"
 comment_idx = content.find(injected_comment)
 if comment_idx != -1:
     block_start = content.rfind("# ===", 0, comment_idx)
@@ -2263,7 +2263,7 @@ if not map_match:
     sys.exit(1)
 
 map_block = map_match.group(1)
-map_block_clean = re.sub(r'\s*#\s*BEDOLAGA_MAP_START.*#\s*BEDOLAGA_MAP_END', '', map_block, flags=re.DOTALL)
+map_block_clean = re.sub(r'\s*#\s*VPS_MANAGER_MAP_START.*#\s*VPS_MANAGER_MAP_END', '', map_block, flags=re.DOTALL)
 
 lines = []
 for line in map_block_clean.splitlines():
@@ -2271,10 +2271,10 @@ for line in map_block_clean.splitlines():
         lines.append(line)
 map_block_clean = '\n'.join(lines)
 
-map_entries = ["    # BEDOLAGA_MAP_START"]
+map_entries = ["    # VPS_MANAGER_MAP_START"]
 for dom in all_domains:
     map_entries.append(f"    {dom}    unix:/dev/shm/nginx_http.sock;")
-map_entries.append("    # BEDOLAGA_MAP_END")
+map_entries.append("    # VPS_MANAGER_MAP_END")
 
 brace_idx = map_block_clean.find('{')
 if brace_idx == -1:
@@ -2437,13 +2437,13 @@ PY
             fi
 
             # ── Шаг 2: Инжект конфига через docker cp ───────────
-            local tmp_conf="/tmp/_bedolaga_${domain}.conf"
+            local tmp_conf="/tmp/_vps-manager_${domain}.conf"
             local new_conf_content
             new_conf_content=$(_vgw_nginx_generate_conf "$domain" "$gport" "$CERT" "$KEY" "$csrc" "$cname")
 
             local config_changed="1"
             local current_content
-            current_content=$(docker exec "$cname" cat "/etc/nginx/conf.d/80-bedolaga.conf" 2>/dev/null || echo "")
+            current_content=$(docker exec "$cname" cat "/etc/nginx/conf.d/80-vps-manager.conf" 2>/dev/null || echo "")
             if [[ -n "$current_content" ]]; then
                 local current_clean; current_clean=$(echo "$current_content" | grep -v "# Создан:")
                 local new_clean; new_clean=$(echo "$new_conf_content" | grep -v "# Создан:")
@@ -2473,16 +2473,16 @@ PY
 
             if [[ "$config_changed" == "0" && "$is_self_signed_pre" -eq 0 ]]; then
                 ok "Конфигурация Nginx внутри контейнера ${cname} уже актуальна и не изменилась — перезапуск не требуется."
-                _vgw_nginx_injection_save "docker:nginx" "/etc/nginx/conf.d/80-bedolaga.conf" "$domain"
+                _vgw_nginx_injection_save "docker:nginx" "/etc/nginx/conf.d/80-vps-manager.conf" "$domain"
                 return 0
             fi
 
             echo "$new_conf_content" > "$tmp_conf"
-            docker cp "$tmp_conf" "${cname}:/etc/nginx/conf.d/80-bedolaga.conf" || return 1
+            docker cp "$tmp_conf" "${cname}:/etc/nginx/conf.d/80-vps-manager.conf" || return 1
             rm -f "$tmp_conf"
             docker exec "$cname" nginx -t && docker exec "$cname" nginx -s reload || return 1
             ok "Docker nginx (${cname}) перезагружен!"
-            _vgw_nginx_injection_save "docker:nginx" "/etc/nginx/conf.d/80-bedolaga.conf" "$domain"
+            _vgw_nginx_injection_save "docker:nginx" "/etc/nginx/conf.d/80-vps-manager.conf" "$domain"
             ;;
 
         *)
@@ -2568,7 +2568,7 @@ _vgw_nginx_manual_guide() {
         VOLUME_NEEDED="0"
         VOLUME_HOST="$(_vgw_certs_dir)"
         VOLUME_CONT="/etc/nginx/certs"
-        CSRC_EFFECTIVE="reshala"
+        CSRC_EFFECTIVE="vps-manager"
         _vgw_check_our_certs_exist "$domain"
     fi
 
@@ -2685,7 +2685,7 @@ EOF
         if [[ -n "$cname" ]]; then
             echo -e "  ${R}${B}🐳 ОБЯЗАТЕЛЬНО: НАСТРОЙКА ТОМА (VOLUME) В DOCKER-COMPOSE ДЛЯ NGINX (${cname})${E}"
             echo -e "  Поскольку ваш Nginx работает в контейнере Docker, ему требуются SSL-сертификаты."
-            echo -e "  Чтобы применить автоматические сертификаты Bedolaga / Reshala:"
+            echo -e "  Чтобы применить автоматические сертификаты VPS Manager:"
             echo ""
             echo -e "  1. Откройте ваш ${B}docker-compose.yml${E} файл, где описан сервис Nginx (${cname}),"
             echo -e "     и добавьте в секцию ${B}volumes:${E} следующие строки монтирования:"
@@ -2722,7 +2722,7 @@ EOF
         echo -e "  Ему требуются SSL-сертификаты. Проверьте ваш статус монтирования:"
         echo ""
         if [[ "$docker_mount_notice" == "1" ]]; then
-            echo -e "  ${G}${B}👉 ИСПОЛЬЗОВАНИЕ АВТО-СЕРТИФИКАТОВ BEDOLAGA / RESHALA${E}"
+            echo -e "  ${G}${B}👉 ИСПОЛЬЗОВАНИЕ АВТО-СЕРТИФИКАТОВ VPS Manager${E}"
             echo -e "     Для этого ${B}ОБЯЗАТЕЛЬНО${E} добавьте в секцию ${B}volumes:${E} вашего Nginx"
             echo -e "     в файле ${B}docker-compose.yml${E} (или аналогичном) следующие строки:"
             echo -e "  ${G}       - ${VOLUME_HOST:-$csrc_host}:/etc/nginx/certs:ro${E}"
@@ -2741,7 +2741,7 @@ EOF
             echo -e "     в ${B}docker-compose.yml${E} для Nginx ${G}НЕ ТРЕБУЕТСЯ!${E} Всё уже готово."
             echo -e "     (Конфиг Nginx ниже автоматически настроен на пути внутри контейнера)"
             echo ""
-            echo -e "  ${W}${B}👉 ЕСЛИ ВЫ ХОТИТЕ ПЕРЕЙТИ НА АВТО-СЕРТИФИКАТЫ BEDOLAGA / RESHALA${E}"
+            echo -e "  ${W}${B}👉 ЕСЛИ ВЫ ХОТИТЕ ПЕРЕЙТИ НА АВТО-СЕРТИФИКАТЫ VPS Manager${E}"
             echo -e "     Если хотите, чтобы наш встроенный Let's Encrypt сам получал/продлевал SSL:"
             echo -e "     1. Добавьте в секцию ${B}volumes:${E} вашего Nginx в ${B}docker-compose.yml${E}:"
             echo -e "  ${W}          - $(_vgw_certs_dir):/etc/nginx/certs:ro${E}"
@@ -2752,7 +2752,7 @@ EOF
         fi
         echo "  ────────────────────────────────────────────────────"
         echo ""
-    elif [[ "$CSRC_EFFECTIVE" == "reshala" && -z "$cname" ]]; then
+    elif [[ "$CSRC_EFFECTIVE" == "vps-manager" && -z "$cname" ]]; then
         echo -e "  ${G}${B}🔑 ОБНАРУЖЕНЫ СЕРТИФИКАТЫ!${E}"
         echo -e "  На сервере найдены рабочие SSL-сертификаты в:"
         echo -e "  ${C}${VOLUME_HOST:-$csrc_host}${E}"
@@ -2814,16 +2814,16 @@ EOF
                 fi
                 echo -e "  ${G}  docker compose up -d <имя-сервиса-nginx>${E}"
                 echo ""
-                echo -e "  ${B}Шаг 3${E}: Создайте файл конфига Bedolaga"
-                echo -e "  ${G}  nano ${cpath}/80-bedolaga.${ext}${E}"
+                echo -e "  ${B}Шаг 3${E}: Создайте файл конфига VPS Manager"
+                echo -e "  ${G}  nano ${cpath}/80-vps-manager.${ext}${E}"
                 echo ""
                 echo -e "  ${B}Шаг 4${E}: Вставьте содержимое:"
             else
                 # certwarden/letsencrypt уже смонтированы — сразу к конфигу
                 echo -e "  ✅ Сертификаты уже смонтированы (${csrc_type}). Только создать конфиг."
                 echo ""
-                echo -e "  ${B}Шаг 1${E}: Создайте файл конфига Bedolaga"
-                echo -e "  ${G}  nano ${cpath}/80-bedolaga.${ext}${E}"
+                echo -e "  ${B}Шаг 1${E}: Создайте файл конфига VPS Manager"
+                echo -e "  ${G}  nano ${cpath}/80-vps-manager.${ext}${E}"
                 echo ""
                 echo -e "  ${B}Шаг 2${E}: Вставьте содержимое:"
             fi
@@ -2846,7 +2846,7 @@ EOF
                 echo -e "  ${B}Шаг 3${E}: Проверьте и перезагрузите nginx"
             fi
             if [[ "$ntype" == *"templates"* ]]; then
-                echo -e "  ${G}  docker exec ${cname} sh -c \"envsubst < /etc/nginx/templates/80-bedolaga.conf.template > /etc/nginx/conf.d/80-bedolaga.conf\"${E}"
+                echo -e "  ${G}  docker exec ${cname} sh -c \"envsubst < /etc/nginx/templates/80-vps-manager.conf.template > /etc/nginx/conf.d/80-vps-manager.conf\"${E}"
             fi
             echo -e "  ${G}  docker exec ${cname} nginx -t${E}"
             echo -e "  ${G}  docker exec ${cname} nginx -s reload${E}"
@@ -2866,7 +2866,7 @@ EOF
             echo -e "  ${G}  ${domain}    unix:/dev/shm/nginx_http.sock;${E}"
             echo ""
             echo -e "  ${B}Шаг 3${E}: В секции ${B}http {}${E} добавьте HTTP server для ACME-challenge:"
-            echo -e "  ${G}  # --- BEDOLAGA ACME CHALLENGE для ${domain} ---${E}"
+            echo -e "  ${G}  # --- VPS Manager ACME CHALLENGE для ${domain} ---${E}"
             echo -e "  ${G}  server {${E}"
             echo -e "  ${G}      listen unix:/dev/shm/nginx_http.sock proxy_protocol ssl;${E}"
             echo -e "  ${G}      server_name ${domain};${E}"
@@ -2967,10 +2967,10 @@ print(c.get('quick_setup',{}).get('origin_domain','cabinet.example.com'))" 2>/de
     local resolved_cert_path=""
     if [[ -f "/etc/letsencrypt/live/${public_domain}/fullchain.pem" ]]; then
         resolved_cert_path="/etc/letsencrypt/live/${public_domain}"
-    elif [[ -f "/etc/reshala-bedolaga/certs/${public_domain}/fullchain.pem" ]]; then
-        resolved_cert_path="/etc/reshala-bedolaga/certs/${public_domain}"
-    elif [[ -f "/etc/reshala-bedolaga/certs/fullchain.pem" ]]; then
-        resolved_cert_path="/etc/reshala-bedolaga/certs"
+    elif [[ -f "/etc/vps-manager-gateway/certs/${public_domain}/fullchain.pem" ]]; then
+        resolved_cert_path="/etc/vps-manager-gateway/certs/${public_domain}"
+    elif [[ -f "/etc/vps-manager-gateway/certs/fullchain.pem" ]]; then
+        resolved_cert_path="/etc/vps-manager-gateway/certs"
     elif [[ -f "$(_vgw_certs_dir)/fullchain.pem" ]]; then
         resolved_cert_path="$(_vgw_certs_dir)"
     fi
@@ -3438,7 +3438,7 @@ _vgw_rollback_nginx_injection() {
                     if [[ "$saved_type" == "docker:templates" ]]; then
                         local cname; cname=$(docker ps --format '{{.Names}}' | grep -i nginx | grep -v vpn-edge-nginx | head -1)
                         if [[ -n "$cname" ]]; then
-                            docker exec "$cname" rm -f "/etc/nginx/conf.d/80-bedolaga.conf" 2>/dev/null
+                            docker exec "$cname" rm -f "/etc/nginx/conf.d/80-vps-manager.conf" 2>/dev/null
                         fi
                     fi
                     # Ищем контейнер с nginx
@@ -3462,7 +3462,7 @@ with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
 target_map = f"\n        {domain}    unix:/dev/shm/nginx_http.sock;"
 if target_map in content:
     content = content.replace(target_map, "")
-start_marker = f"# ==========================================================================\n    # BEDOLAGA LANDING - AUTOMATICALLY INJECTED"
+start_marker = f"# ==========================================================================\n    # VPS Manager LANDING - AUTOMATICALLY INJECTED"
 idx = content.find(start_marker)
 if idx != -1:
     last_brace = content.rfind('}')
@@ -3723,7 +3723,7 @@ vgw_manage_landing_pages() {
                 [[ -z "$new_path" ]] && continue
                 
                 echo ""
-                echo -e "  Укажите код тарифа (оффера) из вашей панели Bedolaga/Remnawave."
+                echo -e "  Укажите код тарифа (оффера) из вашей панели VPS Manager/Remnawave."
                 echo -e "  При переходе на указанный путь клиент попадет именно на этот тариф."
                 echo -e "  Примеры офферов: ${G}wl-lte${E}, ${G}business${E}, ${G}promo-offer${E}"
                 echo ""

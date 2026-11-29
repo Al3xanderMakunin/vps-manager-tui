@@ -7,8 +7,8 @@
 #
 
 BACKUP_DIR_SEC="${SCRIPT_DIR}/modules/security/backups"
-SYSCTL_CONF_FILE="/etc/sysctl.d/99-reshala-hardening.conf"
-F2B_WHITELIST_FILE="/etc/reshala/fail2ban-whitelist.txt"
+SYSCTL_CONF_FILE="/etc/sysctl.d/99-vps-manager-hardening.conf"
+F2B_WHITELIST_FILE="/etc/vps-manager/fail2ban-whitelist.txt"
 
 show_backup_menu() {
     run_cmd mkdir -p "$BACKUP_DIR_SEC"
@@ -55,7 +55,7 @@ _backup_create() {
     info "Создание бэкапа конфигураций безопасности"
     print_separator
 
-    local backup_name="reshala-security-backup-$(date +%Y%m%d_%H%M%S)"
+    local backup_name="vps-manager-security-backup-$(date +%Y%m%d_%H%M%S)"
     local temp_backup_path="/tmp/$backup_name"
     run_cmd mkdir -p "$temp_backup_path"
 
@@ -67,14 +67,14 @@ _backup_create() {
         "/etc/fail2ban/jail.local"
         "$SYSCTL_CONF_FILE"
         "$F2B_WHITELIST_FILE"
-        "/etc/reshala/global-whitelist.txt"
-        "/etc/reshala/geoblock/countries.txt"
-        "${SCRIPT_DIR}/config/reshala.conf"
+        "/etc/vps-manager/global-whitelist.txt"
+        "/etc/vps-manager/geoblock/countries.txt"
+        "${SCRIPT_DIR}/config/vps-manager.conf"
         "/root/.ssh/authorized_keys"
     )
     local dirs_to_backup=(
         "/etc/ufw"
-        "/etc/reshala"
+        "/etc/vps-manager"
     )
 
     for file in "${files_to_backup[@]}"; do
@@ -186,23 +186,23 @@ _backup_restore() {
         run_cmd cp "$restore_source/jail.local" /etc/fail2ban/
     fi
     if [[ -f "$restore_source/fail2ban-whitelist.txt" ]]; then
-        run_cmd mkdir -p /etc/reshala
+        run_cmd mkdir -p /etc/vps-manager
         run_cmd cp "$restore_source/fail2ban-whitelist.txt" "$F2B_WHITELIST_FILE"
     fi
     run_cmd systemctl restart fail2ban
     ok "Конфигурация Fail2Ban восстановлена."
 
     # Kernel
-    if [[ -f "$restore_source/99-reshala-hardening.conf" ]]; then
-        run_cmd cp "$restore_source/99-reshala-hardening.conf" /etc/sysctl.d/
+    if [[ -f "$restore_source/99-vps-manager-hardening.conf" ]]; then
+        run_cmd cp "$restore_source/99-vps-manager-hardening.conf" /etc/sysctl.d/
         run_cmd sysctl -p "$SYSCTL_CONF_FILE"
         ok "Настройки ядра восстановлены."
     fi
     
-    # Reshala config
-    if [[ -f "$restore_source/reshala.conf" ]]; then
-        run_cmd cp "$restore_source/reshala.conf" "${SCRIPT_DIR}/config/"
-        ok "Главный конфиг reshala.conf восстановлен."
+    # VPS Manager config
+    if [[ -f "$restore_source/vps-manager.conf" ]]; then
+        run_cmd cp "$restore_source/vps-manager.conf" "${SCRIPT_DIR}/config/"
+        ok "Главный конфиг vps-manager.conf восстановлен."
     fi
 
     # SSH Keys
@@ -224,7 +224,7 @@ _backup_cleanup() {
     info "Удаляю старые бэкапы, оставляю $keep последних..."
     
     local backups_to_delete
-    backups_to_delete=$(ls -t "$BACKUP_DIR_SEC"/reshala-security-backup-*.tar.gz 2>/dev/null | tail -n +$((keep + 1)))
+    backups_to_delete=$(ls -t "$BACKUP_DIR_SEC"/vps-manager-security-backup-*.tar.gz 2>/dev/null | tail -n +$((keep + 1)))
 
     if [[ -z "$backups_to_delete" ]]; then
         ok "Нет старых бэкапов для удаления."

@@ -15,7 +15,7 @@ err()  { echo -e "${C_RED}[✗] $*${C_RESET}"; exit 1; }
 # --- End of helpers ---
 
 SSH_CONFIG_FILE="/etc/ssh/sshd_config"
-BACKUP_FILE="${SSH_CONFIG_FILE}.bak_reshala_rollback"
+BACKUP_FILE="${SSH_CONFIG_FILE}.bak_vps_manager_rollback"
 
 info "Начинаю откат настроек безопасности..."
 

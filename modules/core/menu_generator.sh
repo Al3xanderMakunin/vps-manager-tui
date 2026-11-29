@@ -89,7 +89,7 @@ _parse_manifest_file() {
         if [[ -n "$action_prefix" ]]; then
             full_action="${action_prefix} ${func}"
         else
-            full_action="$func" # Для локальных функций в reshala.sh
+            full_action="$func" # Для локальных функций в vps-manager.sh
         fi
 
         # Заполняем кэш-массивы
@@ -112,9 +112,9 @@ _parse_manifest_file() {
 _scan_and_build_menu_cache() {
     _MENU_SYSTEM_SCANNED=1
 
-    # 1. Сканируем главный файл reshala.sh.
+    # 1. Сканируем главный файл vps-manager.sh.
     # Действия из него будут вызываться напрямую, без префикса.
-    _parse_manifest_file "${SCRIPT_DIR}/reshala.sh" ""
+    _parse_manifest_file "${SCRIPT_DIR}/vps-manager.sh" ""
 
     # 2. Сканируем все модули в папке /modules.
     while IFS= read -r file; do

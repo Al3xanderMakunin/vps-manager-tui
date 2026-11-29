@@ -20,7 +20,7 @@ err()  { echo -e "${C_RED}[✗] $*${C_RESET}"; exit 1; }
 
 # --- Основная логика ---
 SSH_CONFIG_FILE="/etc/ssh/sshd_config"
-BACKUP_FILE="${SSH_CONFIG_FILE}.bak_reshala_$(date +%s)"
+BACKUP_FILE="${SSH_CONFIG_FILE}.bak_vps_manager_$(date +%s)"
 TARGET_PORT=${TARGET_SSH_PORT:-22} 
 
 info "Применяю усиление защиты SSH (Harden) на порту $TARGET_PORT..."

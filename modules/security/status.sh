@@ -65,9 +65,9 @@ show_full_security_status() {
 
     # --- Geo-Block ---
     print_section_title "Geo-Block"
-    if command -v ipset &>/dev/null && run_cmd ipset list reshala_geoblock -terse &>/dev/null 2>&1; then
+    if command -v ipset &>/dev/null && run_cmd ipset list vps_manager_geoblock -terse &>/dev/null 2>&1; then
         local geo_count
-        geo_count=$(run_cmd ipset list reshala_geoblock -terse 2>/dev/null | grep -Fi "Number of entries:" | awk '{print $4}' || echo "0")
+        geo_count=$(run_cmd ipset list vps_manager_geoblock -terse 2>/dev/null | grep -Fi "Number of entries:" | awk '{print $4}' || echo "0")
         print_key_value "Статус" "${C_GREEN}Активен${C_RESET}" "$LABEL_WIDTH"
         print_key_value "Заблокировано подсетей" "${geo_count}" "$LABEL_WIDTH"
     else
@@ -76,9 +76,9 @@ show_full_security_status() {
 
     # --- Глобальный Белый Список ---
     print_section_title "Глобальный Белый Список"
-    if [[ -f "/etc/reshala/global-whitelist.txt" ]]; then
+    if [[ -f "/etc/vps-manager/global-whitelist.txt" ]]; then
         local wl_count
-        wl_count=$(grep -v '^\s*#' /etc/reshala/global-whitelist.txt 2>/dev/null | grep -vc '^\s*$' || echo "0")
+        wl_count=$(grep -v '^\s*#' /etc/vps-manager/global-whitelist.txt 2>/dev/null | grep -vc '^\s*$' || echo "0")
         print_key_value "IP в списке" "${C_CYAN}${wl_count}${C_RESET}" "$LABEL_WIDTH"
     else
         print_key_value "Статус" "${C_YELLOW}Не настроен${C_RESET}" "$LABEL_WIDTH"
@@ -86,7 +86,7 @@ show_full_security_status() {
 
     # --- Kernel Hardening ---
     print_section_title "Kernel Hardening"
-    if [[ -f "/etc/sysctl.d/99-reshala-hardening.conf" ]]; then
+    if [[ -f "/etc/sysctl.d/99-vps-manager-hardening.conf" ]]; then
         local syn_cookies
         syn_cookies=$(sysctl -n net.ipv4.tcp_syncookies 2>/dev/null)
         if [[ "$syn_cookies" == "1" ]]; then
@@ -104,7 +104,7 @@ show_full_security_status() {
     if ! command -v rkhunter &> /dev/null; then
         print_key_value "Статус" "${C_YELLOW}Не установлен${C_RESET}" "$LABEL_WIDTH"
     else
-        if [[ -f "/etc/cron.weekly/reshala-rkhunter-scan" ]]; then
+        if [[ -f "/etc/cron.weekly/vps-manager-rkhunter-scan" ]]; then
             print_key_value "Еженедельное сканирование" "${C_GREEN}Включено${C_RESET}" "$LABEL_WIDTH"
         else
             print_key_value "Еженедельное сканирование" "${C_RED}Выключено${C_RESET}" "$LABEL_WIDTH"
@@ -158,7 +158,7 @@ show_full_security_status_bot() {
 
     # --- Kernel Hardening ---
     output+="*Kernel Hardening*\n"
-    if [[ -f "/etc/sysctl.d/99-reshala-hardening.conf" ]]; then
+    if [[ -f "/etc/sysctl.d/99-vps-manager-hardening.conf" ]]; then
         output+="Статус: *Применен*\n\n"
     else
         output+="Статус: *Не применялся*\n\n"
@@ -169,7 +169,7 @@ show_full_security_status_bot() {
     if ! command -v rkhunter &> /dev/null; then
         output+="Статус: *Не установлен*\n\n"
     else
-        if [[ -f "/etc/cron.weekly/reshala-rkhunter-scan" ]]; then
+        if [[ -f "/etc/cron.weekly/vps-manager-rkhunter-scan" ]]; then
             output+="Еженедельное сканирование: *Включено*\n"
         else
             output+="Еженедельное сканирование: *Выключено*\n"

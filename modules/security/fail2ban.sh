@@ -6,7 +6,7 @@
 # fail2ban.sh - Управление Fail2Ban
 #
 
-F2B_WHITELIST_FILE="/etc/reshala/fail2ban-whitelist.txt"
+F2B_WHITELIST_FILE="/etc/vps-manager/fail2ban-whitelist.txt"
 
 _f2b_is_service_active() {
     # Check via systemctl first
@@ -455,10 +455,10 @@ _f2b_check_status() {
             local display_name="$jail"
             case "$jail" in
                 sshd) display_name="Защита SSH" ;;
-                portscan-reshala) display_name="Порт-скан" ;;
-                nginx-auth-reshala) display_name="Nginx Auth" ;;
-                nginx-bots-reshala) display_name="Nginx Bots" ;;
-                nginx-scanners-reshala) display_name="Nginx Scan" ;;
+                portscan-vps-manager) display_name="Порт-скан" ;;
+                nginx-auth-vps-manager) display_name="Nginx Auth" ;;
+                nginx-bots-vps-manager) display_name="Nginx Bots" ;;
+                nginx-scanners-vps-manager) display_name="Nginx Scan" ;;
                 custom-*) display_name="Кастом: ${jail#custom-}" ;;
             esac
 
@@ -670,7 +670,7 @@ PYEOF
 
 _f2b_whitelist_menu() {
     # 1. Проверяем синхронизацию с Глобальным Белым Списком
-    local global_file="/etc/reshala/global-whitelist.txt"
+    local global_file="/etc/vps-manager/global-whitelist.txt"
     while true; do
         local is_synced=false
         if [[ -f "$global_file" ]]; then
@@ -798,16 +798,16 @@ _f2b_extended_menu() {
         _f2b_is_jail_enabled "sshd" && sshd_status="(${C_GREEN}вкл${C_RESET})"
 
         local portscan_status="(${C_RED}выкл${C_RESET})"
-        _f2b_is_jail_enabled "portscan-reshala" && portscan_status="(${C_GREEN}вкл${C_RESET})"
+        _f2b_is_jail_enabled "portscan-vps-manager" && portscan_status="(${C_GREEN}вкл${C_RESET})"
         
         local nginx_auth_status="(${C_RED}выкл${C_RESET})"
-        _f2b_is_jail_enabled "nginx-auth-reshala" && nginx_auth_status="(${C_GREEN}вкл${C_RESET})"
+        _f2b_is_jail_enabled "nginx-auth-vps-manager" && nginx_auth_status="(${C_GREEN}вкл${C_RESET})"
         
         local nginx_bots_status="(${C_RED}выкл${C_RESET})"
-        _f2b_is_jail_enabled "nginx-bots-reshala" && nginx_bots_status="(${C_GREEN}вкл${C_RESET})"
+        _f2b_is_jail_enabled "nginx-bots-vps-manager" && nginx_bots_status="(${C_GREEN}вкл${C_RESET})"
 
         local nginx_scanners_status="(${C_RED}выкл${C_RESET})"
-        _f2b_is_jail_enabled "nginx-scanners-reshala" && nginx_scanners_status="(${C_GREEN}вкл${C_RESET})"
+        _f2b_is_jail_enabled "nginx-scanners-vps-manager" && nginx_scanners_status="(${C_GREEN}вкл${C_RESET})"
 
         echo ""
         printf_menu_option "0" "Защита SSH (стандартная) $sshd_status"
@@ -863,19 +863,19 @@ _f2b_extended_menu() {
                 ;;
             1) 
                 local f="[Definition]\nfailregex = .*\[UFW BLOCK\] IN=.* SRC=<HOST> .*\nignoreregex ="
-                _f2b_jail_submenu "portscan-reshala" "syslog" "$f" "any" "ufw[name=portscan,port=any,protocol=tcp]" "Защита от сканирования портов на основе логов UFW."
+                _f2b_jail_submenu "portscan-vps-manager" "syslog" "$f" "any" "ufw[name=portscan,port=any,protocol=tcp]" "Защита от сканирования портов на основе логов UFW."
                 ;;
             2) 
                 local f="[Definition]\nfailregex = ^.*\\[error\\] \\d+#\\d+: \\*\\d+ user \"\\S+\":? (password mismatch|was not found in).*, client: <HOST>, server: \\S+, request: \"\\S+ \\S+ HTTP/\\d+\\.\\d+\", host: \"\\S+\"\nignoreregex ="
-                _f2b_jail_submenu "nginx-auth-reshala" "nginx-error" "$f" "any" "ufw[name=nginx-auth,port=any,protocol=tcp]" "Защита от подбора паролей HTTP Basic Auth в Nginx."
+                _f2b_jail_submenu "nginx-auth-vps-manager" "nginx-error" "$f" "any" "ufw[name=nginx-auth,port=any,protocol=tcp]" "Защита от подбора паролей HTTP Basic Auth в Nginx."
                 ;;
             3) 
                 local f="[Definition]\nfailregex = ^<HOST> -.*\"(GET|POST|HEAD).*HTTP.*\"(?:-|.*)\" \"(?:.*)(?:[A-Za-z0-9](?:ndroid|pache|oard|rowser|rawler|curl|iscovery|ownload|ot|enesis|ttp|ndex|ava|raw|ider|rchive|earch|eek|lurp|urvey|ycobot|get|ython|ruby|rust|un|eb|get|ync|pider|can|lurp).*)\"$\nignoreregex ="
-                _f2b_jail_submenu "nginx-bots-reshala" "nginx-access" "$f" "any" "ufw[name=nginx-bots,port=any,protocol=tcp]" "Блокировка подозрительных ботов и парсеров в Nginx."
+                _f2b_jail_submenu "nginx-bots-vps-manager" "nginx-access" "$f" "any" "ufw[name=nginx-bots,port=any,protocol=tcp]" "Блокировка подозрительных ботов и парсеров в Nginx."
                 ;;
             4) 
                 local f="[Definition]\nfailregex = ^<HOST> .* \"(GET|POST|HEAD) .*(\\.php|\\.env|\\.git|\\.asp|wp-login|wp-admin|cgi-bin|/admin|/config|/setup|\\.sql|shell|eval|passwd|\\.bak).*\" (400|403|404|444)\n            ^<HOST> .* \"(GET|POST) .*(xmlrpc|wp-cron|wp-json/wp/v2/users).*\" (403|404)\nignoreregex ="
-                _f2b_jail_submenu "nginx-scanners-reshala" "nginx-access" "$f" "any" "ufw[name=nginx-scanners,port=any,protocol=tcp]" "Защита от сканирования уязвимостей и админок (404/403 ошибки)."
+                _f2b_jail_submenu "nginx-scanners-vps-manager" "nginx-access" "$f" "any" "ufw[name=nginx-scanners,port=any,protocol=tcp]" "Защита от сканирования уязвимостей и админок (404/403 ошибки)."
                 ;;
             c|C)
                 local custom_name
@@ -936,10 +936,10 @@ EOF
                 ;;
             d|D)
                 info "Выключаю все встроенные защиты..."
-                run_cmd sed -i "/^\[portscan-reshala\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
-                run_cmd sed -i "/^\[nginx-auth-reshala\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
-                run_cmd sed -i "/^\[nginx-bots-reshala\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
-                run_cmd sed -i "/^\[nginx-scanners-reshala\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
+                run_cmd sed -i "/^\[portscan-vps-manager\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
+                run_cmd sed -i "/^\[nginx-auth-vps-manager\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
+                run_cmd sed -i "/^\[nginx-bots-vps-manager\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
+                run_cmd sed -i "/^\[nginx-scanners-vps-manager\]/,/^\s*\[/ s/enabled\s*=\s*true/enabled = false/" /etc/fail2ban/jail.local 2>/dev/null
                 _f2b_ensure_jail_logs_exist
                 run_cmd systemctl reload fail2ban 2>/dev/null
                 ;;
@@ -1041,7 +1041,7 @@ _f2b_setup() {
             global_whitelist_add_ip "$current_ip" "Auto-added on F2B setup" 2>/dev/null || true
         else
             # Фоллбэк: локальный файл
-            run_cmd mkdir -p /etc/reshala
+            run_cmd mkdir -p /etc/vps-manager
             run_cmd touch "$F2B_WHITELIST_FILE"
             if ! grep -q "$current_ip" "$F2B_WHITELIST_FILE"; then
                 echo "$current_ip # Auto-added on setup" | run_cmd tee -a "$F2B_WHITELIST_FILE" > /dev/null
@@ -1146,7 +1146,7 @@ _f2b_detect_nginx_log() {
 
     # 3. Умный поиск по всей системе (включая кастомные и stream логи)
     local extra_logs=()
-    mapfile -t extra_logs < <(find /var/log /opt /home -maxdepth 4 -type f -name "*.log" \( -path "*nginx*" -o -path "*reshala*" -o -path "*remnawave*" -o -path "*proxy*" \) 2>/dev/null | head -25)
+    mapfile -t extra_logs < <(find /var/log /opt /home -maxdepth 4 -type f -name "*.log" \( -path "*nginx*" -o -path "*vps-manager*" -o -path "*remnawave*" -o -path "*proxy*" \) 2>/dev/null | head -25)
     for el in "${extra_logs[@]}"; do
         if [[ ! " ${found_logs[*]} " =~ " ${el} " ]]; then
             found_logs+=("$el")
@@ -1499,7 +1499,7 @@ _f2b_reinstall() {
     fi
 
     # 1. Бэкап текущей конфигурации
-    local backup_dir="/etc/reshala/backups/fail2ban"
+    local backup_dir="/etc/vps-manager/backups/fail2ban"
     run_cmd mkdir -p "$backup_dir"
     local ts
     ts=$(date +%Y%m%d_%H%M%S)
@@ -1579,7 +1579,7 @@ _f2b_reinstall() {
         ok "Конфигурация восстановлена из бэкапа."
         # Восстанавливаем whitelist если был
         if [[ -f "${backup_dir}/fail2ban-whitelist.${ts}.bak" ]]; then
-            run_cmd mkdir -p /etc/reshala
+            run_cmd mkdir -p /etc/vps-manager
             run_cmd cp "${backup_dir}/fail2ban-whitelist.${ts}.bak" "$F2B_WHITELIST_FILE"
         fi
         # Применяем ensure_logs и валидируем

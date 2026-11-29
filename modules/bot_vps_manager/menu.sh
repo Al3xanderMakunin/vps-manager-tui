@@ -1,14 +1,14 @@
 #!/bin/bash
 # ============================================================ #
-# ==             УСТАНОВКА БОТА Bedolaga                    == #
+# ==             УСТАНОВКА БОТА VPS Manager                    == #
 # ============================================================ #
 #  ( РОДИТЕЛЬ | КЛАВИША | НАЗВАНИЕ | ФУНКЦИЯ | ПОРЯДОК | ГРУППА | ОПИСАНИЕ )
 # @menu.manifest
-# @item( main | 8 | 🤖 УСТАНОВИТЬ БОТА Bedolaga ${C_RED}(В разаработке)${C_RESET} | show_bedalaga_menu | 50 | 3 )
+# @item( main | 8 | 🤖 УСТАНОВИТЬ БОТА VPS Manager ${C_RED}(В разаработке)${C_RESET} | show_vps_manager_bot_menu | 50 | 3 )
 #
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
-show_bedalaga_menu() {
+show_vps_manager_bot_menu() {
     printf_warning "Модуль установки бота в разработке."
     sleep 2
 }

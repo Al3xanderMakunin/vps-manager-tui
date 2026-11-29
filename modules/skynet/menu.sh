@@ -78,7 +78,7 @@ _skynet_add_server_wizard() {
             ;;
         4)
             _import_ssh_key
-            final_key=$(ls -t "${HOME}/.ssh/reshala_imported_"* 2>/dev/null | head -n1)
+            final_key=$(ls -t "${HOME}/.ssh/vps_manager_imported_"* 2>/dev/null | head -n1)
             if [[ -z "$final_key" ]]; then
                 printf_error "Ключ не был импортирован. Отмена."
                 return
@@ -319,8 +319,8 @@ _show_server_management_menu() {
         #   - Глобальный Белый Список → merge     (добавляем только новые IP, не удаляем локальные)
         #   - Сторонние сервисы       → merge     (добавляем только новые, не удаляем локальные)
         _skynet_push_context() {
-            local gwl_file="/etc/reshala/global-whitelist.txt"
-            local ext_file="/etc/reshala/ext_services/scripts.db"
+            local gwl_file="/etc/vps-manager/global-whitelist.txt"
+            local ext_file="/etc/vps-manager/ext_services/scripts.db"
             local gwl_b64="" ext_b64=""
 
             if [[ -f "$gwl_file" ]]; then
@@ -333,7 +333,7 @@ _show_server_management_menu() {
             [[ -z "$gwl_b64" && -z "$ext_b64" ]] && return 0
 
             # Создаём временный скрипт с встроенными base64-данными
-            local tmp_ctx; tmp_ctx=$(mktemp /tmp/reshala_ctx_XXXXXX.sh)
+            local tmp_ctx; tmp_ctx=$(mktemp /tmp/vps_manager_ctx_XXXXXX.sh)
             {
                 echo '#!/bin/bash'
                 # base64 содержит только [A-Za-z0-9+/=] — безопасно вставлять в кавычки
@@ -343,8 +343,8 @@ _show_server_management_menu() {
                 cat << 'REMOTE_SCRIPT'
 # ── 1. Глобальный Белый Список — MERGE (добавляем новые IP) ──────
 if [[ -n "$GWL_B64" ]]; then
-    mkdir -p /etc/reshala
-    gwl_file="/etc/reshala/global-whitelist.txt"
+    mkdir -p /etc/vps-manager
+    gwl_file="/etc/vps-manager/global-whitelist.txt"
     [[ ! -f "$gwl_file" ]] && touch "$gwl_file"
     
     tmp_gwl="/tmp/new_gwl.txt"
@@ -373,8 +373,8 @@ fi
 
 # ── 2. Сторонние сервисы — MERGE (добавляем новые, не трогаем локальные) ──
 if [[ -n "$EXT_B64" ]]; then
-    mkdir -p /etc/reshala/ext_services
-    local_db="/etc/reshala/ext_services/scripts.db"
+    mkdir -p /etc/vps-manager/ext_services
+    local_db="/etc/vps-manager/ext_services/scripts.db"
     [[ ! -f "$local_db" ]] && touch "$local_db"
     while IFS='|' read -r order name cmd; do
         # Пустые строки игнорируем
@@ -396,10 +396,10 @@ REMOTE_SCRIPT
             # SCP скрипта на удалённый, выполняем, чистим
             if scp -q -P "$s_port" -F /dev/null -o IdentitiesOnly=yes -i "$s_key" \
                -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
-               "$tmp_ctx" "${s_user}@${s_ip}:/tmp/reshala_ctx.sh" 2>/dev/null; then
+               "$tmp_ctx" "${s_user}@${s_ip}:/tmp/vps_manager_ctx.sh" 2>/dev/null; then
                 
                 # Используем run_remote, чтобы корректно обработать NOPASSWD sudo
-                run_remote "bash /tmp/reshala_ctx.sh; rm -f /tmp/reshala_ctx.sh" >/dev/null 2>&1
+                run_remote "bash /tmp/vps_manager_ctx.sh; rm -f /tmp/vps_manager_ctx.sh" >/dev/null 2>&1
             fi
             rm -f "$tmp_ctx"
         }
@@ -411,7 +411,7 @@ REMOTE_SCRIPT
         if [[ -z "$remote_ver" ]] || _skynet_is_local_newer "$VERSION" "$remote_ver"; then
             warn "Требуется установка/обновление агента..."
             # Экспортируем переменную, чтобы она была доступна для `bash /tmp/i.sh` даже внутри `sudo bash -c '...'`
-            local install_cmd="export RESHALA_NO_AUTOSTART=1; wget -qO /tmp/i.sh ${INSTALLER_URL_RAW} && bash /tmp/i.sh"
+            local install_cmd="export VPS_MANAGER_NO_AUTOSTART=1; wget -qO /tmp/i.sh ${INSTALLER_URL_RAW} && bash /tmp/i.sh"
             if ! run_remote "$install_cmd"; then err "Не удалось развернуть агента."; wait_for_enter; return; fi
             ok "Агент развёрнут."
         else
@@ -430,13 +430,13 @@ REMOTE_SCRIPT
         local ssh_opts=(-t -F /dev/null -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -i "$s_key" -p "$s_port")
         local remote_target="${s_user}@${s_ip}"
         # Исполняем команду через 'bash -l -c' и по абсолютному пути, чтобы гарантировать корректный $PATH
-        local remote_exec_command="bash -l -c 'SKYNET_MODE=1 /opt/reshala/reshala.sh'"
+        local remote_exec_command="bash -l -c 'SKYNET_MODE=1 /opt/vps-manager/vps-manager.sh'"
 
         if [[ "$s_user" == "root" ]]; then
             ssh "${ssh_opts[@]}" "$remote_target" "$remote_exec_command"
         elif [[ -n "$s_pass" ]]; then
             # Важно: перенаправляем stdin обратно на терминал (< /dev/tty), 
-            # иначе интерактивное меню Решалы попытается читать из трубы (pipe) от команды echo '$s_pass'
+            # иначе интерактивное меню VPS Manager попытается читать из трубы (pipe) от команды echo '$s_pass'
             local sudo_wrapper_command="echo '$s_pass' | sudo -S -p '' bash -c \"${remote_exec_command} < /dev/tty\""
             ssh "${ssh_opts[@]}" "$remote_target" "$sudo_wrapper_command"
         else
@@ -502,7 +502,7 @@ _show_server_security_menu() {
 
     # --- Вспомогательная функция для проброса GWL ---
     _sss_get_gwl_env() {
-        local gwl_file="/etc/reshala/global-whitelist.txt"
+        local gwl_file="/etc/vps-manager/global-whitelist.txt"
         local env_str="TARGET_SSH_PORT=$s_port"
         if [[ -f "$gwl_file" ]]; then
             # Кодируем в base64 без переносов строк

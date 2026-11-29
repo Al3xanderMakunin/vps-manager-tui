@@ -144,7 +144,7 @@ _select_existing_ssh_key() {
     fi
 
     # 2. Уникальные и Импортированные ключи
-    for k in "${HOME}/.ssh/${SKYNET_UNIQUE_KEY_PREFIX}"* "${HOME}/.ssh/reshala_imported_"*; do
+    for k in "${HOME}/.ssh/${SKYNET_UNIQUE_KEY_PREFIX}"* "${HOME}/.ssh/vps_manager_imported_"*; do
         if [[ -f "$k" ]] && [[ "$k" != *.pub ]]; then
             local k_name_full=$(basename "$k")
             local display_label="$k_name_full"
@@ -157,8 +157,8 @@ _select_existing_ssh_key() {
                 else
                     display_label="UNIQUE KEY (не назначен серверу)"
                 fi
-            elif [[ "$k_name_full" == "reshala_imported_"* ]]; then
-                display_label="Импортированный ключ (${k_name_full#reshala_imported_})"
+            elif [[ "$k_name_full" == "vps_manager_imported_"* ]]; then
+                display_label="Импортированный ключ (${k_name_full#vps_manager_imported_})"
             fi
             
             printf "   [%d] %b%s%b\n" "$i" "${C_YELLOW}" "$display_label" "${C_RESET}" >&2
@@ -221,7 +221,7 @@ _delete_ssh_key() {
     sleep 1
 }
 
-# Imports an existing SSH key pair into Reshala's management using nano
+# Imports an existing SSH key pair into VPS Manager's management using nano
 _import_ssh_key() {
     clear
     menu_header "📥 ИМПОРТ СВОЕГО SSH КЛЮЧА"
@@ -236,7 +236,7 @@ _import_ssh_key() {
     # Очистка имени от мусора
     key_name=$(echo "$key_name" | tr -cd '[:alnum:]_-')
 
-    local target_private_path="${HOME}/.ssh/reshala_imported_${key_name}"
+    local target_private_path="${HOME}/.ssh/vps_manager_imported_${key_name}"
     local target_public_path="${target_private_path}.pub"
 
     if [[ -f "$target_private_path" ]]; then
@@ -272,7 +272,7 @@ _import_ssh_key() {
     # Проверка валидности ключа перед сохранением
     if ! ssh-keygen -y -f "$tmp_file" >/dev/null 2>&1; then
         printf_error "Ошибка: вставлен невалидный приватный ключ или неверный формат."
-        printf_description "Reshala поддерживает форматы OpenSSH, RSA, ED25519."
+        printf_description "VPS Manager поддерживает форматы OpenSSH, RSA, ED25519."
         rm -f "$tmp_file"
         sleep 3
         return
@@ -288,7 +288,7 @@ _import_ssh_key() {
     chmod 644 "$target_public_path"
 
     printf_ok "Ключ успешно импортирован!"
-    printf_info "Имя в системе: reshala_imported_${key_name}"
+    printf_info "Имя в системе: vps_manager_imported_${key_name}"
     printf_info "Путь: ${target_private_path}"
     
     sleep 3
@@ -321,17 +321,17 @@ _show_keys_menu() {
         fi
 
         # 2. Уникальные и Импортированные ключи
-        for k in "${HOME}/.ssh/${SKYNET_UNIQUE_KEY_PREFIX}"* "${HOME}/.ssh/reshala_imported_"*; do
+        for k in "${HOME}/.ssh/${SKYNET_UNIQUE_KEY_PREFIX}"* "${HOME}/.ssh/vps_manager_imported_"*; do
             if [[ -f "$k" ]] && [[ "$k" != *.pub ]]; then
                 local k_name_full=$(basename "$k")
                 local display_label="$k_name_full"
                 local key_type_color="${C_YELLOW}"
                 local key_type_label="UNIQUE KEY"
                 
-                if [[ "$k_name_full" == "reshala_imported_"* ]]; then
+                if [[ "$k_name_full" == "vps_manager_imported_"* ]]; then
                     key_type_color="${C_CYAN}"
                     key_type_label="IMPORTED KEY"
-                    display_label="(${k_name_full#reshala_imported_})"
+                    display_label="(${k_name_full#vps_manager_imported_})"
                 fi
 
                 local server_info=$(_get_server_info_by_key_path "$k")
@@ -364,7 +364,7 @@ _show_keys_menu() {
                 echo -e "$line"
             done
         else
-            printf_info "Не найдено ключей, управляемых Reshala."
+            printf_info "Не найдено ключей, управляемых VPS Manager."
             printf_info "Сгенерируй Мастер-ключ или импортируй свой."
         fi
         print_separator "-" $((max_width + 4))
@@ -372,7 +372,7 @@ _show_keys_menu() {
         printf_menu_option "g" "Создать/Проверить Мастер-ключ"
         printf_description "     - Гарантирует наличие основного ключа для новых серверов."
         printf_menu_option "i" "Импортировать свой ключ"
-        printf_description "     - Добавляет ваш существующий ключ в управление Reshala."
+        printf_description "     - Добавляет ваш существующий ключ в управление VPS Manager."
         printf_menu_option "d" "Удалить ключ по номеру"
         printf_description "     - Стирает выбранный ключ с диска и из базы."
         printf_menu_option "b" "Назад"

@@ -24,7 +24,7 @@ fi
 ACTION=${1:-enable}
 
 PAM_SSHD_FILE="/etc/pam.d/sshd"
-NOTIFY_SCRIPT="/etc/ssh/reshala-notify-login.sh"
+NOTIFY_SCRIPT="/etc/ssh/vps-manager-notify-login.sh"
 PAM_CONFIG_LINE="session optional pam_exec.so seteuid $NOTIFY_SCRIPT"
 
 if [[ "$ACTION" == "enable" ]]; then
@@ -34,7 +34,7 @@ if [[ "$ACTION" == "enable" ]]; then
     info "Создаю скрипт: $NOTIFY_SCRIPT"
     cat > "$NOTIFY_SCRIPT" << SCRIPT
 #!/bin/bash
-# Reshala: SSH Login Notifier
+# VPS Manager: SSH Login Notifier
 
 # Проверяем, что сессия открывается, а не закрывается
 if [ "\$PAM_TYPE" != "open_session" ]; then

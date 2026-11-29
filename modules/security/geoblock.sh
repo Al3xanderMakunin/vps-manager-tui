@@ -11,12 +11,12 @@
 
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1
 
-GEO_CONFIG_DIR="/etc/reshala/geoblock"
+GEO_CONFIG_DIR="/etc/vps-manager/geoblock"
 GEO_COUNTRIES_FILE="${GEO_CONFIG_DIR}/countries.txt"
-GEO_IPSET_NAME="reshala_geoblock"
-GEO_SERVICE_FILE="/etc/systemd/system/reshala-geoblock.service"
-GEO_RESTORE_SCRIPT="/usr/local/bin/reshala-geoblock-restore.sh"
-GLOBAL_WHITELIST_FILE="/etc/reshala/global-whitelist.txt"
+GEO_IPSET_NAME="vps_manager_geoblock"
+GEO_SERVICE_FILE="/etc/systemd/system/vps-manager-geoblock.service"
+GEO_RESTORE_SCRIPT="/usr/local/bin/vps-manager-geoblock-restore.sh"
+GLOBAL_WHITELIST_FILE="/etc/vps-manager/global-whitelist.txt"
 
 # Полный список стран ISO 3166-1 alpha-2
 declare -A GEO_ALL_COUNTRIES=(
@@ -146,7 +146,7 @@ _geo_print_card_header() {
 }
 
 _geo_get_cron_schedule() {
-    local cron_file="/etc/cron.d/reshala-geoblock-update"
+    local cron_file="/etc/cron.d/vps-manager-geoblock-update"
     if [[ -f "$cron_file" ]]; then
         local line
         line=$(grep -v '^#' "$cron_file" | head -n 1)
@@ -260,12 +260,12 @@ _geo_show_status() {
     fi
 
     local autostart="${C_GRAY}Выключена${C_RESET}"
-    if run_cmd systemctl is-enabled reshala-geoblock &>/dev/null 2>&1; then
+    if run_cmd systemctl is-enabled vps-manager-geoblock &>/dev/null 2>&1; then
         autostart="${C_GREEN}Включена${C_RESET}"
     fi
 
     local autoupdate="${C_GRAY}Выключено${C_RESET}"
-    if [[ -f "/etc/cron.d/reshala-geoblock-update" ]]; then
+    if [[ -f "/etc/cron.d/vps-manager-geoblock-update" ]]; then
         local sched
         sched=$(_geo_get_cron_schedule)
         local readable
@@ -806,7 +806,7 @@ _geo_activate() {
     fi
 
     local temp_ipset="${GEO_IPSET_NAME}_temp"
-    local temp_wl_ipset="reshala_geo_whitelist_temp"
+    local temp_wl_ipset="vps_manager_geo_whitelist_temp"
 
     # Вспомогательная функция для быстрой проверки отмены
     _check_ctrlc() {
@@ -975,8 +975,8 @@ _geo_activate() {
 
     local found_wl_manager=0
     if ! command -v global_whitelist_prepend_system_ips &>/dev/null; then
-        if [[ -f "${SCRIPT_DIR:-/opt/reshala}/modules/security/whitelist_manager.sh" ]]; then
-            source "${SCRIPT_DIR:-/opt/reshala}/modules/security/whitelist_manager.sh" && found_wl_manager=1
+        if [[ -f "${SCRIPT_DIR:-/opt/vps-manager}/modules/security/whitelist_manager.sh" ]]; then
+            source "${SCRIPT_DIR:-/opt/vps-manager}/modules/security/whitelist_manager.sh" && found_wl_manager=1
         elif [[ -f "modules/security/whitelist_manager.sh" ]]; then
             source "modules/security/whitelist_manager.sh" && found_wl_manager=1
         fi
@@ -1085,10 +1085,10 @@ _geo_activate() {
     fi
 
     # Swap whitelist
-    if ! run_cmd ipset list reshala_geo_whitelist &>/dev/null; then
-        run_cmd ipset create reshala_geo_whitelist hash:net hashsize 256 maxelem 1024 2>/dev/null || true
+    if ! run_cmd ipset list vps_manager_geo_whitelist &>/dev/null; then
+        run_cmd ipset create vps_manager_geo_whitelist hash:net hashsize 256 maxelem 1024 2>/dev/null || true
     fi
-    run_cmd ipset swap reshala_geo_whitelist "$temp_wl_ipset"
+    run_cmd ipset swap vps_manager_geo_whitelist "$temp_wl_ipset"
     run_cmd ipset destroy "$temp_wl_ipset" 2>/dev/null || true
 
     ok "Whitelist: ${added_count} IPv4 адрес(ов) добавлены в обход."
@@ -1104,7 +1104,7 @@ _geo_activate() {
     info "Сохраняю правила в локальный кэш..."
     run_cmd mkdir -p "$GEO_CONFIG_DIR"
     run_cmd ipset save "$GEO_IPSET_NAME" | run_cmd tee "$GEO_CONFIG_DIR/${GEO_IPSET_NAME}.ipset" > /dev/null
-    run_cmd ipset save reshala_geo_whitelist | run_cmd tee "$GEO_CONFIG_DIR/reshala_geo_whitelist.ipset" > /dev/null
+    run_cmd ipset save vps_manager_geo_whitelist | run_cmd tee "$GEO_CONFIG_DIR/vps_manager_geo_whitelist.ipset" > /dev/null
     ok "Локальный кэш успешно обновлен."
 
     _check_ctrlc || return 130
@@ -1138,13 +1138,13 @@ _geo_deactivate() {
 
     # Удаляем ipset
     run_cmd ipset destroy "$GEO_IPSET_NAME" 2>/dev/null || true
-    run_cmd ipset destroy reshala_geo_whitelist 2>/dev/null || true
+    run_cmd ipset destroy vps_manager_geo_whitelist 2>/dev/null || true
 
     # Удаляем правило из before.rules
     _geo_remove_ufw_rule
 
     # Удаляем автозагрузку
-    run_cmd systemctl disable reshala-geoblock 2>/dev/null || true
+    run_cmd systemctl disable vps-manager-geoblock 2>/dev/null || true
     run_cmd rm -f "$GEO_SERVICE_FILE" "$GEO_RESTORE_SCRIPT" 2>/dev/null || true
     run_cmd systemctl daemon-reload 2>/dev/null || true
 
@@ -1172,10 +1172,10 @@ with open('$before_rules', 'r') as f:
     content = f.read()
 
 geo_block = """
-# --- НАЧАЛО: Reshala Geo-Block ---
+# --- НАЧАЛО: VPS Manager Geo-Block ---
 # Блокировка по странам (новые соединения, исключая loopback и белый список)
--A ufw-before-input ! -i lo -m set --match-set ${GEO_IPSET_NAME} src -m set ! --match-set reshala_geo_whitelist src -m conntrack --ctstate NEW -j DROP
-# --- КОНЕЦ: Reshala Geo-Block ---
+-A ufw-before-input ! -i lo -m set --match-set ${GEO_IPSET_NAME} src -m set ! --match-set vps_manager_geo_whitelist src -m conntrack --ctstate NEW -j DROP
+# --- КОНЕЦ: VPS Manager Geo-Block ---
 """
 
 target = ':ufw-before-input - [0:0]'
@@ -1195,7 +1195,7 @@ _geo_remove_ufw_rule() {
 import re
 with open('/etc/ufw/before.rules', 'r') as f:
     content = f.read()
-content = re.sub(r'\n# --- НАЧАЛО: Reshala Geo-Block ---.*?# --- КОНЕЦ: Reshala Geo-Block ---\n', '', content, flags=re.DOTALL)
+content = re.sub(r'\n# --- НАЧАЛО: VPS Manager Geo-Block ---.*?# --- КОНЕЦ: VPS Manager Geo-Block ---\n', '', content, flags=re.DOTALL)
 with open('/etc/ufw/before.rules', 'w') as f:
     f.write(content)
 PYEOF
@@ -1205,22 +1205,22 @@ _geo_create_autostart() {
     # Скрипт восстановления ipset после ребута из кэша с фолбеком на загрузку
     cat <<'SCRIPT' | run_cmd tee "$GEO_RESTORE_SCRIPT" > /dev/null
 #!/bin/bash
-# Reshala Geo-Block: Быстрое оффлайн-восстановление ipset после ребута
+# VPS Manager Geo-Block: Быстрое оффлайн-восстановление ipset после ребута
 
-GEO_CONFIG_DIR="/etc/reshala/geoblock"
-GEO_IPSET_NAME="reshala_geoblock"
+GEO_CONFIG_DIR="/etc/vps-manager/geoblock"
+GEO_IPSET_NAME="vps_manager_geoblock"
 GEO_COUNTRIES_FILE="${GEO_CONFIG_DIR}/countries.txt"
-GLOBAL_WHITELIST_FILE="/etc/reshala/global-whitelist.txt"
+GLOBAL_WHITELIST_FILE="/etc/vps-manager/global-whitelist.txt"
 
 # Разрушаем существующие
 ipset destroy ${GEO_IPSET_NAME} 2>/dev/null || true
-ipset destroy reshala_geo_whitelist 2>/dev/null || true
+ipset destroy vps_manager_geo_whitelist 2>/dev/null || true
 
 # 1. Проверяем локальный кэш
-if [[ -f "${GEO_CONFIG_DIR}/${GEO_IPSET_NAME}.ipset" && -f "${GEO_CONFIG_DIR}/reshala_geo_whitelist.ipset" ]]; then
+if [[ -f "${GEO_CONFIG_DIR}/${GEO_IPSET_NAME}.ipset" && -f "${GEO_CONFIG_DIR}/vps_manager_geo_whitelist.ipset" ]]; then
     echo "[i] Восстановление Geo-Block из локального кэша..."
     if ipset restore < "${GEO_CONFIG_DIR}/${GEO_IPSET_NAME}.ipset" && \
-       ipset restore < "${GEO_CONFIG_DIR}/reshala_geo_whitelist.ipset"; then
+       ipset restore < "${GEO_CONFIG_DIR}/vps_manager_geo_whitelist.ipset"; then
         echo "[✓] Успешно восстановлено из кэша!"
         exit 0
     fi
@@ -1230,7 +1230,7 @@ fi
 # 2. Фолбек: если кэша нет или сбой, скачиваем зоны
 echo "[!] Кэш не найден или поврежден. Пересобираю базы..."
 ipset create ${GEO_IPSET_NAME} hash:net hashsize 65536 maxelem 500000
-ipset create reshala_geo_whitelist hash:net hashsize 256 maxelem 1024 2>/dev/null || true
+ipset create vps_manager_geo_whitelist hash:net hashsize 256 maxelem 1024 2>/dev/null || true
 
 [[ ! -f "$GEO_COUNTRIES_FILE" ]] && exit 0
 
@@ -1267,7 +1267,7 @@ if [[ -f "${GLOBAL_WHITELIST_FILE}" ]]; then
     grep -v '^\s*#' "${GLOBAL_WHITELIST_FILE}" | grep -v '^\s*$' | awk '{print $1}' | while read -r ip; do
         ip="${ip//[$'\r\n\t ']/}"
         if [[ -n "$ip" && "$ip" != *:* ]]; then
-            echo "add reshala_geo_whitelist $ip -exist" >> "$TEMP_WL_RESTORE"
+            echo "add vps_manager_geo_whitelist $ip -exist" >> "$TEMP_WL_RESTORE"
         fi
     done
     if [[ -s "$TEMP_WL_RESTORE" ]]; then
@@ -1280,7 +1280,7 @@ SCRIPT
 
     cat <<SERVICE | run_cmd tee "$GEO_SERVICE_FILE" > /dev/null
 [Unit]
-Description=Reshala Geo-Block Restore
+Description=VPS Manager Geo-Block Restore
 After=network-online.target ufw.service
 Wants=network-online.target
 
@@ -1293,7 +1293,7 @@ RemainAfterExit=yes
 WantedBy=multi-user.target
 SERVICE
     run_cmd systemctl daemon-reload
-    run_cmd systemctl enable reshala-geoblock 2>/dev/null || true
+    run_cmd systemctl enable vps-manager-geoblock 2>/dev/null || true
     ok "Автозагрузка Geo-Block настроена."
 }
 
@@ -1384,9 +1384,9 @@ _geo_test_ip() {
     local in_geoblock="⚪ Нет"
     local status="${C_GREEN}🟢 РАЗРЕШЕН (Geo-Block не активен)${C_RESET}"
 
-    if run_cmd ipset list reshala_geo_whitelist &>/dev/null; then
+    if run_cmd ipset list vps_manager_geo_whitelist &>/dev/null; then
         is_active=1
-        if ipset test reshala_geo_whitelist "$ip" &>/dev/null; then
+        if ipset test vps_manager_geo_whitelist "$ip" &>/dev/null; then
             in_whitelist="${C_GREEN}🟢 Да (В белом списке)${C_RESET}"
         fi
     fi
@@ -1421,21 +1421,21 @@ _geo_test_ip() {
 }
 
 _geo_write_updater_script() {
-    local updater_script="/usr/local/bin/reshala-geoblock-update.sh"
+    local updater_script="/usr/local/bin/vps-manager-geoblock-update.sh"
     
     cat <<'UPDATE_SCRIPT' | run_cmd tee "$updater_script" > /dev/null
 #!/bin/bash
-# Reshala Geo-Block: Тихое фоновое автообновление правил
-export SCRIPT_DIR="/opt/reshala"
+# VPS Manager Geo-Block: Тихое фоновое автообновление правил
+export SCRIPT_DIR="/opt/vps-manager"
 source "${SCRIPT_DIR}/modules/core/common.sh" 2>/dev/null || true
 source "${SCRIPT_DIR}/modules/security/geoblock.sh" 2>/dev/null || true
 
 # Временный лог
-exec 1>>/var/log/reshala-geoblock-update.log 2>&1
+exec 1>>/var/log/vps-manager-geoblock-update.log 2>&1
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Запуск автообновления..."
 
-if [[ ! -f "/etc/reshala/geoblock/countries.txt" ]] || [[ ! -s "/etc/reshala/geoblock/countries.txt" ]]; then
+if [[ ! -f "/etc/vps-manager/geoblock/countries.txt" ]] || [[ ! -s "/etc/vps-manager/geoblock/countries.txt" ]]; then
     echo "[!] Список стран пуст. Обновление невозможно."
     exit 1
 fi
@@ -1447,11 +1447,11 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line//[$'\r\n\t ']/}"
     line="${line^^}"
     [[ -n "$line" ]] && countries+=("$line")
-done < "/etc/reshala/geoblock/countries.txt"
+done < "/etc/vps-manager/geoblock/countries.txt"
 
 total_countries=${#countries[@]}
 temp_dir=$(mktemp -d)
-temp_ipset="reshala_geoblock_temp"
+temp_ipset="vps_manager_geoblock_temp"
 
 ipset destroy "$temp_ipset" 2>/dev/null || true
 ipset create "$temp_ipset" hash:net hashsize 65536 maxelem 500000
@@ -1483,15 +1483,15 @@ done
 if [[ "$subnets_total" -gt 0 && -f "$temp_dir/restore.txt" ]]; then
     if ipset restore < "$temp_dir/restore.txt"; then
         # Swap
-        if ! run_cmd ipset list reshala_geoblock &>/dev/null; then
-            ipset create reshala_geoblock hash:net hashsize 65536 maxelem 500000
+        if ! run_cmd ipset list vps_manager_geoblock &>/dev/null; then
+            ipset create vps_manager_geoblock hash:net hashsize 65536 maxelem 500000
         fi
-        ipset swap reshala_geoblock "$temp_ipset"
+        ipset swap vps_manager_geoblock "$temp_ipset"
         ipset destroy "$temp_ipset" 2>/dev/null || true
         
         # Сохраняем в кэш
-        mkdir -p "/etc/reshala/geoblock"
-        ipset save reshala_geoblock > "/etc/reshala/geoblock/reshala_geoblock.ipset"
+        mkdir -p "/etc/vps-manager/geoblock"
+        ipset save vps_manager_geoblock > "/etc/vps-manager/geoblock/vps_manager_geoblock.ipset"
         echo "[✓] База успешно обновлена! Загружено подсетей: $subnets_total"
     else
         echo "[✗] Ошибка при восстановлении ipset во время обновления."
@@ -1514,8 +1514,8 @@ UPDATE_SCRIPT
 }
 
 _geo_setup_cron_schedule() {
-    local cron_file="/etc/cron.d/reshala-geoblock-update"
-    local updater_script="/usr/local/bin/reshala-geoblock-update.sh"
+    local cron_file="/etc/cron.d/vps-manager-geoblock-update"
+    local updater_script="/usr/local/bin/vps-manager-geoblock-update.sh"
 
     echo ""
     local sched_choice
@@ -1587,8 +1587,8 @@ _geo_toggle_auto_update() {
     info "Управление автоматическим обновлением"
     print_separator
 
-    local cron_file="/etc/cron.d/reshala-geoblock-update"
-    local updater_script="/usr/local/bin/reshala-geoblock-update.sh"
+    local cron_file="/etc/cron.d/vps-manager-geoblock-update"
+    local updater_script="/usr/local/bin/vps-manager-geoblock-update.sh"
 
     local active=0
     if [[ -f "$cron_file" ]]; then

@@ -18,12 +18,12 @@ _skynet_run_plugin_on_server() {
     local ssh_opts=(-P "$port" -F /dev/null -o IdentitiesOnly=yes -i "$key_path" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
     
     # Копируем плагин на удалённую машину
-    if ! scp -q "${ssh_opts[@]}" "$plugin" "${user}@${ip}:/tmp/reshala_plugin.sh"; then
+    if ! scp -q "${ssh_opts[@]}" "$plugin" "${user}@${ip}:/tmp/vps_manager_plugin.sh"; then
         err "Не удалось скопировать плагин на $name (timeout/access)."
         return 1
     fi
 
-    local run_cmd="bash /tmp/reshala_plugin.sh; rm -f /tmp/reshala_plugin.sh"
+    local run_cmd="bash /tmp/vps_manager_plugin.sh; rm -f /tmp/vps_manager_plugin.sh"
     
     # Если пользователь не root и есть пароль, используем sudo
     if [[ "$user" != "root" && -n "$sudo_pass" ]]; then
@@ -43,13 +43,13 @@ _skynet_run_plugin_on_server_with_env() {
     local ssh_opts=(-P "$port" -F /dev/null -o IdentitiesOnly=yes -i "$key_path" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
 
     # Копируем плагин
-    if ! scp -q "${ssh_opts[@]}" "$plugin" "${user}@${ip}:/tmp/reshala_plugin.sh"; then
+    if ! scp -q "${ssh_opts[@]}" "$plugin" "${user}@${ip}:/tmp/vps_manager_plugin.sh"; then
         err "Не удалось скопировать плагин на $name (timeout/access)."
         return 1
     fi
 
     # env_vars – это строка наподобие "VAR1=val1 VAR2=val2"
-    local run_cmd="${env_vars} bash /tmp/reshala_plugin.sh; rm -f /tmp/reshala_plugin.sh"
+    local run_cmd="${env_vars} bash /tmp/vps_manager_plugin.sh; rm -f /tmp/vps_manager_plugin.sh"
 
     # Если пользователь не root и есть пароль, используем sudo
     if [[ "$user" != "root" && -n "$sudo_pass" ]]; then
@@ -68,7 +68,7 @@ _skynet_run_plugin_for_capture() {
     local ip="$5"
     local port="$6"
     local key_path="$7"
-    local temp_plugin_path="/tmp/reshala_plugin_$$_${RANDOM}"
+    local temp_plugin_path="/tmp/vps_manager_plugin_$$_${RANDOM}"
 
     # Копируем плагин
     if ! scp -q -P "$port" -F /dev/null -o IdentitiesOnly=yes -i "$key_path" -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o BatchMode=yes "$plugin" "${user}@${ip}:${temp_plugin_path}" 2>/dev/null; then
