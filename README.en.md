@@ -27,6 +27,7 @@ Run `~/.local/bin/vps-manager-tui` to open the application again. Set `VPS_MANAG
 - Press `m` for local workflows. Logs refreshes the selected file once a second. It reads `/var/log/vps-manager.log` by default. Use `--log-file` to select another readable file.
 - In local workflows, RAM and swap shows memory usage, cache, and active swap on Linux. Press `r` to refresh.
 - Maintenance runs an APT update on the local Debian or Ubuntu system. The application prompts for confirmation before starting APT, which requires root or `sudo`. After confirmation, Clear the APT cache removes downloaded package archives.
+- Clean up archived system journals runs `journalctl` with 3-day and 100 MiB limits after confirmation. It requires root or `sudo` on Linux.
 - The server list lives in `vps-manager-tui/servers.json` under the user configuration directory (`$XDG_CONFIG_HOME` or `~/.config` on Linux, `~/Library/Application Support` on macOS). Use `--config` to select a different JSON file or `--nerd-icons` to show a Nerd Font icon.
 
 ## Moving from the Bash edition

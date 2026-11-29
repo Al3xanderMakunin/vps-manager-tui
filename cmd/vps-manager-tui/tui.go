@@ -189,6 +189,15 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.maintenance.status = m.lang.text("Обновление завершено", "Update complete")
 		}
 		return m, nil
+	case journalCleanResult:
+		if m.maintenance != nil {
+			if msg.err != nil {
+				m.maintenance.status = fmt.Sprintf(m.lang.text("Не удалось очистить архивы системного журнала — %v", "Could not clean up archived system journals — %v"), msg.err)
+			} else {
+				m.maintenance.status = m.lang.text("Очистка архивов системного журнала завершена", "Archived system journal cleanup complete")
+			}
+		}
+		return m, nil
 	case aptCacheCleanResult:
 		if m.maintenance != nil {
 			if msg.err != nil {

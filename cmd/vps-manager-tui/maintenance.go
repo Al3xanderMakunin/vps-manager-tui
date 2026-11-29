@@ -18,6 +18,7 @@ type maintenanceView struct {
 
 type systemUpdateResult struct{ err error }
 type aptCacheCleanResult struct{ err error }
+type journalCleanResult struct{ err error }
 type motdInstallResult struct{ err error }
 type dockerInstallResult struct{ err error }
 
@@ -36,6 +37,8 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 				return runDockerInstall(m.lang)
 			case "5":
 				return runAPTCacheClean(m.lang)
+			case "6":
+				return runJournalClean(m.lang)
 			}
 			return runSystemUpdate(m.lang)
 		case "n", "N", "н", "Н", "esc":
@@ -44,7 +47,7 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 		return nil
 	}
 	switch key {
-	case "1", "2", "4", "5":
+	case "1", "2", "4", "5", "6":
 		view.confirming = key
 	case "3":
 		view.status = ""
@@ -65,8 +68,10 @@ func (v *maintenanceView) view(lang language) string {
 		return lang.text("Установить Docker на этой машине?\n\nСкрипт с get.docker.com будет запущен с правами root.\n\n[y] Установить  [n/Esc] Отмена", "Install Docker on this machine?\n\nThe script from get.docker.com will run as root.\n\n[y] Install  [n/Esc] Cancel")
 	case "5":
 		return lang.text("Очистить кэш APT на этой машине?\n\nAPT удалит скачанные архивы пакетов из кэша.\n\n[y] Очистить  [n/Esc] Отмена", "Clear the APT cache on this machine?\n\nAPT will remove downloaded package archives from its cache.\n\n[y] Clear cache  [n/Esc] Cancel")
+	case "6":
+		return lang.text("Очистить архивы системного журнала на этой машине?\n\nБудут удалены архивы старше 3 суток. Самые старые из оставшихся будут удалены, если объём архивов превышает 100 МиБ. Активные файлы журнала сохранятся.\n\n[y] Очистить  [n/Esc] Отмена", "Clean up archived system journals on this machine?\n\nArchived files older than 3 days will be deleted. The oldest remaining archives will be removed if the archives exceed 100 MiB. Active journal files will be kept.\n\n[y] Clean up  [n/Esc] Cancel")
 	}
-	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n[4] Установить Docker\n[5] Очистить кэш APT\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n[4] Install Docker\n[5] Clear the APT cache\n\nEsc back\n") + terminalText(v.status)
+	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n[4] Установить Docker\n[5] Очистить кэш APT\n[6] Очистить архивы системного журнала\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n[4] Install Docker\n[5] Clear the APT cache\n[6] Clean up archived system journals\n\nEsc back\n") + terminalText(v.status)
 }
 
 func runMOTDInstall(lang language) tea.Cmd {
@@ -173,4 +178,31 @@ func runAPT(lang language, steps []string, complete tea.ExecCallback) tea.Cmd {
 		}
 	}
 	return tea.Exec(operation, complete)
+}
+
+func runJournalClean(lang language) tea.Cmd {
+	complete := func(err error) tea.Msg { return journalCleanResult{err: err} }
+	if runtime.GOOS != "linux" {
+		return func() tea.Msg {
+			return complete(errors.New(lang.text("очистка системного журнала доступна на Linux", "system journal cleanup is available on Linux")))
+		}
+	}
+	journalctl, err := exec.LookPath("/usr/bin/journalctl")
+	if err != nil {
+		return func() tea.Msg {
+			return complete(errors.New(lang.text("journalctl не найден", "journalctl was not found")))
+		}
+	}
+
+	args := []string{"--vacuum-time=3d", "--vacuum-size=100M"}
+	if os.Geteuid() == 0 {
+		return tea.ExecProcess(exec.Command(journalctl, args...), complete)
+	}
+	sudo, err := exec.LookPath("/usr/bin/sudo")
+	if err != nil {
+		return func() tea.Msg {
+			return complete(errors.New(lang.text("для очистки системного журнала нужны права root или sudo", "system journal cleanup requires root or sudo")))
+		}
+	}
+	return tea.ExecProcess(exec.Command(sudo, append([]string{"--", journalctl}, args...)...), complete)
 }
