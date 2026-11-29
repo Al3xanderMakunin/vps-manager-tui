@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+
+### Features
+
+* добавить иконки Lucide и шрифты Inter и Manrope ([5985dff](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/5985dff78e4f11fda10f3c5a55045ca53b05d88e))
+* добавить первый экран менеджера VPS на Go ([ed7487d](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/ed7487db70af175c96f350c3b9c990b71504a939))
+* добавить установщик и запуск Go-версии ([404b7bb](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/404b7bb372e275d6369b072e5d394cf77a6c35d9))
+* перевести лендинг на shadcn/ui ([ecb1db8](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/ecb1db82830119a9fb24bdb1bc1812f8759375ad))
+
+
+### Bug Fixes
+
+* добавить favicon на лендинг ([146a8b8](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/146a8b8930241d8040acf2f495e4e53c900d4fbb))
+* добавить отступы под заголовками установки ([918cfd9](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/918cfd944c3be13c4f46dc5abc0b92346ce094d4))
+* добавить плавную прокрутку по якорям лендинга ([8426dba](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/8426dbae04c5c97309c2be0b6c7499a60d991b61))
+
 ## [1.1.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
