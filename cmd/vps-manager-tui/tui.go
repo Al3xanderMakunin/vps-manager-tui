@@ -172,6 +172,16 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.maintenance.status = m.lang.text("Обновление завершено", "Update complete")
 		}
 		return m, nil
+	case motdInstallResult:
+		if m.maintenance == nil {
+			return m, nil
+		}
+		if msg.err != nil {
+			m.maintenance.status = fmt.Sprintf(m.lang.text("Не удалось установить MOTD — %v", "Could not install MOTD — %v"), msg.err)
+		} else {
+			m.maintenance.status = m.lang.text("MOTD установлен", "MOTD installed")
+		}
+		return m, nil
 	case list.FilterMatchesMsg:
 		m.list, _ = m.list.Update(msg)
 		return m, nil
