@@ -82,6 +82,10 @@ func scenarioCommand(manager, key string) (*exec.Cmd, error) {
 }
 
 func (m *model) runScenario(s scenario) tea.Cmd {
+	if s.key == "4" {
+		m.maintenance = &maintenanceView{}
+		return nil
+	}
 	if s.key == "5" {
 		m.log = &logView{
 			path: m.logPath,
@@ -93,13 +97,25 @@ func (m *model) runScenario(s scenario) tea.Cmd {
 		m.log.viewport.SoftWrap = true
 		return m.log.snapshot
 	}
-	cmd, err := scenarioCommand(m.bashManager, s.key)
+	return m.runBashScenario(s.key)
+}
+
+func (m *model) runBashScenario(key string) tea.Cmd {
+	m.setScenarioStatus("")
+	cmd, err := scenarioCommand(m.bashManager, key)
 	if err != nil {
-		m.scenarioStatus = err.Error()
+		m.setScenarioStatus(err.Error())
 		return nil
 	}
-	m.scenarioStatus = ""
 	return tea.ExecProcess(cmd, func(err error) tea.Msg {
 		return scenarioResult{err: err}
 	})
+}
+
+func (m *model) setScenarioStatus(status string) {
+	if m.maintenance != nil {
+		m.maintenance.status = status
+		return
+	}
+	m.scenarioStatus = status
 }

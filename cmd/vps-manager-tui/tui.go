@@ -40,6 +40,7 @@ type model struct {
 	scenarioStatus string
 	logPath        string
 	log            *logView
+	maintenance    *maintenanceView
 	width, height  int
 }
 
@@ -162,7 +163,14 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case scenarioResult:
 		if msg.err != nil {
-			m.scenarioStatus = fmt.Sprintf("Сценарий завершился с ошибкой — %v", msg.err)
+			m.setScenarioStatus(fmt.Sprintf("Сценарий завершился с ошибкой — %v", msg.err))
+		}
+		return m, nil
+	case systemUpdateResult:
+		if msg.err != nil {
+			m.setScenarioStatus(fmt.Sprintf("Обновление остановлено — %v", msg.err))
+		} else {
+			m.setScenarioStatus("Обновление завершено")
 		}
 		return m, nil
 	case list.FilterMatchesMsg:
@@ -182,6 +190,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.maintenance != nil {
+			return m, m.updateMaintenance(msg.String())
 		}
 		if msg.String() == "esc" && m.form != nil {
 			m.form, m.draft = nil, nil
@@ -273,6 +284,9 @@ func (m *model) View() tea.View {
 	}
 	if m.log != nil {
 		content = m.log.view()
+	}
+	if m.maintenance != nil {
+		content = m.maintenance.view()
 	}
 	if m.form != nil {
 		content = m.form.View() + "\nEsc отмена  Ctrl+C выход"

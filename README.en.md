@@ -11,7 +11,7 @@
 
 ## Go edition
 
-The installer downloads and launches the Go edition on Linux and macOS (x86-64 and ARM64).
+The installer downloads the Go edition from the latest GitHub release, verifies its checksum, and launches it on Linux and macOS (x86-64 and ARM64). Set `VPS_MANAGER_GO_RELEASE` to a release tag to install that version.
 
 ```bash
 curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh && bash install-go.sh
@@ -21,7 +21,9 @@ Run `~/.local/bin/vps-manager-tui` to open it again.
 
 Press `m` to open the local workflows menu. The diagnostics and logs entry shows the log directly in Go and refreshes it every second. It reads `/var/log/vps-manager.log` by default. Use `--log-file` to select another file the current user can read.
 
-The remaining entries open a Bash section on the current Linux host and return to Go when it exits. They use the Bash configuration, including Skynet's separate server list. The Bash dashboard shows system status and provides access to Bash updates.
+In the maintenance menu, the APT system update runs `apt-get` directly from Go on Debian and Ubuntu. APT displays its output and prompts for package changes. The menu also opens the Bash workflows for archived repositories, network settings, benchmarks, and the dashboard profile.
+
+The remaining sections open in Bash on the current Linux host and return to Go when they exit. They use the Bash configuration, including Skynet's separate server list. The Bash dashboard shows system status and provides access to Bash updates.
 
 The default path is `/opt/vps-manager/vps-manager.sh`, launched with `sudo` when root privileges are needed. Opening individual sections requires a Bash version with `--menu` support. Use `--bash-manager /path/to/vps-manager.sh` to run a different copy with the current process privileges. The SSH server list and the log viewer are also available on macOS.
 
