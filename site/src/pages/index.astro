@@ -136,6 +136,17 @@ import { Card, CardContent, CardDescription, CardHeader } from "../components/ui
         </CardContent>
       </Card>
       <p>Если нужны повышенные права, запустите <code>sudo vps-manager</code>.</p>
+      <h3>Запуск Go-версии</h3>
+      <p>На Linux и macOS установщик скачает и сразу запустит готовый бинарник. Для повторного запуска используйте <code>~/.local/bin/vps-manager-tui</code>.</p>
+      <Card className="command gap-0 py-0">
+        <CardContent className="px-4 py-3">
+          <pre><code id="install-go-code">curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh &amp;&amp; bash install-go.sh</code></pre>
+          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="install-go-code" hidden>
+            <Copy aria-hidden="true" />
+            Копировать
+          </Button>
+        </CardContent>
+      </Card>
       <p id="copy-status" role="status"></p>
     </section>
   </main>

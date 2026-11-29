@@ -9,6 +9,16 @@
 
 **VPS Manager** is a terminal UI for managing one or more Linux servers.
 
+## Go edition
+
+The installer downloads and launches the Go edition on Linux and macOS (x86-64 and ARM64).
+
+```bash
+curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh && bash install-go.sh
+```
+
+Run `~/.local/bin/vps-manager-tui` to open it again.
+
 ---
 
 ### ✨ KEY FEATURES

@@ -14,7 +14,8 @@ builds:
       - arm64
 
 archives:
-  - files:
+  - name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
       - README.md
       - README.en.md
 

@@ -13,19 +13,22 @@
 
 Первый экран Go-версии позволяет добавлять серверы, искать их по имени или адресу и получать `uptime` по SSH. Существующий запуск через `vps-manager.sh` и его настройки сохраняются.
 
-Для запуска из исходников нужен Go 1.26 или новее.
+На Linux и macOS (x86-64 и ARM64) установщик скачивает и сразу запускает готовый бинарник. Достаточно `curl`, `bash`, `tar` и `sha256sum` или `shasum`.
 
 ```bash
-go run ./cmd/vps-manager-tui
+curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh && bash install-go.sh
 ```
+
+Для повторного запуска используйте `~/.local/bin/vps-manager-tui`.
 
 Нажмите `a`, чтобы добавить сервер, и `Enter` в списке, чтобы проверить выбранный сервер. Ключ хоста сверяется с `~/.ssh/known_hosts`. Для аутентификации укажите путь к приватному ключу без парольной фразы.
 
 На Linux список сохраняется в `~/.config/vps-manager-tui/servers.json` или в каталоге `$XDG_CONFIG_HOME`. Флаг `--config` задаёт другой JSON-файл, а `--nerd-icons` включает иконку для терминала со шрифтом Nerd Font.
 
-Сборка архивов для Linux и macOS через GoReleaser и запись демонстрации через VHS выполняются из корня репозитория.
+Из корня репозитория можно запустить приложение из исходников (Go 1.26 или новее), собрать архивы через GoReleaser и записать демонстрацию через VHS.
 
 ```bash
+go run ./cmd/vps-manager-tui
 goreleaser release --snapshot --clean
 vhs demo/vps-manager.tape
 ```
