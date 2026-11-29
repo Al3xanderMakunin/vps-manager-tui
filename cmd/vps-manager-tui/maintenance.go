@@ -18,6 +18,7 @@ type maintenanceView struct {
 
 type systemUpdateResult struct{ err error }
 type motdInstallResult struct{ err error }
+type dockerInstallResult struct{ err error }
 
 func (m *model) updateMaintenance(key string) tea.Cmd {
 	view := m.maintenance
@@ -27,8 +28,11 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 			action := view.confirming
 			view.confirming = ""
 			view.status = ""
-			if action == "2" {
+			switch action {
+			case "2":
 				return runMOTDInstall(m.lang)
+			case "4":
+				return runDockerInstall(m.lang)
 			}
 			return runSystemUpdate(m.lang)
 		case "n", "N", "н", "Н", "esc":
@@ -37,7 +41,7 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 		return nil
 	}
 	switch key {
-	case "1", "2":
+	case "1", "2", "4":
 		view.confirming = key
 	case "3":
 		view.status = ""
@@ -54,8 +58,10 @@ func (v *maintenanceView) view(lang language) string {
 		return lang.text("Обновить систему?\n\nAPT обновит списки пакетов, предложит обновление и удаление ненужных пакетов, затем очистит кэш.\n\n[y] Продолжить  [n/Esc] Отмена", "Update the system?\n\nAPT will refresh package lists, prompt to upgrade packages and remove unused ones, then clean up the cache.\n\n[y] Continue  [n/Esc] Cancel")
 	case "2":
 		return lang.text("Установить кастомный MOTD на этой машине?\n\nСкрипт с dignezzz.github.io будет запущен с правами root и параметром --force.\n\n[y] Установить  [n/Esc] Отмена", "Install a custom MOTD on this machine?\n\nThe script from dignezzz.github.io will run as root with --force.\n\n[y] Install  [n/Esc] Cancel")
+	case "4":
+		return lang.text("Установить Docker на этой машине?\n\nСкрипт с get.docker.com будет запущен с правами root.\n\n[y] Установить  [n/Esc] Отмена", "Install Docker on this machine?\n\nThe script from get.docker.com will run as root.\n\n[y] Install  [n/Esc] Cancel")
 	}
-	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n\nEsc back\n") + terminalText(v.status)
+	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n[4] Установить Docker\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n[4] Install Docker\n\nEsc back\n") + terminalText(v.status)
 }
 
 func runMOTDInstall(lang language) tea.Cmd {
@@ -72,6 +78,24 @@ test -n "$script" &&
 	cmd := exec.Command("/bin/bash", "-c", install)
 	if os.Geteuid() != 0 {
 		cmd = exec.Command("/usr/bin/sudo", "--", "/bin/bash", "-c", install)
+	}
+	return tea.ExecProcess(cmd, complete)
+}
+
+func runDockerInstall(lang language) tea.Cmd {
+	complete := func(err error) tea.Msg { return dockerInstallResult{err: err} }
+	if runtime.GOOS != "linux" {
+		return func() tea.Msg {
+			return complete(errors.New(lang.text("установка Docker доступна на Linux", "Docker installation is available on Linux")))
+		}
+	}
+
+	const install = `script=$(curl -fsSL https://get.docker.com) &&
+test -n "$script" &&
+printf '%s\n' "$script" | /bin/sh`
+	cmd := exec.Command("/bin/sh", "-c", install)
+	if os.Geteuid() != 0 {
+		cmd = exec.Command("/usr/bin/sudo", "--", "/bin/sh", "-c", install)
 	}
 	return tea.ExecProcess(cmd, complete)
 }
