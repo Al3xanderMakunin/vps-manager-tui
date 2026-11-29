@@ -8,33 +8,44 @@
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
 _perform_install_or_update() {
-    local mode=${1:-install} # 'install' or 'update'
+    local release_tag="$1"
+    [[ "$release_tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+
+    local REPO_ARCHIVE_URL="${REPO_URL}/archive/refs/tags/${release_tag}.tar.gz"
+    local TEMP_ARCHIVE; TEMP_ARCHIVE=$(mktemp /tmp/vps_manager_archive.XXXXXX.tar.gz) || return 1
     
-    local REPO_ARCHIVE_URL="${REPO_URL}/archive/refs/heads/${REPO_BRANCH}.tar.gz"
-    local TEMP_ARCHIVE; TEMP_ARCHIVE=$(mktemp /tmp/vps_manager_archive.XXXXXX.tar.gz)
-    
-    printf_info "Качаю последнюю версию с GitHub..."
+    printf_info "Скачиваю релиз ${release_tag} с GitHub..."
     if ! curl -sL --fail -o "$TEMP_ARCHIVE" "$REPO_ARCHIVE_URL"; then
         printf_error "Не могу скачать архив. Проверьте интернет или настройки в config/vps-manager.conf"
         rm -f "$TEMP_ARCHIVE"; return 1
     fi
 
-    local TEMP_DIR; TEMP_DIR=$(mktemp -d /tmp/vps_manager_extracted.XXXXXX)
+    local TEMP_DIR; TEMP_DIR=$(mktemp -d /tmp/vps_manager_extracted.XXXXXX) || { rm -f "$TEMP_ARCHIVE"; return 1; }
     if ! tar -xzf "$TEMP_ARCHIVE" -C "$TEMP_DIR" --strip-components=1; then
         printf_error "Не могу распаковать архив. Файл повреждён?"; rm -f "$TEMP_ARCHIVE"; rm -rf "$TEMP_DIR"; return 1
     fi
 
+    local archive_version
+    if [[ ! -f "${TEMP_DIR}/version.txt" ]] ||
+        ! read -r archive_version < "${TEMP_DIR}/version.txt" ||
+        [[ "$archive_version" != "${release_tag#v}" || ! -f "${TEMP_DIR}/vps-manager.sh" ]]; then
+        printf_error "Версия в архиве не совпадает с релизом ${release_tag}."
+        rm -f "$TEMP_ARCHIVE"
+        rm -rf "$TEMP_DIR"
+        return 1
+    fi
+
     local INSTALL_DIR="/opt/vps-manager"
     printf_info "Разворачиваю файлы в ${INSTALL_DIR}..."
-    run_cmd rm -rf "$INSTALL_DIR"
-    run_cmd mkdir -p "$INSTALL_DIR"
-    run_cmd cp -r "${TEMP_DIR}/." "$INSTALL_DIR/"
-    run_cmd chmod +x "${INSTALL_DIR}/vps-manager.sh"
+    local status=0
+    run_cmd rm -rf "$INSTALL_DIR" &&
+        run_cmd mkdir -p "$INSTALL_DIR" &&
+        run_cmd cp -r "${TEMP_DIR}/." "$INSTALL_DIR/" &&
+        run_cmd chmod +x "${INSTALL_DIR}/vps-manager.sh" || status=1
 
-    run_cmd ln -sf "${INSTALL_DIR}/vps-manager.sh" "$INSTALL_PATH"
-    
-    rm -f "$TEMP_ARCHIVE"; rm -rf "$TEMP_DIR"
-    return 0
+    rm -f "$TEMP_ARCHIVE"
+    rm -rf "$TEMP_DIR"
+    return "$status"
 }
 
 # ... (начало self_update.sh) ...
@@ -142,41 +153,41 @@ _self_update_is_remote_newer() {
 }
 
 check_for_updates() {
-    local remote_version_url="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/vps-manager.sh?cb=$(date +%s)"
-    local remote_ver
-    remote_ver=$(curl -s -L --connect-timeout 8 --max-time 12 "$remote_version_url" 2>/dev/null \
-        | grep 'readonly VERSION=' | head -1 | cut -d'"' -f2)
+    UPDATE_AVAILABLE=0
+    LATEST_VERSION=""
+    LATEST_RELEASE_TAG=""
+    LATEST_RELEASE_NOTES=""
 
-    if [[ -z "$remote_ver" ]]; then
-        debug_log "check_for_updates: не удалось получить версию с GitHub (branch=${REPO_BRANCH})"
-        UPDATE_AVAILABLE=0; LATEST_VERSION=""
+    local release_url release_tag remote_ver
+    if ! release_url=$(curl -fsSL --connect-timeout 8 --max-time 12 \
+        -o /dev/null -w '%{url_effective}' "${REPO_URL}/releases/latest" 2>/dev/null); then
+        debug_log "check_for_updates: не удалось получить последний релиз GitHub"
         return
     fi
 
-    debug_log "check_for_updates: local=${VERSION} remote=${remote_ver}"
+    release_tag="${release_url##*/}"
+    if [[ "$release_url" != "${REPO_URL}/releases/tag/${release_tag}" ||
+        ! "$release_tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        return
+    fi
+    remote_ver="v${release_tag#v}"
 
     if _self_update_is_remote_newer "$VERSION" "$remote_ver"; then
-        UPDATE_AVAILABLE=1; LATEST_VERSION="$remote_ver"
+        UPDATE_AVAILABLE=1
+        LATEST_VERSION="$remote_ver"
+        LATEST_RELEASE_TAG="$release_tag"
         log "[ОБНОВЛЕНИЕ] Доступно: ${VERSION} -> ${remote_ver}"
-        
-        # Получаем текст последнего коммита (что нового)
-        local commit_api_url="https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/${REPO_BRANCH}"
-        local commit_msg
-        commit_msg=$(curl -s -L --connect-timeout 8 --max-time 12 "$commit_api_url" 2>/dev/null \
-            | jq -r 'if type=="array" then .[0].commit.message else .commit.message end' 2>/dev/null)
-        
-        if [[ -n "$commit_msg" && "$commit_msg" != "null" ]]; then
-            LATEST_COMMIT_MESSAGE="$commit_msg"
-        else
-            LATEST_COMMIT_MESSAGE=""
+
+        if command -v jq >/dev/null 2>&1; then
+            local release_api_url="https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/tags/${release_tag}"
+            LATEST_RELEASE_NOTES=$(curl -fsSL --connect-timeout 8 --max-time 12 "$release_api_url" 2>/dev/null \
+                | jq -r '.body // empty' 2>/dev/null) || LATEST_RELEASE_NOTES=""
         fi
-    else
-        UPDATE_AVAILABLE=0; LATEST_VERSION=""; LATEST_COMMIT_MESSAGE=""
     fi
 }
 
 run_update() {
-    if _perform_install_or_update "update"; then
+    if _perform_install_or_update "${LATEST_RELEASE_TAG:-}"; then
         log "Скрипт успешно обновлён до версии ${LATEST_VERSION}."
         ok "Обновление завершено. Теперь у тебя версия ${LATEST_VERSION}."
         info "Перезапускаю VPS Manager, чтобы все модули подхватили новую версию..."

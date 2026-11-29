@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================ #
-# ==      ИНСТРУМЕНТ «VPS Manager» v1.0.0                        == #
+# ==      ИНСТРУМЕНТ «VPS Manager»                               == #
 # ============================================================ #
 #
 # Точка входа. Этот скрипт — прораб. Он только отдаёт команды
@@ -26,7 +26,12 @@ export SCRIPT_DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
 # что приводит к "chdir: error: getcwd: cannot access parent directories"
 cd "$SCRIPT_DIR" 2>/dev/null || cd / || true
 
-readonly VERSION="v1.0.0"
+if ! read -r release_version < "${SCRIPT_DIR}/version.txt" ||
+    [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[FATAL ERROR] Invalid or missing version.txt." >&2
+    exit 1
+fi
+readonly VERSION="v${release_version}"
 
 # ============================================================ #
 #              ПОДГОТОВКА И ЗАГРУЗКА КОМПОНЕНТОВ               #
@@ -275,7 +280,7 @@ show_main_menu() {
                     ;;
                 u|U)
                     if [[ ${UPDATE_AVAILABLE:-0} -eq 1 ]]; then
-                        if [[ -n "${LATEST_COMMIT_MESSAGE:-}" ]]; then
+                        if [[ -n "${LATEST_RELEASE_NOTES:-}" ]]; then
                             clear
                             local CW=54   # ширина текста в символах (НЕ байтах)
                             local BW=58   # внутренняя ширина рамки (CW + 4 для отступов)
@@ -316,7 +321,7 @@ show_main_menu() {
 
                             local _skip_first=1
                             while IFS= read -r raw_line; do
-                                # Первая строка (subject коммита) — показываем как подзаголовок
+                                # Первая строка описания релиза — показываем как подзаголовок
                                 if [[ $_skip_first -eq 1 ]]; then
                                     _skip_first=0
                                     _bwrap "${C_WHITE}${C_BOLD}" "" "$raw_line"
@@ -351,7 +356,7 @@ show_main_menu() {
                                 # Обычный текст — перенос слов с учётом Unicode
                                 _bwrap "${C_WHITE}" "" "$raw_line"
 
-                            done <<< "$LATEST_COMMIT_MESSAGE"
+                            done <<< "$LATEST_RELEASE_NOTES"
 
                             _bbox "" ""
                             echo -e "  ${C_CYAN}╚${_leq}╝${C_RESET}"
