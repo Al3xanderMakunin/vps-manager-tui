@@ -291,7 +291,7 @@ if [[ "${CERTBOT_OK}" -eq 0 ]]; then
   echo ""
   echo "Что нужно сделать:"
   echo ""
-  echo "  1. Если у вас remnawave-узел (монолитный nginx.conf.template):"
+  echo "  1. Если у вас монолитный шаблон nginx.conf.template:"
   echo "     • Добавьте '${EDGE_DOMAIN}  unix:/dev/shm/nginx_http.sock;' в stream map"
   echo "     • Добавьте server-блок в http {} с location ^~ /.well-known/acme-challenge/"
   echo "     • Добавьте volume в docker-compose: $(dirname "${ACME_WEBROOT_DIR}"):/var/www/acme-challenge:ro"

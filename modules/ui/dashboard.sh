@@ -259,9 +259,28 @@ DASHBOARD_CACHE_CPUINFO=""
 DASHBOARD_CACHE_CPULOAD=""
 DASHBOARD_CACHE_RAMVIZ=""
 DASHBOARD_CACHE_DISKRAW=""
+DASHBOARD_CACHE_WEB_SERVER=""
 
 # Кэш для вывода виджетов (через файлы, чтобы не мудрить с eval)
 WIDGET_CACHE_DIR="/tmp/vps_manager_widgets_cache"
+
+_get_web_server() {
+    local version listeners
+    if command -v docker &>/dev/null &&
+        run_cmd docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'caddy'; then
+        version=$(run_cmd docker exec caddy caddy version 2>/dev/null | cut -d' ' -f1 || true)
+        printf 'Caddy %s (в Docker)\n' "${version:-unknown}"
+        return
+    fi
+
+    listeners=$(ss -tlpn 2>/dev/null | grep -E '"(nginx|caddy|apache2|httpd)"' || true)
+    if [[ "$listeners" == *'"nginx"'* ]] && command -v nginx &>/dev/null; then
+        version=$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+        printf 'Nginx %s (на хосте)\n' "${version:-unknown}"
+    elif [[ -n "$listeners" ]]; then
+        sed -n '1s/.*users:(("\([^"]*\)".*))/\1/p' <<< "$listeners"
+    fi
+}
 
 # ============================================================ #
 #                  ГЛАВНАЯ ФУНКЦИЯ ОТРИСОВКИ                   #
@@ -279,12 +298,6 @@ show() {
         min_label_width=16
     fi
 
-    # Обновляем картину мира Remnawave/бота перед отрисовкой панели
-    # (модуль state_scanner портирован из старого монолита)
-    if command -v run_module &>/dev/null; then
-        run_module core/state_scanner scan_remnawave_state
-    fi
-
     # --- Сбор данных ---
     local now_ts; now_ts=$(date +%s)
 
@@ -299,6 +312,7 @@ show() {
         DASHBOARD_CACHE_CPULOAD=$(_get_cpu_load_visual)
         DASHBOARD_CACHE_RAMVIZ=$(_get_ram_visual)
         DASHBOARD_CACHE_DISKRAW=$(_get_disk_visual)
+        DASHBOARD_CACHE_WEB_SERVER=$(_get_web_server)
         DASHBOARD_CACHE_TS=$now_ts
     fi
 
@@ -355,76 +369,8 @@ show() {
     # --- Секция "Статус" ---
     print_section_title "STATUS"
  
-    # Нормализуем отображение версий, чтобы не было "vlatest(... )" и прочего трэша
-    local panel_ver_pretty="" node_ver_pretty="" bot_ver_pretty=""
-    if [[ -n "$PANEL_VERSION" ]]; then
-        if [[ "$PANEL_VERSION" == latest* ]]; then
-            panel_ver_pretty="$PANEL_VERSION"
-        else
-            panel_ver_pretty="v${PANEL_VERSION}"
-        fi
-    fi
-    if [[ -n "$NODE_VERSION" ]]; then
-        if [[ "$NODE_VERSION" == latest* ]]; then
-            node_ver_pretty="$NODE_VERSION"
-        else
-            node_ver_pretty="v${NODE_VERSION}"
-        fi
-    fi
-    if [[ -n "$BOT_VERSION" ]]; then
-        if [[ "$BOT_VERSION" == latest* ]]; then
-            bot_ver_pretty="$BOT_VERSION"
-        else
-            bot_ver_pretty="v${BOT_VERSION}"
-        fi
-    fi
-    local sub_ver_pretty=""
-    if [[ -n "${SUBPAGE_VERSION:-}" ]]; then
-        if [[ "$SUBPAGE_VERSION" == latest* ]]; then
-            sub_ver_pretty="$SUBPAGE_VERSION"
-        else
-            sub_ver_pretty="v${SUBPAGE_VERSION}"
-        fi
-    fi
-
-    # Remnawave / Узел / Бот (данные даёт state_scanner)
-    case "$SERVER_TYPE" in
-        "Панель и Узел")
-            print_key_value "Remnawave" "${C_GREEN}Панель и узел${C_RESET}" "$min_label_width"
-            print_key_value "Версии" "P: ${panel_ver_pretty:-?} | N: ${node_ver_pretty:-?}" "$min_label_width"
-            ;;
-        "Панель, Узел и Sub-page")
-            print_key_value "Версии" "P: ${panel_ver_pretty:-?} | N: ${node_ver_pretty:-?} | S: ${sub_ver_pretty:-?}" "$min_label_width"
-            ;;
-        "Панель + Sub-page")
-            print_key_value "Remnawave" "${C_GREEN}Панель (${panel_ver_pretty:-?}) + Sub-page (${sub_ver_pretty:-?})${C_RESET}" "$min_label_width"
-            ;;
-        "Панель")
-            print_key_value "Remnawave" "${C_GREEN}Панель управления${C_RESET} (${panel_ver_pretty:-unknown})" "$min_label_width"
-            ;;
-        "Узел")
-            print_key_value "Remnawave" "${C_GREEN}Узел${C_RESET} (${node_ver_pretty:-unknown})" "$min_label_width"
-            ;;
-        "Sub-page и Узел")
-            print_key_value "Remnawave" "${C_CYAN}Sub-page (${sub_ver_pretty:-?}) + Узел (${node_ver_pretty:-?})${C_RESET}" "$min_label_width"
-            ;;
-        "Sub-page подписки")
-            print_key_value "Remnawave" "${C_CYAN}Страница подписки (Sub-page)${C_RESET} (${sub_ver_pretty:-unknown})" "$min_label_width"
-            ;;
-        "Обнаружены сторонние компоненты")
-            print_key_value "Remnawave" "${C_RED}Обнаружены сторонние компоненты${C_RESET}" "$min_label_width"
-            ;;
-        *)
-            print_key_value "Remnawave" "Не установлена" "$min_label_width"
-            ;;
-    esac
-
-    if [ "${BOT_DETECTED:-0}" -eq 1 ]; then
-        print_key_value "VPS Manager" "${C_CYAN}АКТИВЕН${C_RESET} (${bot_ver_pretty:-unknown})" "$min_label_width"
-    fi
-
-    if [[ "$WEB_SERVER" != "Не определён" ]]; then
-        print_key_value "Web-Server" "${C_CYAN}$WEB_SERVER${C_RESET}" "$min_label_width"
+    if [[ -n "$DASHBOARD_CACHE_WEB_SERVER" ]]; then
+        print_key_value "Web-Server" "${C_CYAN}$DASHBOARD_CACHE_WEB_SERVER${C_RESET}" "$min_label_width"
     fi
 
     if [[ -n "$port_speed" ]]; then

@@ -737,9 +737,9 @@ PY
 #   our_container                 — наш vpn-edge-nginx уже занимает порты
 #   host:nginx                    — хостовый systemd nginx (активен)
 #   host:nginx:installable        — nginx не установлен, порты свободны → можно поставить
-#   docker:conf.d:NAME:PATH       — docker nginx с bind-mount conf.d (remnawave-panel)
+#   docker:conf.d:NAME:PATH       — docker nginx с bind-mount conf.d
 #   docker:templates:NAME:PATH    — docker nginx с bind-mount templates
-#   docker:monolith:NAME:PATH     — docker nginx монолит nginx.conf.template (remnawave-node)
+#   docker:monolith:NAME:PATH     — docker nginx монолит nginx.conf.template
 #   docker:hostnet:NAME:CFGPATH   — docker nginx с network_mode:host прочий
 #   docker:nginx:NAME             — docker nginx прочий (порты 80:80)
 #   unknown                       — порты заняты неизвестным процессом
@@ -787,7 +787,7 @@ _vgw_smart_nginx_detect() {
                 echo "docker:templates:${cname}:${templates_host}"; return 0
             fi
 
-            # Тип 3: network_mode host (remnawave-node стиль)
+            # Тип 3: network_mode host
             local netmode
             netmode=$(docker inspect "$cname" 2>/dev/null \
                 --format='{{.HostConfig.NetworkMode}}' | head -1)
@@ -805,7 +805,7 @@ _vgw_smart_nginx_detect() {
                 local labels_workdir
                 labels_workdir=$(docker inspect "$cname" 2>/dev/null \
                     --format='{{index .Config.Labels "com.docker.compose.project.working_dir"}}' 2>/dev/null || echo "")
-                for search_path in "$labels_workdir" "/opt/${cname}" "/opt/remnawave" "/opt/remnawave-node" "/srv/${cname}"; do
+                for search_path in "$labels_workdir" "/opt/${cname}" "/srv/${cname}"; do
                     [[ -z "$search_path" ]] && continue
                     if [[ -f "${search_path}/nginx.conf.template" ]]; then
                         echo "docker:monolith:${cname}:${search_path}/nginx.conf.template"; return 0
@@ -1855,13 +1855,8 @@ PY
             if grep -q "nginx_http.sock" "$cpath"; then
                 is_fallback="1"
             fi
-        else
-            for p in "/etc/nginx/nginx.conf" "/opt/remnawave/nginx.conf"; do
-                if [[ -f "$p" ]] && grep -q "nginx_http.sock" "$p"; then
-                    is_fallback="1"
-                    break
-                fi
-            done
+        elif grep -qs "nginx_http.sock" /etc/nginx/nginx.conf; then
+            is_fallback="1"
         fi
     fi
 
@@ -2589,14 +2584,9 @@ _vgw_nginx_manual_guide() {
                 is_fallback="1"
                 fallback_cfg="$cpath"
             fi
-        else
-            for p in "/etc/nginx/nginx.conf" "/opt/remnawave/nginx.conf"; do
-                if [[ -f "$p" ]] && grep -q "nginx_http.sock" "$p"; then
-                    is_fallback="1"
-                    fallback_cfg="$p"
-                    break
-                fi
-            done
+        elif grep -qs "nginx_http.sock" /etc/nginx/nginx.conf; then
+            is_fallback="1"
+            fallback_cfg="/etc/nginx/nginx.conf"
         fi
     fi
 
@@ -3723,7 +3713,7 @@ vgw_manage_landing_pages() {
                 [[ -z "$new_path" ]] && continue
                 
                 echo ""
-                echo -e "  Укажите код тарифа из вашей панели VPS Manager/Remnawave."
+                echo -e "  Укажите код тарифа из вашей панели VPS Manager."
                 echo -e "  При переходе на указанный путь клиент попадет именно на этот тариф."
                 echo -e "  Примеры тарифов: ${G}wl-lte${E}, ${G}business${E}, ${G}promo-offer${E}"
                 echo ""

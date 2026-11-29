@@ -40,7 +40,7 @@
 #
 # @menu.manifest
 #
-# @item( main | 4 | 💿 Remnawave | show_remnawave_menu | 40 | 40 | Установка и управление )
+# @item( main | 5 | 📜 Диагностика и журналы | show_diagnostics_menu | 30 | 2 | Просмотр журнала VPS Manager )
 #
 ```
 

@@ -6,7 +6,7 @@
 ### Features
 
 * **core/ui:** стабилизация инфраструктуры и UX-полировка (Golden Standard 2026) ([628bdee](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/628bdee3703d08c47cbecff1edbcf38d1985c6be))
-* **gateway+core:** v3.025 — стабилизация лендинга, детект Remnawave, UX-фиксы ([69a33cd](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/69a33cd9c0fd6027f04cf251cb192c0ecec1be9b))
+* **gateway+core:** v3.025 — стабилизация лендинга, UX-фиксы ([69a33cd](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/69a33cd9c0fd6027f04cf251cb192c0ecec1be9b))
 * **gateway+skynet:** v3.022 — favicon override, uninstall fix, wizard defaults ([ada3b65](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/ada3b65ebc035c0fc08cd50ee8969b3538f3a007))
 * Refactor and bugfixes from Gemini session ([c17a08a](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/c17a08ac9be33f44d07d745680458e9517be00ff))
 * **security:** масштабное обновление UI Fail2Ban и гибкое управление правилами 🛡️🤖 ([37bc717](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/37bc7174ec2f78cde2b18e87faaef232c88fcfe2))
@@ -46,5 +46,4 @@
 * **vpn_gateway:** auto-create gateway.yml from template if missing (git pull wipes it); feat: CSS injection for Bedolaga-Cabinet offer description line breaks ([52d2f52](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/52d2f521a7ac1e383eee39a304432d6470cb82ba))
 * **vpn_gateway:** улучшение UX и надёжности маскировщика Bedolaga ([fa00566](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/fa005666ed6c7e8fe7b32091a7354b4d057b8754))
 * исправить синтаксическую ошибку в full-test.sh (незакрытая кавычка в echo + сломанный fi) ([65d22fb](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/65d22fb9f49a320e79567d329d47947c08f8152f))
-* исправление отображения версий Remnawave ([0c69fa0](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/0c69fa032d4502f58de5f40ee26032c9491779bf))
 * устранение критических ошибок после обновления (v3.032) ([41efc0c](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/41efc0cfabfd73b6611a74e4d4d271112ee86a5a))

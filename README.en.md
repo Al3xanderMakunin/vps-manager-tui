@@ -28,7 +28,7 @@
 
 - View CPU, memory, and disk usage.
 - Run Ookla Speedtest and estimate how many users a node can support.
-- View kernel version, virtualization type, network latency, and Remnawave status.
+- View kernel version, virtualization type, and network latency.
 - Configure widgets and data refresh intervals.
 
 #### 🛡️ Security
@@ -37,12 +37,6 @@
 - Block IP addresses automatically with Fail2Ban based on SSH logs.
 - Apply kernel security settings through sysctl.
 - Back up and restore security configurations.
-
-#### 💿 Remnawave management
-
-- Install the control panel and nodes separately or together.
-- Install nodes on remote servers through Skynet.
-- View logs and restart components.
 
 #### 🐳 Docker management
 
@@ -55,7 +49,6 @@
 
 Planned features
 
-- **[ ] 💿 Remnawave Panel:** Installation, configuration, and management.
 - **[ ] 🤖 VPS Manager Telegram bot:** Installation and configuration.
 - **[ ] 🚀 Full Telegram Integration:**
   - Manage servers and your fleet via commands in a Telegram bot.

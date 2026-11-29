@@ -166,7 +166,6 @@ _analyze_disk() {
         printf_menu_option "2" "🐳 /var/lib/docker          ${C_GRAY}(Docker - только просмотр)${C_RESET}"
         printf_menu_option "3" "📦 /var/cache/apt           ${C_GRAY}(APT - удаление)${C_RESET}"
         printf_menu_option "4" "🗑️  /tmp                     ${C_GRAY}(Временные - удаление)${C_RESET}"
-        printf_menu_option "5" "🌐 /opt/remnawave/logs      ${C_GRAY}(Журналы панели)${C_RESET}"
         echo ""
         printf_menu_option "0" "🔙 Назад"
         
@@ -176,7 +175,6 @@ _analyze_disk() {
             2) _inspect_directory "/var/lib/docker" "block" ;;
             3) _inspect_directory "/var/cache/apt" "rm" ;;
             4) _inspect_directory "/tmp" "rm" ;;
-            5) _inspect_directory "/opt/remnawave/nginx_logs" "truncate" ;;
             0) return ;;
         esac
     done

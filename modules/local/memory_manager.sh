@@ -84,13 +84,11 @@ _show_memory_instructions() {
     echo -e "     Использовать ТОЛЬКО если у сервера меньше 512 МБ ОЗУ.\n"
 
     echo -e "  ${C_CYAN}${C_BOLD}[ ЧАСТЬ 2 ] НАСТРОЙКА DOCKER-COMPOSE.YML${C_RESET}"
-    echo -e "  Для защиты сервера нужно жестко ограничить аппетит ${C_YELLOW}remnanode${C_RESET}."
-    echo -e "  В файле ${C_GREEN}docker-compose.yml${C_RESET} найдите блок ${C_YELLOW}remnanode${C_RESET} и добавьте лимиты:\n"
+    echo -e "  Лимиты памяти Docker помогают защитить сервер от нехватки ОЗУ."
+    echo -e "  В файле ${C_GREEN}docker-compose.yml${C_RESET} найдите нужный сервис и добавьте лимиты:\n"
 
     echo -e "  ${C_BOLD}▶ ДЛЯ СЕРВЕРА НА 1 ГБ RAM (Минимальный):${C_RESET}"
-    echo -e "  ${C_CYAN}    environment:
-        - NODE_OPTIONS=--max-old-space-size=256
-      deploy:
+    echo -e "  ${C_CYAN}      deploy:
         resources:
           limits:
             memory: 768M
@@ -98,9 +96,7 @@ _show_memory_instructions() {
             memory: 256M${C_RESET}\n"
 
     echo -e "  ${C_BOLD}▶ ДЛЯ СЕРВЕРА НА 2 ГБ RAM (Оптимальный):${C_RESET}"
-    echo -e "  ${C_CYAN}    environment:
-        - NODE_OPTIONS=--max-old-space-size=512
-      deploy:
+    echo -e "  ${C_CYAN}      deploy:
         resources:
           limits:
             memory: 1536M
@@ -108,9 +104,7 @@ _show_memory_instructions() {
             memory: 512M${C_RESET}\n"
 
     echo -e "  ${C_BOLD}▶ ДЛЯ СЕРВЕРА НА 4 ГБ RAM И БОЛЬШЕ (Максимальный):${C_RESET}"
-    echo -e "  ${C_CYAN}    environment:
-        - NODE_OPTIONS=--max-old-space-size=1024
-      deploy:
+    echo -e "  ${C_CYAN}      deploy:
         resources:
           limits:
             memory: 3072M

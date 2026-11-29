@@ -56,14 +56,8 @@ detect_service_info() {
         local dir_name
         dir_name=$(basename "$target_dir")
         
-        # 1. Известные модули VPS Manager / Remnawave
-        if grep -q "image:.*remnawave/node" "$compose_file"; then
-            label="🚜 РАБОТЯГА (NODE)"
-            strategy="PULL_RESTART"
-        elif grep -q "image:.*remnawave/backend" "$compose_file"; then
-            label="👑 ПАХАН (PANEL)"
-            strategy="PULL_RESTART"
-        elif grep -q -i "certwarden" "$compose_file"; then
+        # 1. Certwarden и Cloudflare Nodes
+        if grep -q -i "certwarden" "$compose_file"; then
             label="🔐 CERTWARDEN"
             strategy="PULL_RESTART"
         elif [[ "$dir_name" == *"cloudflare-nodes"* ]]; then

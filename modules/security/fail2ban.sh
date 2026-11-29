@@ -1146,7 +1146,7 @@ _f2b_detect_nginx_log() {
 
     # 3. Умный поиск по всей системе (включая кастомные и stream журналы)
     local extra_logs=()
-    mapfile -t extra_logs < <(find /var/log /opt /home -maxdepth 4 -type f -name "*.log" \( -path "*nginx*" -o -path "*vps-manager*" -o -path "*remnawave*" -o -path "*proxy*" \) 2>/dev/null | head -25)
+    mapfile -t extra_logs < <(find /var/log /opt /home -maxdepth 4 -type f -name "*.log" \( -path "*nginx*" -o -path "*vps-manager*" -o -path "*proxy*" \) 2>/dev/null | head -25)
     for el in "${extra_logs[@]}"; do
         if [[ ! " ${found_logs[*]} " =~ " ${el} " ]]; then
             found_logs+=("$el")

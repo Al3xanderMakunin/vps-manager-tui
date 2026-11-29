@@ -545,18 +545,3 @@ view_logs_realtime() {
     disable_graceful_ctrlc
     return 0
 }
-
-view_docker_logs() {
-    local service_path="$1"
-    local service_name="$2"
-    if [ -z "$service_path" ] || [ ! -f "$service_path" ]; then
-        err "Путь к Docker-compose не найден."
-        sleep 2
-        return
-    fi
-    echo "[*] Смотрю потроха '$service_name'... (CTRL+C, чтобы свалить)"
-    enable_graceful_ctrlc
-    ( cd "$(dirname "$service_path")" && run_cmd docker compose logs -f ) || true
-    disable_graceful_ctrlc
-    return 0
-}

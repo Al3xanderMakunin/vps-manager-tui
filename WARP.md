@@ -119,7 +119,6 @@ Each feature module lives under `modules/` and is intended to be sourced and inv
 #### Core Modules (`modules/core/`)
 - `modules/core/common.sh`: Shared utilities, colors, logging, and helper functions.
 - `modules/core/self_update.sh`: Install, update, and uninstall logic.
-- `modules/core/state_scanner.sh`: Remnawave environment detection.
 
 #### UI Modules (`modules/ui/`)
 - `modules/ui/dashboard.sh`: System dashboard / status panel.
@@ -149,7 +148,7 @@ This repo is designed to be extended primarily through plugins rather than modif
   - Each executable script is copied to and run on every server in the fleet by `_run_fleet_command`.
   - Optional metadata at the top of the file:
     - `# TITLE: Человекочитаемое имя` – label shown in the Skynet "[c]" commands menu.
-    - `# SKYNET_HIDDEN: true` – marks a system plugin that should not appear in the menu (used for internal Remnawave node installers, called programmatically with env vars).
+    - `# SKYNET_HIDDEN: true` – marks a system plugin that should not appear in the menu.
   - Example plugins include:
     - `01_get_uptime.sh` – prints `uptime -p` on each server.
     - `02_update_system.sh` – runs `apt-get update && apt-get upgrade -y` on Debian‑based servers.
@@ -407,7 +406,7 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
 - "VPS Manager" is a Bash-based TUI framework for managing single Linux servers and fleets of servers (Skynet):
   - Entry point: `vps-manager.sh`.
   - Targets Debian/Ubuntu servers, assumes root privileges.
-  - Combines: system dashboard, maintenance tasks, Docker management, Remnawave panel/node detection, and Skynet remote control.
+  - Combines: system dashboard, maintenance tasks, Docker management, and Skynet remote control.
 
 ### Recent work on dashboard & widgets (late 2025)
 
@@ -548,33 +547,6 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
   - EN flag links to `README.en.md`.
 - This ensures that on GitHub clicking a flag always switches language by opening the corresponding README instead of the raw image.
 
-### 2025-11-25 – Plan: Remnawave panel/node modules and certificate strategy
-
-- **Goal:** integrate Remnawave panel and nodes into VPS Manager as first-class modules, using Skynet for remote node installs and keeping full compatibility with the existing Remnawave installer logic.
-- **Modules to create:**
-  - `modules/remnawave_panel_node.sh` – installs panel + node on the current server (port of donor `installation()` / `install_remnawave()`): asks for panel/subscription/selfsteal domains, prepares `/opt/remnawave` (`.env`, `docker-compose.yml`, `nginx.conf`), generates/attaches certificates, registers superadmin, creates config profile + node + host via HTTP API, updates squads, starts docker and sets up a masking site.
-  - `modules/remnawave_panel.sh` – installs only the panel on the current server (port of `installation_panel()`), including API-driven config profile/node/host bootstrap without a local node container.
-  - `modules/remnawave_node.sh` – everything related to nodes: installing a node on the current server for an existing panel, and orchestrating **remote** node installs across the fleet via Skynet.
-- **Skynet integration for nodes:**
-  - A dedicated plugin `plugins/skynet_commands/10_install_remnawave_node.sh` will encapsulate the node-side logic from `installation_node()` (Docker + nginx + local certs/masking site).
-  - `remnawave_node.sh` will:
-    - On the panel server, work with Remnawave HTTP API (using `api-1.json` as reference) to create config profiles, nodes and hosts, and update squads for each selected node.
-    - Use existing Skynet fleet DB to select one or multiple servers, then run the node installer plugin on them (no interactive prompts on the remote side beyond what is absolutely necessary).
-- **Certificate strategy (panel + nodes):**
-  - The donor script already supports two methods via certbot:
-    - **Cloudflare API (DNS-01, wildcard)**.
-    - **ACME HTTP-01 (один домен, без wildcard)**.
-  - In the new VPS Manager modules, при установке **узла** (локально или через Skynet) пользователь будет явно выбирать:
-    - `[1]` «Узел будет использовать wildcard-сертификат панели (Cloudflare API)» – допустимо **только если** панель действительно настроена на Cloudflare API / wildcard.
-    - `[2]` «Сгенерировать отдельный сертификат на этом узле (ACME HTTP-01 или свой Cloudflare)`.
-  - Для варианта `[1]` (Cloudflare/wildcard):
-    - На панели будет вестись список узлов, которые используют **панельный wildcard** (отдельный файл в `${DIR_REMNAWAVE}` с `user@ip` и путями до cert’ов на узле).
-    - В `renew_hook` Let’s Encrypt на панели (который уже правит `nginx` в доноре) будет добавлен вызов маленького скрипта синхронизации: он через `scp/rsync` копирует обновлённый `fullchain.pem`/`privkey.pem` с панели на каждую узел из списка и перезапускает nginx/контейнер на узле.
-    - На узлах храним только «принимающую» сторону (пути к сертификатам и вспомогательный скрипт, который можно вызвать локально для принудительной ресинхронизации, панель отправляет сертификаты автоматически).
-  - Для варианта `[2]` (отдельный сертификат на узле):
-    - На узле разворачивается упрощённая логика донора: `handle_certificates` + `get_certificates` (Cloudflare или ACME HTTP-01), локальный `certbot renew` и `renew_hook`, который перезапускает nginx/контейнер узла.
-- **UX:** все новые меню и вопросы будут оформлены через `menu_header`, `safe_read`, `info/ok/warn/err`, без дополнительных настроек цветов. Выбор метода сертификата будет формулироваться с явной привязкой к Cloudflare API (wildcard), чтобы не вводить пользователя в заблуждение.
-
 ### 2025-12-18, Part 5 – Изменение поведения Ctrl+C на "Шаг назад"
 
 **Цель:** Сделать навигацию с помощью `Ctrl+C` более интуитивной, изменив ее поведение с "обновить меню" на "выйти из меню".
@@ -688,7 +660,7 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
 **Goal:** Modularize the codebase and categorize files for better maintainability and future scalability (SRP).
 
 - **Directory Structure:**
-  - `modules/core/`: Core utilities and lifecycle modules (`common.sh`, `self_update.sh`, `state_scanner.sh`).
+  - `modules/core/`: Core utilities and lifecycle modules (`common.sh`, `self_update.sh`).
   - `modules/ui/`: User Interface modules (`dashboard.sh`, `widget_manager.sh`).
   - `modules/local/`: Local system management (`local_care.sh`, `diagnostics.sh`).
   - `modules/skynet/`: Skynet fleet management modules.
@@ -702,7 +674,6 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
 
 - **Core Updates:**
   - `vps-manager.sh` updated to import `modules/core/common.sh` and use new module paths in `run_module` calls.
-  - All `run_module` calls in `dashboard.sh` and `diagnostics.sh` updated to point to `core/state_scanner`.
 
 ### 2025-12-17 – Centralized Dependency Management
 
@@ -746,67 +717,6 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
 - **Generator (`modules/core/menu_generator.sh`):**
   - Supports multiple menu items per file (multiple metadata blocks).
   - Handles `set -u` (nounset) safely.
-
-### 2025-11-26 – Remnawave panel/node implementation progress
-
-- **Domain validation (ported from donor `check_domain`)**
-  - Implemented `_remna_check_domain` in `remnawave_panel_node.sh` and wired it into the panel+node installer wizard for all three domains: panel, subscription, and selfsteal (with Cloudflare proxy allowed only for panel/subs, not for selfsteal).
-  - Implemented `_remna_panel_check_domain` in `remnawave_panel.sh` and wired it into the panel-only installer (panel + subscription domains).
-  - Implemented `_remna_node_check_domain` in `remnawave_node.sh` and wired it into the local node wizard for the selfsteal domain (Cloudflare proxy forbidden, with explicit user confirmation prompts on mismatches).
-- **HTTP API layers for Remnawave**
-  - `modules/remnawave_panel_node.sh`:
-    - Added `_remna_api_request` + helpers for register, x25519 keygen, config-profile creation, node/host creation and squad update.
-    - `_remna_api_request` always talks to the panel via a **base URL** (either `http://host:port` or `https://panel.domain`) and unconditionally sends `X-Forwarded-Proto: https`/`X-Forwarded-For`/`X-Remnawave-Client-Type` headers, mirroring the donor `make_api_request` behaviour so the backend is happy both when called directly and when it sits behind a reverse proxy.
-    - The panel+node wizard now fully drives Remnawave via HTTP API: registers superadmin, generates x25519 keys, creates a config profile for the selfsteal domain, a node and host, and attaches the inbound to the default squad.
-  - `modules/remnawave_panel.sh`:
-    - Added a separate `_remna_panel_api_request` + `_remna_panel_api_register_superadmin`, `_remna_panel_api_generate_x25519`, `_remna_panel_api_create_config_profile`.
-    - `_remna_panel_api_request` uses the same base-URL + proxy-header model as above, so future tooling can hit either the local backend (`http://127.0.0.1:3000`) or the public panel URL.
-    - Panel-only wizard now registers a superadmin, generates x25519 keys, creates a base config profile (for future nodes) and starts the HTTP-only stack.
-  - `modules/remnawave_node.sh`:
-    - Added `_remna_node_api_request` and node-specific helpers for x25519 keygen, config-profile, node, host and squad update.
-    - `_remna_node_api_request` also works from a base URL and always injects `X-Forwarded-Proto: https`, which fixes the "Reverse proxy and HTTPS are required" errors when hitting the backend directly from another host.
-    - Added `_remna_node_api_check_node_domain` to ensure the panel does not already have a node with the same `address` before creating a new one.
-- **HTTP-only environments (no TLS yet)**
-  - Panel+node (`remnawave_panel_node.sh`):
-    - `_remna_write_env_and_compose` now creates `/opt/remnawave/.env`, `docker-compose.yml` and `nginx.conf` for the combined panel+node setup, but in an HTTP-only mode (nginx listening on port 80 for panel/subscription/selfsteal, Reality inbound still pointing to `/dev/shm/nginx.sock`).
-    - Installer wizard starts the compose stack, waits for `/api/auth/status`, then runs the full API bootstrap (superadmin, x25519, config-profile, node, host, squad update).
-  - Panel-only (`remnawave_panel.sh`):
-    - `_remna_panel_write_env_and_compose` mirrors the donor `installation_panel` structure but again HTTP-only: panel on 3000 behind nginx:80, subscription page on 3010 behind nginx:80.
-    - Panel-only wizard now fully boots the stack, registers superadmin, and creates a base config-profile for future nodes.
-- **Local node module – API and runtime**
-  - API side in `modules/remnawave_node.sh`:
-    - `_remna_node_install_local_wizard` now asks for `PANEL_API` (**URL или host:port**, пример: `https://panel.example.com` или `127.0.0.1:3000`), `PANEL_API_TOKEN`, `SELFSTEAL_DOMAIN`, `NODE_NAME`.
-    - `_remna_node_check_panel_api` нормализует ввод в базовый URL (`http://host:3000` или `https://domain`) и делает пробный запрос к `/api/auth/status`, всегда подкидывая `X-Forwarded-Proto: https`/`X-Remnawave-Client-Type`, чтобы панель не ругалась на отсутствие reverse‑proxy.
-    - `_remna_node_check_panel_api_with_token` поверх того же base URL дергает `/api/internal-squads` и валидирует токен (должен иметь права API и возвращать хотя бы один internal squad).
-    - Сам визард валидирует selfsteal-домен (DNS/IP/Cloudflare) и проверяет уникальность в панели через `_remna_node_api_check_node_domain`.
-    - Uses the panel HTTP API to: generate x25519, create a config-profile for the selfsteal domain, create node + host, and attach the inbound to the default squad.
-  - Runtime side for a local node (`/opt/remnanode`):
-    - `_remna_node_prepare_runtime_dir` ensures `/opt/remnanode` exists.
-    - `_remna_node_write_runtime_compose_and_nginx` writes:
-      - `/opt/remnanode/docker-compose.yml` with two services:
-        - `remnanode` (Remnawave node container, `network_mode: host`, `NODE_PORT=2222`, `SECRET_KEY` placeholder).
-        - `remnanode-nginx` (nginx in host network, mounting `nginx.conf`, `/var/www/html` and `/etc/letsencrypt`).
-      - `/opt/remnanode/nginx.conf` with a simple HTTP-only server on port 80 for the selfsteal domain, serving `/var/www/html` and setting strict `X-Robots-Tag`.
-    - If `/var/www/html/index.html` is missing, writes a minimal masking HTML page so the selfsteal domain exposes a benign static site.
-  - Masking site autoupdate for local node (`remask.sh`):
-    - `_remna_node_install_remask_tool` creates `/opt/remnanode/tools/remask.sh` – a standalone Bash script that pulls a random template from one of three public repos (simple-web-templates, sni-templates, nothing-sni) and refreshes `/var/www/html`.
-    - The same helper also ensures a root cron entry `17 3 */14 * * /opt/remnanode/tools/remask.sh` is present, so the masking site is automatically rotated roughly every 14 days.
-- **Node SECRET_KEY wiring (panel → node)**
-  - Added `_remna_node_api_apply_public_key(domain_url, token, compose_path)` which:
-    - Calls `GET http://<panel>/api/keygen` to retrieve `response.pubKey`.
-    - Replaces the `SECRET_KEY="PUBLIC KEY FROM REMNAWAVE-PANEL"` placeholder in `/opt/remnanode/docker-compose.yml` with the real public key using `sed` via `run_cmd`.
-  - Local node wizard now, after writing the runtime compose/nginx files, calls `_remna_node_api_apply_public_key` before starting `docker compose up -d` in `/opt/remnanode`.
-  - Result: the local node is registered in the panel, has a masking HTTP site on `http://SELFSTEAL_DOMAIN`, and already runs with the correct `SECRET_KEY` from the panel.
-- **Local node TLS (ACME HTTP-01, first pass)**
-  - `modules/remnawave_node.sh` local wizard `_remna_node_install_local_wizard` now optionally issues a Let's Encrypt certificate for the selfsteal domain via `_remna_node_setup_tls_acme` (certbot `--standalone` HTTP-01 with `ensure_package certbot` on demand).
-  - `_remna_node_write_runtime_compose_and_nginx` now mounts `/etc/letsencrypt` into the `remnanode-nginx` container, and `_remna_node_write_nginx_tls` rewrites `/opt/remnanode/nginx.conf` to serve an HTTP→HTTPS redirect and a 443 vhost pointing at `/etc/letsencrypt/live/SELFSTEAL_DOMAIN`.
-  - `_remna_node_setup_tls_renew` теперь прописывает renew_hook в `/etc/letsencrypt/renewal/SELFSTEAL_DOMAIN.conf` (перезапуск `remnanode-nginx` через `docker compose`) и, если ещё нет, добавляет простой `cron` с `/usr/bin/certbot renew --quiet` раз в день в 05:00.
-- **Skynet plugin for remote node install (HTTP/HTTPS, first pass)**
-  - `plugins/skynet_commands/10_install_remnawave_node.sh` is now wired with a human-readable TITLE and can prepare `/opt/remnanode` (docker-compose + nginx + basic masking index.html) on a remote host via Skynet when `SELFSTEAL_DOMAIN` is provided.
-  - The plugin honours optional `NODE_PORT`/`NODE_SECRET_KEY` and `CERT_MODE` variables for the `remnanode` container: `NODE_SECRET_KEY` is passed from the panel via `_remna_node_api_get_public_key` in `remnawave_node.sh`, and when `CERT_MODE=node_acme` it will also obtain a Let's Encrypt certificate on the remote host (ACME HTTP-01), rewrite nginx to HTTPS and set up certbot renew cron and renew_hook, plus remask autocron via `/opt/remnanode/tools/remask.sh`.
-- **Skynet multi-node wizard (panel side)**
-  - `_remna_node_install_skynet_many` in `remnawave_node.sh` now allows picking multiple servers from the Skynet fleet (comma-separated indices), asking per-server `SELFSTEAL_DOMAIN` and `NODE_NAME` while sharing panel API/token, node port and TLS mode.
-  - For each selected server it creates a dedicated config-profile/node/host in the panel, attaches the inbound to the default internal squad, fetches `pubKey` via `_remna_node_api_get_public_key`, and then launches the `10_install_remnawave_node.sh` plugin on that host with `SELFSTEAL_DOMAIN`/`NODE_PORT`/`NODE_SECRET_KEY`/`CERT_MODE` wired in.
 
  ## Project standards (do not break) 
 
@@ -907,9 +817,8 @@ These are core conventions and contracts for «VPS Manager». When you change or
   - `SKYNET_MASTER_KEY_NAME` and `SKYNET_UNIQUE_KEY_PREFIX` govern SSH key naming – do not change them lightly; existing fleets depend on these values.
 - **SSH auto-scan:**
   - `SKYNET_AUTO_SSH_SCAN` controls whether `show_fleet_menu` auto-probes all hosts and shows ON/OFF status (`on` by default, can be switched to `off` for huge fleets/low-power panels).
-- **Hidden system plugins for Remnawave:**
-  - Internal Skynet plugins used for Remnawave node install are marked with `# SKYNET_HIDDEN: true` and are not shown in the `[c]` commands menu.
-  - These plugins are invoked programmatically from Remnawave modules and receive a **narrow set** of env-vars: `SELFSTEAL_DOMAIN`, `NODE_PORT`, `NODE_SECRET_KEY`, `CERT_MODE` (all strictly for panel/node interaction).
+- **Hidden system plugins:**
+  - Internal Skynet plugins are marked with `# SKYNET_HIDDEN: true` and are not shown in the `[c]` commands menu.
 - **Remote agent:**
   - Skynet relies on being able to deploy and run the same `vps-manager.sh` on remote servers via `SCRIPT_URL_RAW`.
   - If you change the install/update protocol, update both local and remote sides (the bootstrap `install.sh`, `self_update.sh`, and the Skynet deployment logic) in sync.
