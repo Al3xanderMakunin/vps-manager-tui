@@ -26,24 +26,22 @@ type uptimeResult struct {
 }
 
 type model struct {
-	lang           language
-	configPath     string
-	servers        []server
-	list           list.Model
-	form           *huh.Form
-	draft          *server
-	formIndex      int
-	confirmed      bool
-	status         string
-	checking       bool
-	bashManager    string
-	scenarios      list.Model
-	showScenarios  bool
-	scenarioStatus string
-	logPath        string
-	log            *logView
-	maintenance    *maintenanceView
-	width, height  int
+	lang          language
+	configPath    string
+	servers       []server
+	list          list.Model
+	form          *huh.Form
+	draft         *server
+	formIndex     int
+	confirmed     bool
+	status        string
+	checking      bool
+	scenarios     list.Model
+	showScenarios bool
+	logPath       string
+	log           *logView
+	maintenance   *maintenanceView
+	width, height int
 }
 
 func serverItems(servers []server) []list.Item {
@@ -164,16 +162,14 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, m.log.refresh(msg)
 		}
 		return m, nil
-	case scenarioResult:
-		if msg.err != nil {
-			m.setScenarioStatus(fmt.Sprintf(m.lang.text("Сценарий завершился с ошибкой — %v", "Workflow failed — %v"), msg.err))
-		}
-		return m, nil
 	case systemUpdateResult:
+		if m.maintenance == nil {
+			return m, nil
+		}
 		if msg.err != nil {
-			m.setScenarioStatus(fmt.Sprintf(m.lang.text("Обновление остановлено — %v", "Update stopped — %v"), msg.err))
+			m.maintenance.status = fmt.Sprintf(m.lang.text("Обновление остановлено — %v", "Update stopped — %v"), msg.err)
 		} else {
-			m.setScenarioStatus(m.lang.text("Обновление завершено", "Update complete"))
+			m.maintenance.status = m.lang.text("Обновление завершено", "Update complete")
 		}
 		return m, nil
 	case list.FilterMatchesMsg:
@@ -283,7 +279,7 @@ func terminalText(value string) string {
 func (m *model) View() tea.View {
 	content := m.list.View() + m.lang.text("\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n", "\n↑/↓ select  / search  a add  e edit  d delete  Enter uptime  m workflows  Ctrl+C quit\n") + terminalText(m.status)
 	if m.showScenarios {
-		content = m.scenarios.View() + m.lang.text("\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n", "\n↑/↓ select  Enter open  Esc servers  Ctrl+C quit\n") + terminalText(m.scenarioStatus)
+		content = m.scenarios.View() + m.lang.text("\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n", "\n↑/↓ select  Enter open  Esc servers  Ctrl+C quit\n")
 	}
 	if m.log != nil {
 		content = m.log.view()

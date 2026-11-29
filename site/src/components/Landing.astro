@@ -3,7 +3,7 @@ import "@fontsource-variable/inter"
 import "@fontsource-variable/manrope"
 import "../styles.css"
 import {
-  Activity, ArrowDown, ArrowUpRight, Container, Copy, Gauge, Send, Server, ShieldCheck, Terminal,
+  Activity, ArrowDown, ArrowUpRight, Copy, Server, Terminal,
 } from "lucide-react"
 import { Button, buttonVariants } from "./ui/button"
 import { Card, CardContent, CardDescription, CardHeader } from "./ui/card"
@@ -43,21 +43,20 @@ const alternate = lang === "ru" ? "en" : "ru"
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
       <div>
-        <p class="eyebrow">{t("ТЕРМИНАЛЬНЫЙ ИНТЕРФЕЙС ДЛЯ LINUX", "TERMINAL INTERFACE FOR LINUX")}</p>
+        <p class="eyebrow">{t("ДЛЯ LINUX И MACOS", "FOR LINUX AND MACOS")}</p>
         <h1 id="title">{t("Управляйте VPS", "Manage your VPS")}<br>{t("из терминала", "from the terminal")}</h1>
-        <p class="intro">{t("Следите за состоянием сервера, обслуживайте Docker и управляйте несколькими узлами по SSH через Skynet.", "Monitor server health, maintain Docker containers, and manage multiple hosts over SSH with Skynet.")}</p>
+        <p class="intro">{t("Храните список серверов, проверяйте их по SSH и обслуживайте локальную систему.", "Keep a server list, check hosts over SSH, and maintain the local system.")}</p>
         <a data-slot="button" class={buttonVariants({ size: "lg", className: "mt-3" })} href="#install">{t("Установить VPS Manager ", "Install VPS Manager")}<ArrowDown aria-hidden="true" /></a>
       </div>
       <Card className="terminal gap-0 py-0">
         <figure>
           <figcaption>{t("Пример сеанса", "Example session")}</figcaption>
           <CardContent className="px-5 pt-2 pb-5">
-            <p class="prompt">$ vps-manager</p>
-            <p>{t("Панель состояния", "Status dashboard")}</p>
+            <p class="prompt">$ vps-manager-tui --lang {lang}</p>
+            <p>VPS Manager</p>
             <dl>
-              <div><dt>{t("Процессор", "CPU")}</dt><dd>12%</dd></div>
-              <div><dt>{t("Оперативная память", "Memory")}</dt><dd>{t("1,4 / 4 ГБ", "1.4 / 4 GB")}</dd></div>
-              <div><dt>{t("Корневой раздел", "Root filesystem")}</dt><dd>{t("18 / 80 ГБ", "18 / 80 GB")}</dd></div>
+              <div><dt>edge-01</dt><dd>ops@192.0.2.10:22</dd></div>
+              <div><dt>edge-02</dt><dd>ops@192.0.2.11:22</dd></div>
             </dl>
           </CardContent>
         </figure>
@@ -70,8 +69,8 @@ const alternate = lang === "ru" ? "en" : "ru"
           <Card className="h-full gap-0">
             <CardHeader>
               <Activity className="feature-icon" size={20} aria-hidden="true" />
-              <h3>{t("Мониторинг", "Monitoring")}</h3>
-              <CardDescription>{t("Загрузка CPU, память, диск, сетевые задержки и Ookla Speedtest. Виджеты и частоту их обновления можно настроить.", "Track CPU usage, memory, disk space, and network latency, and run Ookla Speedtest. Customize widgets and their refresh intervals.")}</CardDescription>
+              <h3>{t("Журнал", "Logs")}</h3>
+              <CardDescription>{t("Читайте локальный журнал с автоматическим обновлением.", "Read a local log with automatic refresh.")}</CardDescription>
             </CardHeader>
           </Card>
         </article>
@@ -80,43 +79,16 @@ const alternate = lang === "ru" ? "en" : "ru"
             <CardHeader>
               <Server className="feature-icon" size={20} aria-hidden="true" />
               <h3>{t("Серверы и SSH", "Servers and SSH")}</h3>
-              <CardDescription>{t("Добавляйте узлы в Skynet, управляйте SSH-ключами, выполняйте команды на выбранных серверах и устанавливайте на них VPS Manager.", "Add hosts to Skynet, manage SSH keys, run commands on selected servers, and install VPS Manager on them.")}</CardDescription>
+              <CardDescription>{t("Добавляйте серверы, ищите по имени и адресу и проверяйте uptime по SSH.", "Add servers, search by name or address, and check uptime over SSH.")}</CardDescription>
             </CardHeader>
           </Card>
         </article>
         <article>
           <Card className="h-full gap-0">
             <CardHeader>
-              <ShieldCheck className="feature-icon" size={20} aria-hidden="true" />
-              <h3>{t("Безопасность", "Security")}</h3>
-              <CardDescription>{t("Настраивайте UFW, Fail2Ban и параметры ядра через sysctl. Создавайте и восстанавливайте резервные копии настроек безопасности.", "Configure UFW, Fail2Ban, and kernel settings through sysctl. Back up and restore your security settings.")}</CardDescription>
-            </CardHeader>
-          </Card>
-        </article>
-        <article>
-          <Card className="h-full gap-0">
-            <CardHeader>
-              <Container className="feature-icon" size={20} aria-hidden="true" />
-              <h3>Docker</h3>
-              <CardDescription>{t("Смотрите журналы и статистику, запускайте и перезапускайте контейнеры. Удаляйте неиспользуемые ресурсы с подтверждением.", "View logs and statistics, start and restart containers, and remove unused resources after confirming.")}</CardDescription>
-            </CardHeader>
-          </Card>
-        </article>
-        <article>
-          <Card className="h-full gap-0">
-            <CardHeader>
-              <Gauge className="feature-icon" size={20} aria-hidden="true" />
-              <h3>{t("Ограничение трафика", "Traffic shaping")}</h3>
-              <CardDescription>{t("Указывайте порт и задавайте индивидуальный лимит скорости для пользователей через меню.", "Choose a port and set per-user bandwidth limits from the menu.")}</CardDescription>
-            </CardHeader>
-          </Card>
-        </article>
-        <article>
-          <Card className="h-full gap-0">
-            <CardHeader>
-              <Send className="feature-icon" size={20} aria-hidden="true" />
-              <h3>Telegram</h3>
-              <CardDescription>{t("Получайте статус локального сервера командой ", "Use ")}<code>/status</code>{t(" и уведомления при превышении порогов по памяти и корневому разделу.", " to check local server status. Get alerts when memory or root filesystem usage exceeds its threshold.")}</CardDescription>
+              <Terminal className="feature-icon" size={20} aria-hidden="true" />
+              <h3>{t("Обновление системы", "System updates")}</h3>
+              <CardDescription>{t("Запускайте локальное обновление Debian или Ubuntu через APT с подтверждением.", "Run a local APT update on Debian or Ubuntu after confirming.")}</CardDescription>
             </CardHeader>
           </Card>
         </article>
@@ -124,35 +96,11 @@ const alternate = lang === "ru" ? "en" : "ru"
     </section>
     <section id="install">
       <h2>{t("Установка и запуск", "Installation and setup")}</h2>
-      <p>{t("Подключитесь к Linux-серверу. Для загрузки и установки нужны доступ к GitHub, ", "Connect to your Linux server. To download and install VPS Manager, you need access to GitHub, ")}<code>curl</code>, <code>tar</code>{t(" и права администратора.", ", and administrator privileges.")}</p>
-      <h3>{t("1. Установите последний релиз", "1. Install the latest release")}</h3>
-      <Card className="command gap-0 py-0">
-        <CardContent className="px-4 py-3">
-          <pre><code id="install-code">curl -fsSL -o install.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install.sh &amp;&amp; sudo bash install.sh</code></pre>
-          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="install-code" hidden>
-            <Copy aria-hidden="true" />
-            {t("Копировать", "Copy")}
-          </Button>
-        </CardContent>
-      </Card>
-      <p>{t("Если вы уже вошли как ", "If you are already logged in as ")}<code>root</code>{t(", используйте ", ", run ")}<code>bash install.sh</code>{t(" без ", " without ")}<code>sudo</code>.</p>
-      <h3>{t("2. Откройте главное меню", "2. Open the main menu")}</h3>
-      <Card className="command gap-0 py-0">
-        <CardContent className="px-4 py-3">
-          <pre><code id="launch-code">vps-manager</code></pre>
-          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="launch-code" hidden>
-            <Copy aria-hidden="true" />
-            {t("Копировать", "Copy")}
-          </Button>
-        </CardContent>
-      </Card>
-      <p>{t("Если нужны повышенные права, запустите ", "If you need elevated privileges, run ")}<code>sudo vps-manager</code>.</p>
-      <h3>{t("Запуск Go-версии", "Run the Go edition")}</h3>
       <p>{t("На Linux и macOS установщик скачает и сразу запустит готовый бинарник. Для повторного запуска используйте ", "On Linux and macOS, the installer downloads and launches the prebuilt binary. To launch it again, run ")}<code>~/.local/bin/vps-manager-tui</code>.</p>
       <Card className="command gap-0 py-0">
         <CardContent className="px-4 py-3">
-          <pre><code id="install-go-code">curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh &amp;&amp; bash install-go.sh</code></pre>
-          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="install-go-code" hidden>
+          <pre><code id="install-code">curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install-go.sh &amp;&amp; sh install-go.sh</code></pre>
+          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="install-code" hidden>
             <Copy aria-hidden="true" />
             {t("Копировать", "Copy")}
           </Button>

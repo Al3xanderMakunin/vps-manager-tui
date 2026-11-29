@@ -34,8 +34,6 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 	switch key {
 	case "1":
 		view.confirming = true
-	case "2":
-		return m.runBashScenario("4")
 	case "esc":
 		m.maintenance = nil
 	}
@@ -46,7 +44,7 @@ func (v *maintenanceView) view(lang language) string {
 	if v.confirming {
 		return lang.text("Обновить систему?\n\nAPT обновит списки пакетов, предложит обновление и удаление ненужных пакетов, затем очистит кэш.\n\n[y] Продолжить  [n/Esc] Отмена", "Update the system?\n\nAPT will refresh package lists, prompt to upgrade packages and remove unused ones, then clean up the cache.\n\n[y] Continue  [n/Esc] Cancel")
 	}
-	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Настройки сети, тесты и архивные репозитории (Bash)\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Network settings, benchmarks and archived repositories (Bash)\n\nEsc back\n") + terminalText(v.status)
+	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n\nEsc back\n") + terminalText(v.status)
 }
 
 type aptUpdate struct {

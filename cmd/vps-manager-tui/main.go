@@ -15,7 +15,6 @@ var version = "dev"
 func main() {
 	var configPath string
 	var nerdIcons bool
-	var bashManager string
 	var logPath string
 	var languageFlag string
 	command := &cobra.Command{
@@ -40,7 +39,6 @@ func main() {
 					return nil, fmt.Errorf(lang.text("загрузка настроек: %w", "load settings: %w"), err)
 				}
 				model := newModel(path, servers, nerdIcons, lang)
-				model.bashManager = bashManager
 				model.logPath = logPath
 				return model, nil
 			}
@@ -71,7 +69,6 @@ func main() {
 	}
 	command.Flags().StringVar(&configPath, "config", "", "Путь к JSON-файлу серверов")
 	command.Flags().BoolVar(&nerdIcons, "nerd-icons", false, "Показывать иконки Nerd Fonts")
-	command.Flags().StringVar(&bashManager, "bash-manager", "", "Путь к vps-manager.sh для локальных сценариев")
 	command.Flags().StringVar(&logPath, "log-file", defaultLogPath, "Путь к журналу VPS Manager")
 	command.Flags().StringVar(&languageFlag, "lang", "", "Язык интерфейса / Interface language (ru, en)")
 	if err := command.Execute(); err != nil {
