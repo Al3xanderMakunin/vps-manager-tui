@@ -8,6 +8,7 @@ import (
 	"runtime"
 
 	"charm.land/bubbles/v2/list"
+	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -81,6 +82,17 @@ func scenarioCommand(manager, key string) (*exec.Cmd, error) {
 }
 
 func (m *model) runScenario(s scenario) tea.Cmd {
+	if s.key == "5" {
+		m.log = &logView{
+			path: m.logPath,
+			viewport: viewport.New(
+				viewport.WithWidth(max(1, m.width)),
+				viewport.WithHeight(max(1, m.height-3)),
+			),
+		}
+		m.log.viewport.SoftWrap = true
+		return m.log.snapshot
+	}
 	cmd, err := scenarioCommand(m.bashManager, s.key)
 	if err != nil {
 		m.scenarioStatus = err.Error()

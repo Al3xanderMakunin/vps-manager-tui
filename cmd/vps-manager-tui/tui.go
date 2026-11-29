@@ -38,6 +38,9 @@ type model struct {
 	scenarios      list.Model
 	showScenarios  bool
 	scenarioStatus string
+	logPath        string
+	log            *logView
+	width, height  int
 }
 
 func serverItems(servers []server) []list.Item {
@@ -62,7 +65,10 @@ func newModel(configPath string, servers []server, nerdIcons bool) *model {
 	menu.SetShowHelp(false)
 	scenarios := scenarioMenu(delegate)
 	scenarios.Styles.Title = menu.Styles.Title
-	return &model{configPath: configPath, servers: servers, list: menu, scenarios: scenarios}
+	return &model{
+		configPath: configPath, servers: servers, list: menu, scenarios: scenarios,
+		logPath: defaultLogPath, width: 60, height: 21,
+	}
 }
 
 func (m *model) Init() tea.Cmd { return nil }
@@ -138,8 +144,22 @@ func (m *model) saveForm() {
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
 		m.scenarios.SetSize(msg.Width, max(4, msg.Height-5))
+		if m.log != nil {
+			follow := m.log.viewport.AtBottom()
+			m.log.viewport.SetWidth(max(1, msg.Width))
+			m.log.viewport.SetHeight(max(1, msg.Height-3))
+			if follow {
+				m.log.viewport.GotoBottom()
+			}
+		}
+	case logSnapshot:
+		if m.log == msg.view {
+			return m, m.log.refresh(msg)
+		}
+		return m, nil
 	case scenarioResult:
 		if msg.err != nil {
 			m.scenarioStatus = fmt.Sprintf("Сценарий завершился с ошибкой — %v", msg.err)
@@ -156,6 +176,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = fmt.Sprintf("%s — %s", msg.serverName, msg.output)
 		}
 	case tea.KeyPressMsg:
+		if m.log != nil && (msg.String() == "esc" || msg.String() == "ctrl+c") {
+			m.log = nil
+			return m, nil
+		}
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
 		}
@@ -163,6 +187,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.form, m.draft = nil, nil
 			return m, nil
 		}
+	}
+
+	if m.log != nil {
+		var cmd tea.Cmd
+		m.log.viewport, cmd = m.log.viewport.Update(msg)
+		return m, cmd
 	}
 
 	if m.form != nil {
@@ -240,6 +270,9 @@ func (m *model) View() tea.View {
 	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n" + terminalText(m.status)
 	if m.showScenarios {
 		content = m.scenarios.View() + "\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n" + terminalText(m.scenarioStatus)
+	}
+	if m.log != nil {
+		content = m.log.view()
 	}
 	if m.form != nil {
 		content = m.form.View() + "\nEsc отмена  Ctrl+C выход"
