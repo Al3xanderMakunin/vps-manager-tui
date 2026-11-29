@@ -1,0 +1,22 @@
+version: 2
+project_name: vps-manager-tui
+
+builds:
+  - main: ./cmd/vps-manager-tui
+    binary: vps-manager-tui
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - files:
+      - README.md
+      - README.en.md
+
+checksum:
+  name_template: checksums.txt
