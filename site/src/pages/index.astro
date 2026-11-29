@@ -1,0 +1,133 @@
+---
+import "../styles.css"
+import { Button, buttonVariants } from "../components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader } from "../components/ui/card"
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VPS Manager — терминальный интерфейс для мониторинга и обслуживания Linux-серверов. Возможности, установка и запуск.">
+  <title>VPS Manager — управление Linux-серверами</title>
+  <script>
+    import "../copy.js"
+  </script>
+</head>
+<body>
+  <header class="wrap bar">
+    <a class="brand" href="./"><span aria-hidden="true">&gt;_</span> VPS Manager</a>
+    <nav aria-label="Навигация">
+      <a href="#features">Возможности</a>
+      <a href="#install">Установка</a>
+      <a href="https://github.com/Al3xanderMakunin/vps-manager-tui">GitHub ↗</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">ТЕРМИНАЛЬНЫЙ ИНТЕРФЕЙС ДЛЯ LINUX</p>
+        <h1 id="title">Управляйте VPS<br>из терминала</h1>
+        <p class="intro">Следите за состоянием сервера, обслуживайте Docker и управляйте несколькими узлами по SSH через Skynet.</p>
+        <a data-slot="button" class={buttonVariants({ size: "lg", className: "mt-3" })} href="#install">Установить VPS Manager ↓</a>
+      </div>
+      <Card className="terminal gap-0 py-0">
+        <figure>
+          <figcaption>Пример сеанса</figcaption>
+          <CardContent className="px-5 pt-2 pb-5">
+            <p class="prompt">$ vps-manager</p>
+            <p>Панель состояния</p>
+            <dl>
+              <div><dt>Процессор</dt><dd>12%</dd></div>
+              <div><dt>Оперативная память</dt><dd>1,4 / 4 ГБ</dd></div>
+              <div><dt>Корневой раздел</dt><dd>18 / 80 ГБ</dd></div>
+            </dl>
+          </CardContent>
+        </figure>
+      </Card>
+    </section>
+    <section id="features">
+      <h2>Возможности</h2>
+      <div class="cards">
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Мониторинг</h3>
+              <CardDescription>Загрузка CPU, память, диск, сетевые задержки и Ookla Speedtest. Виджеты и частоту их обновления можно настроить.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Серверы и SSH</h3>
+              <CardDescription>Добавляйте узлы в Skynet, управляйте SSH-ключами, выполняйте команды на выбранных серверах и устанавливайте на них VPS Manager.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Безопасность</h3>
+              <CardDescription>Настраивайте UFW, Fail2Ban и параметры ядра через sysctl. Создавайте и восстанавливайте резервные копии настроек безопасности.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Docker</h3>
+              <CardDescription>Смотрите журналы и статистику, запускайте и перезапускайте контейнеры. Удаляйте неиспользуемые ресурсы с подтверждением.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Ограничение трафика</h3>
+              <CardDescription>Указывайте порт и задавайте индивидуальный лимит скорости для пользователей через меню.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+        <article>
+          <Card className="h-full gap-0">
+            <CardHeader>
+              <h3>Telegram</h3>
+              <CardDescription>Получайте статус локального сервера командой <code>/status</code> и уведомления при превышении порогов по памяти и корневому разделу.</CardDescription>
+            </CardHeader>
+          </Card>
+        </article>
+      </div>
+    </section>
+    <section id="install">
+      <h2>Установка и запуск</h2>
+      <p>Подключитесь к Linux-серверу. Для загрузки и установки нужны доступ к GitHub, <code>curl</code>, <code>tar</code> и права администратора.</p>
+      <h3>1. Установите последний релиз</h3>
+      <Card className="command gap-0 py-0">
+        <CardContent className="px-4 py-3">
+          <pre><code id="install-code">curl -fsSL -o install.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install.sh &amp;&amp; sudo bash install.sh</code></pre>
+          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="install-code" hidden>Копировать</Button>
+        </CardContent>
+      </Card>
+      <p>Если вы уже вошли как <code>root</code>, используйте <code>bash install.sh</code> без <code>sudo</code>.</p>
+      <h3>2. Откройте главное меню</h3>
+      <Card className="command gap-0 py-0">
+        <CardContent className="px-4 py-3">
+          <pre><code id="launch-code">vps-manager</code></pre>
+          <Button type="button" variant="outline" size="sm" className="copy-button mt-3 cursor-pointer" data-copy="launch-code" hidden>Копировать</Button>
+        </CardContent>
+      </Card>
+      <p>Если нужны повышенные права, запустите <code>sudo vps-manager</code>.</p>
+      <p id="copy-status" role="status"></p>
+    </section>
+  </main>
+  <footer class="wrap bar">
+    <span>VPS Manager</span>
+    <nav aria-label="Документация проекта">
+      <a href="https://github.com/Al3xanderMakunin/vps-manager-tui/releases">Релизы</a>
+      <a href="https://github.com/Al3xanderMakunin/vps-manager-tui/blob/main/docs/MIGRATIONS.md">Перенос настроек</a>
+      <a href="https://github.com/Al3xanderMakunin/vps-manager-tui#ru">Документация</a>
+    </nav>
+  </footer>
+</body>
+</html>

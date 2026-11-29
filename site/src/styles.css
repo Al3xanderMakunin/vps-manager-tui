@@ -1,24 +1,45 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--card);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: #fb7185;
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+}
+
 :root {
   color-scheme: dark;
   --background: #101512;
-  --panel: #171f1a;
-  --line: #34443a;
-  --text: #edf5ef;
-  --muted: #b4c4b9;
-  --accent: #a9f4bb;
+  --card: #171f1a;
+  --border: #34443a;
+  --foreground: #edf5ef;
+  --muted-foreground: #b4c4b9;
+  --primary: #a9f4bb;
+  --accent: #26382c;
   font: 100%/1.6 system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--text); background: var(--background); }
-a { color: var(--accent); text-underline-offset: .24em; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+body { margin: 0; color: var(--foreground); background: var(--background); }
+a:not([data-slot]) { color: var(--primary); text-underline-offset: .24em; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .wrap { width: min(71rem, calc(100% - 2rem)); margin-inline: auto; }
 .bar, .bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .bar { justify-content: space-between; padding-block: 1.2rem; }
-header { border-bottom: 1px solid var(--line); }
-footer { border-top: 1px solid var(--line); color: var(--muted); }
-.brand { color: var(--text); font-weight: 750; text-decoration: none; }
-.brand span, .eyebrow, .prompt { color: var(--accent); }
+header { border-bottom: 1px solid var(--border); }
+footer { border-top: 1px solid var(--border); color: var(--muted-foreground); }
+a.brand { color: var(--foreground); font-weight: 750; text-decoration: none; }
+.brand span, .eyebrow, .prompt { color: var(--primary); }
 .hero {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -31,35 +52,20 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 h1, h2, h3 { line-height: 1.15; }
 h1 { margin: .3em 0; font-size: clamp(2.8rem, 7vw, 5.3rem); letter-spacing: -.055em; }
 h2 { margin: 0 0 1.4rem; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
+h1, h2, h3 { font-weight: 700; }
 h3 { font-size: 1.15rem; }
 .intro { max-width: 35rem; font-size: 1.15rem; }
-p { color: var(--muted); }
-.button {
-  display: inline-block;
-  margin-top: .6rem;
-  padding: .65rem 1rem;
-  background: var(--accent);
-  border-radius: .4rem;
-  color: var(--background);
-  font-weight: 750;
-  text-decoration: none;
-}
-.terminal, article, .command { border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+p { margin-block: 1em; color: var(--muted-foreground); }
 .terminal { margin: 0; box-shadow: 0 16px 45px #0005; }
-figcaption { padding: .62rem 1.2rem; border-bottom: 1px solid var(--line); color: var(--muted); }
-.screen { padding: .5rem 1.2rem 1.2rem; }
+figcaption { padding: .62rem 1.2rem; border-bottom: 1px solid var(--border); color: var(--muted-foreground); }
 dl { margin: 0; }
 dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding-block: .4rem; }
-dd { margin: 0; color: var(--accent); }
+dd { margin: 0; color: var(--primary); }
 #features, #install { padding-bottom: 4rem; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
-article { padding: 1.3rem; }
-article h3 { margin: 0; }
-article p { margin-bottom: 0; }
 #install > p, .command { max-width: 52rem; }
-.command { padding: .85rem 1rem; }
 pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-button { margin-top: .6rem; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--background); color: var(--accent); cursor: pointer; font: inherit; }
+.copy-button[hidden] { display: none; }
 #copy-status { min-height: 1.6em; }
 @media (max-width: 48rem) {
   .hero { grid-template-columns: 1fr; }
