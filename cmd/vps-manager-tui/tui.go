@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -29,20 +30,26 @@ type model struct {
 	list       list.Model
 	form       *huh.Form
 	draft      *server
+	formIndex  int
+	confirmed  bool
 	status     string
 	checking   bool
 }
 
-func newModel(configPath string, servers []server, nerdIcons bool) *model {
+func serverItems(servers []server) []list.Item {
 	items := make([]list.Item, 0, len(servers))
 	for _, s := range servers {
 		items = append(items, s)
 	}
+	return items
+}
+
+func newModel(configPath string, servers []server, nerdIcons bool) *model {
 	accent := lipgloss.Color("#cba6f7")
 	delegate := list.NewDefaultDelegate()
 	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Foreground(accent).BorderForeground(accent)
 	delegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.Foreground(lipgloss.Color("#cdd6f4")).BorderForeground(accent)
-	menu := list.New(items, delegate, 60, 16)
+	menu := list.New(serverItems(servers), delegate, 60, 16)
 	menu.Title = "VPS Manager"
 	if nerdIcons {
 		menu.Title = "\uf233  " + menu.Title
@@ -61,10 +68,74 @@ func required(value string) error {
 	return nil
 }
 
+func (m *model) serverForm(s server, index int) tea.Cmd {
+	m.draft = &s
+	m.formIndex = index
+	m.form = huh.NewForm(huh.NewGroup(
+		huh.NewInput().Title("Название").Value(&s.Name).Validate(required),
+		huh.NewInput().Title("Адрес (домен или IP)").Value(&s.Host).Validate(required),
+		huh.NewInput().Title("Порт").Value(&s.Port).Validate(validPort),
+		huh.NewInput().Title("Пользователь SSH").Value(&s.User).Validate(required),
+		huh.NewInput().Title("Путь к приватному ключу").Value(&s.Key).Validate(required),
+	)).WithTheme(huh.ThemeFunc(huh.ThemeCatppuccin))
+	return m.form.Init()
+}
+
+func (m *model) deleteForm(s server, index int) tea.Cmd {
+	m.formIndex = index
+	m.confirmed = false
+	m.form = huh.NewForm(huh.NewGroup(
+		huh.NewConfirm().
+			Title(fmt.Sprintf("Удалить запись «%s» (%s)?", s.Title(), s.Description())).
+			Affirmative("Удалить").Negative("Отмена").Value(&m.confirmed),
+	)).WithTheme(huh.ThemeFunc(huh.ThemeCatppuccin))
+	return m.form.Init()
+}
+
+func (m *model) saveForm() {
+	if m.draft == nil && !m.confirmed {
+		return
+	}
+	servers := slices.Clone(m.servers)
+	var status string
+	if m.draft == nil {
+		servers = slices.Delete(servers, m.formIndex, m.formIndex+1)
+		status = "Сервер удалён"
+	} else {
+		s := *m.draft
+		s.Name = strings.TrimSpace(s.Name)
+		s.Host = strings.TrimSpace(s.Host)
+		s.User = strings.TrimSpace(s.User)
+		s.Key = strings.TrimSpace(s.Key)
+		if m.formIndex == len(servers) {
+			servers = append(servers, s)
+			status = "Сервер добавлен"
+		} else {
+			servers[m.formIndex] = s
+			status = "Сервер изменён"
+		}
+	}
+	if err := saveServers(m.configPath, servers); err != nil {
+		m.status = fmt.Sprintf("Не удалось сохранить список серверов — %v", err)
+		return
+	}
+	m.servers = servers
+	m.status = status
+	filter := m.list.FilterValue()
+	m.list.ResetFilter()
+	m.list.SetItems(serverItems(servers))
+	if filter != "" {
+		m.list.SetFilterText(filter)
+	}
+}
+
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
+	case list.FilterMatchesMsg:
+		m.list, _ = m.list.Update(msg)
+		return m, nil
 	case uptimeResult:
 		m.checking = false
 		if msg.err != nil {
@@ -87,19 +158,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.form = next.(*huh.Form)
 		switch m.form.State {
 		case huh.StateCompleted:
-			s := *m.draft
-			s.Name = strings.TrimSpace(s.Name)
-			s.Host = strings.TrimSpace(s.Host)
-			s.User = strings.TrimSpace(s.User)
-			s.Key = strings.TrimSpace(s.Key)
-			servers := append(m.servers, s)
-			if err := saveServers(m.configPath, servers); err != nil {
-				m.status = fmt.Sprintf("Не удалось сохранить сервер — %v", err)
-			} else {
-				m.servers = servers
-				m.status = "Сервер добавлен"
-				cmd = tea.Batch(cmd, m.list.InsertItem(len(servers)-1, s))
-			}
+			m.saveForm()
 			m.form, m.draft = nil, nil
 		case huh.StateAborted:
 			m.form, m.draft = nil, nil
@@ -110,15 +169,15 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if key, ok := msg.(tea.KeyPressMsg); ok && m.list.FilterState() != list.Filtering {
 		switch key.String() {
 		case "a":
-			m.draft = &server{Port: "22"}
-			m.form = huh.NewForm(huh.NewGroup(
-				huh.NewInput().Title("Название").Value(&m.draft.Name).Validate(required),
-				huh.NewInput().Title("Адрес (домен или IP)").Value(&m.draft.Host).Validate(required),
-				huh.NewInput().Title("Порт").Value(&m.draft.Port).Validate(validPort),
-				huh.NewInput().Title("Пользователь SSH").Value(&m.draft.User).Validate(required),
-				huh.NewInput().Title("Путь к приватному ключу").Value(&m.draft.Key).Validate(required),
-			)).WithTheme(huh.ThemeFunc(huh.ThemeCatppuccin))
-			return m, m.form.Init()
+			return m, m.serverForm(server{Port: "22"}, len(m.servers))
+		case "e":
+			if s, ok := m.list.SelectedItem().(server); ok {
+				return m, m.serverForm(s, m.list.GlobalIndex())
+			}
+		case "d":
+			if s, ok := m.list.SelectedItem().(server); ok {
+				return m, m.deleteForm(s, m.list.GlobalIndex())
+			}
 		case "enter":
 			if s, ok := m.list.SelectedItem().(server); ok && !m.checking {
 				m.checking = true
@@ -146,7 +205,7 @@ func terminalText(value string) string {
 }
 
 func (m *model) View() tea.View {
-	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  Enter uptime  Ctrl+C выход\n" + terminalText(m.status)
+	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  Ctrl+C выход\n" + terminalText(m.status)
 	if m.form != nil {
 		content = m.form.View() + "\nEsc отмена  Ctrl+C выход"
 	}
