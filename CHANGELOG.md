@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.3.0...v2.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* удалены Bash-версия, переходы к её сценариям и флаг --bash-manager.
+
+### Features
+
+* добавить английскую версию лендинга ([5534807](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/5534807654b0305e0e6d0e4b81a9d9d314325f44))
+* добавить выбор языка при запуске ([768b399](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/768b399e6b285c04ea5b44272b58ce08a8cbb05c))
+* перейти на самостоятельную Go-версию ([ff46f9a](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/ff46f9a258957dda8ccb613bee9a87f8bafab7d9))
+
 ## [1.3.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.2.0...v1.3.0) (2026-11-29)
 
 
