@@ -202,10 +202,8 @@ show_support_page() {
 
 # Главное меню
 show_main_menu() {
-    # Перехватываем Ctrl+C только в главном меню, чтобы вывести сообщение
-    trap 'printf "\n%b\n" "Для выхода из VPS Manager используй [q]." >&2' SIGINT
-
     while true; do
+        trap 'printf "\n" >&2; exit 130' SIGINT
         run_module ui/dashboard show
         
         if [[ ${UPDATE_AVAILABLE:-0} -eq 1 ]]; then
@@ -250,9 +248,8 @@ show_main_menu() {
 
         local choice
         choice=$(safe_read "Выберите пункт меню") || {
-            _LAST_CTRLC_SIGNALED=0;
-            printf "\r\033[K%b" "${C_RED}🛑 Для выхода из главного меню нажмите [q].${C_RESET}\n";
-            continue;
+            printf "\n" >&2
+            exit 0
         }
         
         # --- ОБРАБОТЧИК НАЖАТИЙ ---

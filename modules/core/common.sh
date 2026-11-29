@@ -234,9 +234,6 @@ safe_read() {
         prompt_full="$prompt: "
     fi
 
-    # Более надежная очистка буфера ввода
-    while read -r -t 0; do read -r; done
-        
     read -e -p "$prompt_full" result || return 130
     
     # Очистка от кареточных символов Windows (\r, \n)
