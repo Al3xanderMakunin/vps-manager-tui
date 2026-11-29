@@ -31,6 +31,7 @@ type model struct {
 	servers       []server
 	list          list.Model
 	form          *huh.Form
+	beszel        *beszelConfig
 	draft         *server
 	formIndex     int
 	confirmed     bool
@@ -182,6 +183,16 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.maintenance.status = m.lang.text("MOTD установлен", "MOTD installed")
 		}
 		return m, nil
+	case beszelInstallResult:
+		if m.maintenance == nil {
+			return m, nil
+		}
+		if msg.err != nil {
+			m.maintenance.status = fmt.Sprintf(m.lang.text("Не удалось запустить Beszel Agent — %v", "Could not start Beszel Agent — %v"), msg.err)
+		} else {
+			m.maintenance.status = m.lang.text("Beszel Agent запущен в /opt/beszel-agent", "Beszel Agent started in /opt/beszel-agent")
+		}
+		return m, nil
 	case list.FilterMatchesMsg:
 		m.list, _ = m.list.Update(msg)
 		return m, nil
@@ -200,11 +211,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
 		}
-		if m.maintenance != nil {
+		if m.maintenance != nil && m.form == nil {
 			return m, m.updateMaintenance(msg.String())
 		}
 		if msg.String() == "esc" && m.form != nil {
-			m.form, m.draft = nil, nil
+			m.form, m.draft, m.beszel = nil, nil, nil
 			return m, nil
 		}
 	}
@@ -220,10 +231,15 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.form = next.(*huh.Form)
 		switch m.form.State {
 		case huh.StateCompleted:
+			if m.beszel != nil {
+				install := runBeszelInstall(*m.beszel, m.lang)
+				m.form, m.beszel = nil, nil
+				return m, install
+			}
 			m.saveForm()
-			m.form, m.draft = nil, nil
+			m.form, m.draft, m.beszel = nil, nil, nil
 		case huh.StateAborted:
-			m.form, m.draft = nil, nil
+			m.form, m.draft, m.beszel = nil, nil, nil
 		}
 		return m, cmd
 	}

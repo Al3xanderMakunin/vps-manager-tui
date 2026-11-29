@@ -18,7 +18,7 @@ func (s scenario) FilterValue() string { return s.title }
 
 func scenarioMenu(delegate list.DefaultDelegate, lang language) list.Model {
 	menu := list.New([]list.Item{
-		scenario{"maintenance", lang.text("Сервисное меню", "Maintenance"), lang.text("Обновление системы через APT и установка MOTD", "APT system updates and MOTD installation")},
+		scenario{"maintenance", lang.text("Сервисное меню", "Maintenance"), lang.text("Обновление через APT, установка MOTD и Beszel Agent", "APT updates, MOTD and Beszel Agent installation")},
 		scenario{"logs", lang.text("Журнал", "Logs"), lang.text("Просмотр журнала VPS Manager", "View the VPS Manager log")},
 	}, delegate, 60, 16)
 	menu.Title = lang.text("Локальные сценарии VPS Manager", "Local VPS Manager workflows")

@@ -39,6 +39,9 @@ func (m *model) updateMaintenance(key string) tea.Cmd {
 	switch key {
 	case "1", "2":
 		view.confirming = key
+	case "3":
+		view.status = ""
+		return m.beszelForm()
 	case "esc":
 		m.maintenance = nil
 	}
@@ -52,7 +55,7 @@ func (v *maintenanceView) view(lang language) string {
 	case "2":
 		return lang.text("Установить кастомный MOTD на этой машине?\n\nСкрипт с dignezzz.github.io будет запущен с правами root и параметром --force.\n\n[y] Установить  [n/Esc] Отмена", "Install a custom MOTD on this machine?\n\nThe script from dignezzz.github.io will run as root with --force.\n\n[y] Install  [n/Esc] Cancel")
 	}
-	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n\nEsc back\n") + terminalText(v.status)
+	return lang.text("Сервисное меню\n\n[1] Обновить систему (APT)\n[2] Установить кастомный MOTD\n[3] Установить Beszel Agent\n\nEsc назад\n", "Maintenance\n\n[1] Update the system (APT)\n[2] Install custom MOTD\n[3] Install Beszel Agent\n\nEsc back\n") + terminalText(v.status)
 }
 
 func runMOTDInstall(lang language) tea.Cmd {
