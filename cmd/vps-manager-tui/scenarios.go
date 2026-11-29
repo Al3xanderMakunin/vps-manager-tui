@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -24,26 +25,26 @@ func (s scenario) Title() string       { return s.title }
 func (s scenario) Description() string { return s.description }
 func (s scenario) FilterValue() string { return s.title }
 
-func scenarioMenu(delegate list.DefaultDelegate) list.Model {
+func scenarioMenu(delegate list.DefaultDelegate, lang language) list.Model {
 	menu := list.New([]list.Item{
-		scenario{"0", "Skynet", "Управление группой серверов"},
-		scenario{"1", "Безопасность", "SSH, firewall, Fail2Ban и настройки ядра"},
-		scenario{"2", "Шейпер трафика", "Ограничение скорости на базе eBPF"},
-		scenario{"3", "TLS Reality Scanner", "Подбор SNI"},
-		scenario{"4", "Сервисное меню", "Обновление системы, сеть и замеры"},
-		scenario{"5", "Диагностика и журналы", "Журнал VPS Manager"},
-		scenario{"6", "Очистка системы", "Docker, APT, журналы и анализ диска"},
-		scenario{"7", "Мои Bash-скрипты", "Управление сохранёнными скриптами"},
-		scenario{"9", "Автообновление сервисов", "Настройки и запуск обновлений"},
-		scenario{"g", "VPN Gateway", "Мастер настройки шлюза"},
-		scenario{"t", "Telegram-бот", "Настройка службы и уведомлений"},
-		scenario{"w", "Виджеты", "Настройка главной панели Bash"},
-		scenario{"m", "Критические обновления", "Мастер применения миграций"},
-		scenario{"d", "Удалить VPS Manager Bash", "Открыть мастер удаления"},
-		scenario{"s", "Поддержка проекта", "Ссылки и способы поддержать разработчика"},
-		scenario{"", "Панель VPS Manager Bash", "Состояние системы и обновление VPS Manager Bash"},
+		scenario{"0", "Skynet", lang.text("Управление группой серверов", "Manage a group of servers")},
+		scenario{"1", lang.text("Безопасность", "Security"), lang.text("SSH, firewall, Fail2Ban и настройки ядра", "SSH, firewall, Fail2Ban and kernel settings")},
+		scenario{"2", lang.text("Шейпер трафика", "Traffic shaper"), lang.text("Ограничение скорости на базе eBPF", "eBPF bandwidth limits")},
+		scenario{"3", "TLS Reality Scanner", lang.text("Подбор SNI", "Find an SNI hostname")},
+		scenario{"4", lang.text("Сервисное меню", "Maintenance"), lang.text("Обновление системы, сеть и замеры", "System updates, networking and benchmarks")},
+		scenario{"5", lang.text("Диагностика и журналы", "Diagnostics and logs"), lang.text("Журнал VPS Manager", "VPS Manager log")},
+		scenario{"6", lang.text("Очистка системы", "System cleanup"), lang.text("Docker, APT, журналы и анализ диска", "Docker, APT, logs and disk analysis")},
+		scenario{"7", lang.text("Мои Bash-скрипты", "My Bash scripts"), lang.text("Управление сохранёнными скриптами", "Manage saved scripts")},
+		scenario{"9", lang.text("Автообновление сервисов", "Automatic service updates"), lang.text("Настройки и запуск обновлений", "Configure and run updates")},
+		scenario{"g", "VPN Gateway", lang.text("Мастер настройки шлюза", "Gateway setup wizard")},
+		scenario{"t", lang.text("Telegram-бот", "Telegram bot"), lang.text("Настройка службы и уведомлений", "Configure the service and notifications")},
+		scenario{"w", lang.text("Виджеты", "Widgets"), lang.text("Настройка главной панели Bash", "Configure the Bash dashboard")},
+		scenario{"m", lang.text("Критические обновления", "Critical updates"), lang.text("Мастер применения миграций", "Run the migration wizard")},
+		scenario{"d", lang.text("Удалить VPS Manager Bash", "Uninstall VPS Manager Bash"), lang.text("Открыть мастер удаления", "Open the uninstall wizard")},
+		scenario{"s", lang.text("Поддержка проекта", "Support the project"), lang.text("Ссылки и способы поддержать разработчика", "Links and ways to support the developer")},
+		scenario{"", lang.text("Панель VPS Manager Bash", "VPS Manager Bash dashboard"), lang.text("Состояние системы и обновление VPS Manager Bash", "System status and VPS Manager Bash updates")},
 	}, delegate, 60, 16)
-	menu.Title = "Локальные сценарии VPS Manager"
+	menu.Title = lang.text("Локальные сценарии VPS Manager", "Local VPS Manager workflows")
 	menu.SetFilteringEnabled(false)
 	menu.SetShowHelp(false)
 	return menu
@@ -51,9 +52,9 @@ func scenarioMenu(delegate list.DefaultDelegate) list.Model {
 
 type scenarioResult struct{ err error }
 
-func scenarioCommand(manager, key string) (*exec.Cmd, error) {
+func scenarioCommand(manager, key string, lang language) (*exec.Cmd, error) {
 	if runtime.GOOS != "linux" {
-		return nil, fmt.Errorf("локальные сценарии доступны на Linux")
+		return nil, errors.New(lang.text("локальные сценарии доступны на Linux", "local workflows are available on Linux"))
 	}
 	useSudo := manager == "" && os.Geteuid() != 0
 	if manager == "" {
@@ -65,10 +66,10 @@ func scenarioCommand(manager, key string) (*exec.Cmd, error) {
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		return nil, fmt.Errorf("открытие Bash-версии: %w", err)
+		return nil, fmt.Errorf(lang.text("открытие Bash-версии: %w", "open Bash edition: %w"), err)
 	}
 	if !info.Mode().IsRegular() {
-		return nil, fmt.Errorf("укажите путь к файлу vps-manager.sh")
+		return nil, errors.New(lang.text("укажите путь к файлу vps-manager.sh", "specify the path to the vps-manager.sh file"))
 	}
 
 	args := []string{path}
@@ -89,6 +90,7 @@ func (m *model) runScenario(s scenario) tea.Cmd {
 	if s.key == "5" {
 		m.log = &logView{
 			path: m.logPath,
+			lang: m.lang,
 			viewport: viewport.New(
 				viewport.WithWidth(max(1, m.width)),
 				viewport.WithHeight(max(1, m.height-3)),
@@ -102,7 +104,7 @@ func (m *model) runScenario(s scenario) tea.Cmd {
 
 func (m *model) runBashScenario(key string) tea.Cmd {
 	m.setScenarioStatus("")
-	cmd, err := scenarioCommand(m.bashManager, key)
+	cmd, err := scenarioCommand(m.bashManager, key, m.lang)
 	if err != nil {
 		m.setScenarioStatus(err.Error())
 		return nil

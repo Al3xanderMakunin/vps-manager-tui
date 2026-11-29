@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"errors"
 	"io"
 	"os"
 	"strings"
@@ -18,6 +18,7 @@ const (
 )
 
 type logView struct {
+	lang     language
 	path     string
 	viewport viewport.Model
 	status   string
@@ -29,13 +30,13 @@ type logSnapshot struct {
 	err     error
 }
 
-func readLogTail(path string) (string, error) {
+func readLogTail(path string, lang language) (string, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return "", err
 	}
 	if !info.Mode().IsRegular() {
-		return "", fmt.Errorf("журнал должен быть обычным файлом")
+		return "", errors.New(lang.text("журнал должен быть обычным файлом", "the log must be a regular file"))
 	}
 	file, err := os.Open(path)
 	if err != nil {
@@ -76,7 +77,7 @@ func readLogTail(path string) (string, error) {
 }
 
 func (l *logView) snapshot() tea.Msg {
-	content, err := readLogTail(l.path)
+	content, err := readLogTail(l.path, l.lang)
 	return logSnapshot{view: l, content: content, err: err}
 }
 
@@ -96,6 +97,6 @@ func (l *logView) refresh(msg logSnapshot) tea.Cmd {
 }
 
 func (l *logView) view() string {
-	return "Журнал VPS Manager — " + terminalText(l.path) + "\n" + l.viewport.View() +
-		"\n↑/↓ прокрутка  Esc или Ctrl+C назад\n" + l.status
+	return l.lang.text("Журнал VPS Manager — ", "VPS Manager log — ") + terminalText(l.path) + "\n" + l.viewport.View() +
+		l.lang.text("\n↑/↓ прокрутка  Esc или Ctrl+C назад\n", "\n↑/↓ scroll  Esc or Ctrl+C to go back\n") + l.status
 }

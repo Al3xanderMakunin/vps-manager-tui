@@ -24,15 +24,15 @@ type server struct {
 	Key  string `json:"key_file" mapstructure:"key_file"`
 }
 
-func validPort(value string) error {
+func validPort(value string, lang language) error {
 	port, err := strconv.Atoi(value)
 	if err != nil || port < 1 || port > 65535 {
-		return errors.New("Введите порт от 1 до 65535")
+		return errors.New(lang.text("Введите порт от 1 до 65535", "Enter a port from 1 to 65535"))
 	}
 	return nil
 }
 
-func loadServers(path string) ([]server, error) {
+func loadServers(path string, lang language) ([]server, error) {
 	config := viper.New()
 	config.SetConfigFile(path)
 	config.SetConfigType("json")
@@ -47,8 +47,8 @@ func loadServers(path string) ([]server, error) {
 		return nil, err
 	}
 	for i, s := range servers {
-		if err := validPort(s.Port); err != nil || s.Name == "" || s.Host == "" || s.User == "" || s.Key == "" {
-			return nil, fmt.Errorf("неполная или некорректная запись сервера №%d", i+1)
+		if err := validPort(s.Port, lang); err != nil || s.Name == "" || s.Host == "" || s.User == "" || s.Key == "" {
+			return nil, fmt.Errorf(lang.text("неполная или некорректная запись сервера №%d", "incomplete or invalid server entry #%d"), i+1)
 		}
 	}
 	return servers, nil
@@ -75,7 +75,7 @@ func saveServers(path string, servers []server) error {
 	return os.Rename(file.Name(), path)
 }
 
-func uptime(s server) (string, error) {
+func uptime(s server, lang language) (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -90,11 +90,11 @@ func uptime(s server) (string, error) {
 	}
 	signer, err := ssh.ParsePrivateKey(key)
 	if err != nil {
-		return "", fmt.Errorf("чтение ключа SSH: %w", err)
+		return "", fmt.Errorf(lang.text("чтение ключа SSH: %w", "read SSH key: %w"), err)
 	}
 	checkHost, err := knownhosts.New(filepath.Join(home, ".ssh", "known_hosts"))
 	if err != nil {
-		return "", fmt.Errorf("чтение known_hosts: %w", err)
+		return "", fmt.Errorf(lang.text("чтение known_hosts: %w", "read known_hosts: %w"), err)
 	}
 
 	address := net.JoinHostPort(strings.Trim(s.Host, "[]"), s.Port)

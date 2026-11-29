@@ -11,6 +11,8 @@
 
 ## Go edition
 
+Choose **Русский** or **English** at startup. Use `--lang ru` or `--lang en` to skip the picker. The choice applies to the Go interface. Workflows opened in Bash display their own interface.
+
 The installer downloads the Go edition from the latest GitHub release, verifies its checksum, and launches it on Linux and macOS (x86-64 and ARM64). Set `VPS_MANAGER_GO_RELEASE` to a release tag to install that version.
 
 ```bash

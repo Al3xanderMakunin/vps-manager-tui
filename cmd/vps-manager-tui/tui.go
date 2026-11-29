@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -25,6 +26,7 @@ type uptimeResult struct {
 }
 
 type model struct {
+	lang           language
 	configPath     string
 	servers        []server
 	list           list.Model
@@ -52,7 +54,7 @@ func serverItems(servers []server) []list.Item {
 	return items
 }
 
-func newModel(configPath string, servers []server, nerdIcons bool) *model {
+func newModel(configPath string, servers []server, nerdIcons bool, lang language) *model {
 	accent := lipgloss.Color("#cba6f7")
 	delegate := list.NewDefaultDelegate()
 	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Foreground(accent).BorderForeground(accent)
@@ -64,19 +66,20 @@ func newModel(configPath string, servers []server, nerdIcons bool) *model {
 	}
 	menu.Styles.Title = menu.Styles.Title.Background(accent).Foreground(lipgloss.Color("#1e1e2e"))
 	menu.SetShowHelp(false)
-	scenarios := scenarioMenu(delegate)
+	menu.FilterInput.Prompt = lang.text("Поиск: ", "Filter: ")
+	scenarios := scenarioMenu(delegate, lang)
 	scenarios.Styles.Title = menu.Styles.Title
 	return &model{
-		configPath: configPath, servers: servers, list: menu, scenarios: scenarios,
+		lang: lang, configPath: configPath, servers: servers, list: menu, scenarios: scenarios,
 		logPath: defaultLogPath, width: 60, height: 21,
 	}
 }
 
 func (m *model) Init() tea.Cmd { return nil }
 
-func required(value string) error {
+func (m *model) required(value string) error {
 	if strings.TrimSpace(value) == "" {
-		return fmt.Errorf("Заполните поле")
+		return errors.New(m.lang.text("Заполните поле", "This field is required"))
 	}
 	return nil
 }
@@ -85,11 +88,11 @@ func (m *model) serverForm(s server, index int) tea.Cmd {
 	m.draft = &s
 	m.formIndex = index
 	m.form = huh.NewForm(huh.NewGroup(
-		huh.NewInput().Title("Название").Value(&s.Name).Validate(required),
-		huh.NewInput().Title("Адрес (домен или IP)").Value(&s.Host).Validate(required),
-		huh.NewInput().Title("Порт").Value(&s.Port).Validate(validPort),
-		huh.NewInput().Title("Пользователь SSH").Value(&s.User).Validate(required),
-		huh.NewInput().Title("Путь к приватному ключу").Value(&s.Key).Validate(required),
+		huh.NewInput().Title(m.lang.text("Название", "Name")).Value(&s.Name).Validate(m.required),
+		huh.NewInput().Title(m.lang.text("Адрес (домен или IP)", "Address (hostname or IP)")).Value(&s.Host).Validate(m.required),
+		huh.NewInput().Title(m.lang.text("Порт", "Port")).Value(&s.Port).Validate(func(value string) error { return validPort(value, m.lang) }),
+		huh.NewInput().Title(m.lang.text("Пользователь SSH", "SSH user")).Value(&s.User).Validate(m.required),
+		huh.NewInput().Title(m.lang.text("Путь к приватному ключу", "Private key path")).Value(&s.Key).Validate(m.required),
 	)).WithTheme(huh.ThemeFunc(huh.ThemeCatppuccin))
 	return m.form.Init()
 }
@@ -99,8 +102,8 @@ func (m *model) deleteForm(s server, index int) tea.Cmd {
 	m.confirmed = false
 	m.form = huh.NewForm(huh.NewGroup(
 		huh.NewConfirm().
-			Title(fmt.Sprintf("Удалить запись «%s» (%s)?", s.Title(), s.Description())).
-			Affirmative("Удалить").Negative("Отмена").Value(&m.confirmed),
+			Title(fmt.Sprintf(m.lang.text("Удалить запись «%s» (%s)?", "Delete “%s” (%s)?"), s.Title(), s.Description())).
+			Affirmative(m.lang.text("Удалить", "Delete")).Negative(m.lang.text("Отмена", "Cancel")).Value(&m.confirmed),
 	)).WithTheme(huh.ThemeFunc(huh.ThemeCatppuccin))
 	return m.form.Init()
 }
@@ -113,7 +116,7 @@ func (m *model) saveForm() {
 	var status string
 	if m.draft == nil {
 		servers = slices.Delete(servers, m.formIndex, m.formIndex+1)
-		status = "Сервер удалён"
+		status = m.lang.text("Сервер удалён", "Server deleted")
 	} else {
 		s := *m.draft
 		s.Name = strings.TrimSpace(s.Name)
@@ -122,14 +125,14 @@ func (m *model) saveForm() {
 		s.Key = strings.TrimSpace(s.Key)
 		if m.formIndex == len(servers) {
 			servers = append(servers, s)
-			status = "Сервер добавлен"
+			status = m.lang.text("Сервер добавлен", "Server added")
 		} else {
 			servers[m.formIndex] = s
-			status = "Сервер изменён"
+			status = m.lang.text("Сервер изменён", "Server updated")
 		}
 	}
 	if err := saveServers(m.configPath, servers); err != nil {
-		m.status = fmt.Sprintf("Не удалось сохранить список серверов — %v", err)
+		m.status = fmt.Sprintf(m.lang.text("Не удалось сохранить список серверов — %v", "Could not save the server list — %v"), err)
 		return
 	}
 	m.servers = servers
@@ -163,14 +166,14 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case scenarioResult:
 		if msg.err != nil {
-			m.setScenarioStatus(fmt.Sprintf("Сценарий завершился с ошибкой — %v", msg.err))
+			m.setScenarioStatus(fmt.Sprintf(m.lang.text("Сценарий завершился с ошибкой — %v", "Workflow failed — %v"), msg.err))
 		}
 		return m, nil
 	case systemUpdateResult:
 		if msg.err != nil {
-			m.setScenarioStatus(fmt.Sprintf("Обновление остановлено — %v", msg.err))
+			m.setScenarioStatus(fmt.Sprintf(m.lang.text("Обновление остановлено — %v", "Update stopped — %v"), msg.err))
 		} else {
-			m.setScenarioStatus("Обновление завершено")
+			m.setScenarioStatus(m.lang.text("Обновление завершено", "Update complete"))
 		}
 		return m, nil
 	case list.FilterMatchesMsg:
@@ -254,9 +257,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "enter":
 			if s, ok := m.list.SelectedItem().(server); ok && !m.checking {
 				m.checking = true
-				m.status = "Подключение к " + s.Name + "…"
+				m.status = m.lang.text("Подключение к ", "Connecting to ") + s.Name + "…"
 				return m, func() tea.Msg {
-					output, err := uptime(s)
+					output, err := uptime(s, m.lang)
 					return uptimeResult{serverName: s.Name, output: output, err: err}
 				}
 			}
@@ -278,18 +281,18 @@ func terminalText(value string) string {
 }
 
 func (m *model) View() tea.View {
-	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n" + terminalText(m.status)
+	content := m.list.View() + m.lang.text("\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n", "\n↑/↓ select  / search  a add  e edit  d delete  Enter uptime  m workflows  Ctrl+C quit\n") + terminalText(m.status)
 	if m.showScenarios {
-		content = m.scenarios.View() + "\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n" + terminalText(m.scenarioStatus)
+		content = m.scenarios.View() + m.lang.text("\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n", "\n↑/↓ select  Enter open  Esc servers  Ctrl+C quit\n") + terminalText(m.scenarioStatus)
 	}
 	if m.log != nil {
 		content = m.log.view()
 	}
 	if m.maintenance != nil {
-		content = m.maintenance.view()
+		content = m.maintenance.view(m.lang)
 	}
 	if m.form != nil {
-		content = m.form.View() + "\nEsc отмена  Ctrl+C выход"
+		content = m.form.View() + m.lang.text("\nEsc отмена  Ctrl+C выход", "\nEsc cancel  Ctrl+C quit")
 	}
 	view := tea.NewView(content)
 	view.AltScreen = true
