@@ -133,16 +133,9 @@ This README is for users. If you are a developer who wants to extend VPS Manager
 
 ---
 
-## 🥃 FINAL WORD
+## Support the project 💸 (for beer & nerves):
 
-I built this tool so you can focus on your business, not on admin work. See a bug? Report it. Like a feature? Use it.
-
-**Good luck and stable profit.** 👊
-
-### IF YOU USE IT AND DON'T STAR IT, YOU'RE A 🐓
-### Support the project 💸 (for beer & nerves):
-
-#### Cryptocurrency:
+### Cryptocurrency:
 - **USDT (TRC20):** `TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9` 💎
 - **Bitcoin (BTC):** `bc1q235adg3dd4t43jmkpqka0hj305la43md38fc0n` ₿
 
