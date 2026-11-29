@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.2.0...v1.3.0) (2026-11-29)
+
+
+### Features
+
+* добавить редактирование и удаление серверов в Go ([de4ac36](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/de4ac36121d5403877d1dfce3451ad2b6097e8f9))
+* открыть сценарии Bash из меню Go ([c7b908d](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/c7b908d98a9f3bef1d1190824028022da4408929))
+* перенести просмотр журнала в Go ([294d96e](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/294d96e59a707eaef6486070d071c9fba9981a8a))
+* перенести стандартное обновление APT в Go ([07f7c1c](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/07f7c1c571220375b4ed3a3c88ac3761e6353ad5))
+* публиковать готовые бинарники Go ([e860e03](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/e860e030bc2739b518eeff40a293f4d8df6fb15e))
+
 ## [1.2.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 
