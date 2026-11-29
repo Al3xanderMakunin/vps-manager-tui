@@ -68,6 +68,7 @@ dd { margin: 0; color: var(--primary); }
 #features, #install { padding-bottom: 4rem; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
 #install > p, .command { max-width: 52rem; }
+#install > h3 + .command { margin-top: 0.75rem; }
 pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy-button[hidden] { display: none; }
 #copy-status { min-height: 1.6em; }
