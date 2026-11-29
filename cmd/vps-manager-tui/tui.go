@@ -175,10 +175,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 	case diskResult:
-		if m.disk == msg.view {
+		if m.disk != nil && m.disk.currentPage() == msg.page {
 			m.disk.cancel = nil
-			m.disk.viewport.SetContent(msg.report)
-			m.disk.viewport.GotoTop()
+			msg.page.report = msg.report
+			msg.page.entries = msg.entries
+			m.disk.showPage()
 		}
 		return m, nil
 	case diagnosticsResult:
