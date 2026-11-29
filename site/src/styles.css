@@ -30,6 +30,9 @@
   --accent: #26382c;
   font: 100%/1.6 var(--font-sans);
 }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--foreground); background: var(--background); }
 a:not([data-slot]) { color: var(--primary); text-underline-offset: .24em; }
