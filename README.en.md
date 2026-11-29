@@ -26,6 +26,7 @@ Run `~/.local/bin/vps-manager-tui` to open the application again. Set `VPS_MANAG
 - Press `x` on a selected server, then `1` to check disk usage and large directories under `/var`, or `2` to view load, top CPU processes, IPv4 addresses, and routes. Diagnostics run as the configured SSH user and can inspect the directories that user can access.
 - Press `m` for local workflows. Logs refreshes the selected file once a second. It reads `/var/log/vps-manager.log` by default. Use `--log-file` to select another readable file.
 - In local workflows, RAM and swap shows memory usage, cache, and active swap on Linux. Press `r` to refresh.
+- Disk analyzer shows the ten largest immediate files and subdirectories under `/var/log`, `/var/lib/docker`, `/var/cache/apt`, or `/tmp`. It scans the local Linux system with the current user’s permissions.
 - Maintenance runs an APT update on the local Debian or Ubuntu system. The application prompts for confirmation before starting APT, which requires root or `sudo`. After confirmation, Clear the APT cache removes downloaded package archives.
 - Clean up archived system journals runs `journalctl` with 3-day and 100 MiB limits after confirmation. It requires root or `sudo` on Linux.
 - The server list lives in `vps-manager-tui/servers.json` under the user configuration directory (`$XDG_CONFIG_HOME` or `~/.config` on Linux, `~/Library/Application Support` on macOS). Use `--config` to select a different JSON file or `--nerd-icons` to show a Nerd Font icon.

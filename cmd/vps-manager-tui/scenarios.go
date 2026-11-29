@@ -20,6 +20,7 @@ func scenarioMenu(delegate list.DefaultDelegate, lang language) list.Model {
 	menu := list.New([]list.Item{
 		scenario{"maintenance", lang.text("Сервисное меню", "Maintenance"), lang.text("Обновление через APT, установка MOTD и Beszel Agent", "APT updates, MOTD and Beszel Agent installation")},
 		scenario{"memory", lang.text("ОЗУ и swap", "RAM and swap"), lang.text("Состояние памяти на локальном Linux", "View memory status on the local Linux system")},
+		scenario{"disk", lang.text("Анализатор диска", "Disk analyzer"), lang.text("Крупные файлы и каталоги на локальном Linux", "Find large files and directories on local Linux")},
 		scenario{"logs", lang.text("Журнал", "Logs"), lang.text("Просмотр журнала VPS Manager", "View the VPS Manager log")},
 	}, delegate, 60, 16)
 	menu.Title = lang.text("Локальные сценарии VPS Manager", "Local VPS Manager workflows")
@@ -35,6 +36,9 @@ func (m *model) runScenario(s scenario) tea.Cmd {
 		return nil
 	case "memory":
 		m.openMemory()
+		return nil
+	case "disk":
+		m.openDisk()
 		return nil
 	case "logs":
 		m.log = &logView{

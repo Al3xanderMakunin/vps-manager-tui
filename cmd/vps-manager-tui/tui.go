@@ -45,6 +45,7 @@ type model struct {
 	maintenance   *maintenanceView
 	diagnostics   *diagnosticsView
 	memory        *viewport.Model
+	disk          *diskView
 	width, height int
 }
 
@@ -153,6 +154,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
 		m.scenarios.SetSize(msg.Width, max(4, msg.Height-5))
+		if m.disk != nil {
+			m.disk.viewport.SetWidth(max(1, msg.Width))
+			m.disk.viewport.SetHeight(max(1, msg.Height-4))
+		}
 		if m.memory != nil {
 			m.memory.SetWidth(max(1, msg.Width))
 			m.memory.SetHeight(max(1, msg.Height-3))
@@ -169,6 +174,13 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.log.viewport.GotoBottom()
 			}
 		}
+	case diskResult:
+		if m.disk == msg.view {
+			m.disk.cancel = nil
+			m.disk.viewport.SetContent(msg.report)
+			m.disk.viewport.GotoTop()
+		}
+		return m, nil
 	case diagnosticsResult:
 		if m.diagnostics == msg.view {
 			m.diagnostics.showResult(msg, m.lang)
@@ -253,7 +265,13 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if msg.String() == "ctrl+c" {
+			if m.disk != nil && m.disk.cancel != nil {
+				m.disk.cancel()
+			}
 			return m, tea.Quit
+		}
+		if m.disk != nil {
+			return m, m.updateDisk(msg)
 		}
 		if m.memory != nil {
 			switch msg.String() {
@@ -377,6 +395,9 @@ func (m *model) View() tea.View {
 	}
 	if m.maintenance != nil {
 		content = m.maintenance.view(m.lang)
+	}
+	if m.disk != nil {
+		content = m.disk.view(m.lang)
 	}
 	if m.memory != nil {
 		content = m.lang.text("ОЗУ и swap", "RAM and swap") + "\n" + m.memory.View() +
