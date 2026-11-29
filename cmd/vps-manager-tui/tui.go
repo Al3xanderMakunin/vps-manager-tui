@@ -25,15 +25,19 @@ type uptimeResult struct {
 }
 
 type model struct {
-	configPath string
-	servers    []server
-	list       list.Model
-	form       *huh.Form
-	draft      *server
-	formIndex  int
-	confirmed  bool
-	status     string
-	checking   bool
+	configPath     string
+	servers        []server
+	list           list.Model
+	form           *huh.Form
+	draft          *server
+	formIndex      int
+	confirmed      bool
+	status         string
+	checking       bool
+	bashManager    string
+	scenarios      list.Model
+	showScenarios  bool
+	scenarioStatus string
 }
 
 func serverItems(servers []server) []list.Item {
@@ -56,7 +60,9 @@ func newModel(configPath string, servers []server, nerdIcons bool) *model {
 	}
 	menu.Styles.Title = menu.Styles.Title.Background(accent).Foreground(lipgloss.Color("#1e1e2e"))
 	menu.SetShowHelp(false)
-	return &model{configPath: configPath, servers: servers, list: menu}
+	scenarios := scenarioMenu(delegate)
+	scenarios.Styles.Title = menu.Styles.Title
+	return &model{configPath: configPath, servers: servers, list: menu, scenarios: scenarios}
 }
 
 func (m *model) Init() tea.Cmd { return nil }
@@ -133,6 +139,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
+		m.scenarios.SetSize(msg.Width, max(4, msg.Height-5))
+	case scenarioResult:
+		if msg.err != nil {
+			m.scenarioStatus = fmt.Sprintf("Сценарий завершился с ошибкой — %v", msg.err)
+		}
+		return m, nil
 	case list.FilterMatchesMsg:
 		m.list, _ = m.list.Update(msg)
 		return m, nil
@@ -166,8 +178,28 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	}
 
+	if m.showScenarios {
+		if key, ok := msg.(tea.KeyPressMsg); ok {
+			switch key.String() {
+			case "esc":
+				m.showScenarios = false
+				return m, nil
+			case "enter":
+				if selected, ok := m.scenarios.SelectedItem().(scenario); ok {
+					return m, m.runScenario(selected)
+				}
+			}
+		}
+		var cmd tea.Cmd
+		m.scenarios, cmd = m.scenarios.Update(msg)
+		return m, cmd
+	}
+
 	if key, ok := msg.(tea.KeyPressMsg); ok && m.list.FilterState() != list.Filtering {
 		switch key.String() {
+		case "m":
+			m.showScenarios = true
+			return m, nil
 		case "a":
 			return m, m.serverForm(server{Port: "22"}, len(m.servers))
 		case "e":
@@ -205,7 +237,10 @@ func terminalText(value string) string {
 }
 
 func (m *model) View() tea.View {
-	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  Ctrl+C выход\n" + terminalText(m.status)
+	content := m.list.View() + "\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n" + terminalText(m.status)
+	if m.showScenarios {
+		content = m.scenarios.View() + "\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n" + terminalText(m.scenarioStatus)
+	}
 	if m.form != nil {
 		content = m.form.View() + "\nEsc отмена  Ctrl+C выход"
 	}

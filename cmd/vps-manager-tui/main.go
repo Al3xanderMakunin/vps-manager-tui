@@ -15,6 +15,7 @@ var version = "dev"
 func main() {
 	var configPath string
 	var nerdIcons bool
+	var bashManager string
 	command := &cobra.Command{
 		Use:           "vps-manager-tui",
 		Short:         "Управление VPS по SSH",
@@ -34,12 +35,15 @@ func main() {
 			if err != nil {
 				return fmt.Errorf("загрузка настроек: %w", err)
 			}
-			_, err = tea.NewProgram(newModel(configPath, servers, nerdIcons), tea.WithContext(cmd.Context())).Run()
+			model := newModel(configPath, servers, nerdIcons)
+			model.bashManager = bashManager
+			_, err = tea.NewProgram(model, tea.WithContext(cmd.Context())).Run()
 			return err
 		},
 	}
 	command.Flags().StringVar(&configPath, "config", "", "Путь к JSON-файлу серверов")
 	command.Flags().BoolVar(&nerdIcons, "nerd-icons", false, "Показывать иконки Nerd Fonts")
+	command.Flags().StringVar(&bashManager, "bash-manager", "", "Путь к vps-manager.sh для локальных сценариев")
 	if err := command.Execute(); err != nil {
 		slog.Error("Ошибка VPS Manager", "error", err)
 		os.Exit(1)

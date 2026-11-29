@@ -387,6 +387,29 @@ show_main_menu() {
 # ============================================================ #
 #                       ТОЧКА ВХОДА                            #
 # ============================================================ #
+open_main_menu_item() {
+    local choice="$1" action
+    case "$choice" in
+        s) show_support_page; return ;;
+        m)
+            if declare -F show_critical_updates_wizard >/dev/null; then
+                show_critical_updates_wizard
+                return
+            fi
+            ;;
+        [a-z0-9])
+            _scan_and_build_menu_cache
+            action=$(get_menu_action "main" "$choice")
+            if [[ -n "$action" ]]; then
+                eval "$action"
+                return
+            fi
+            ;;
+    esac
+    printf_error "Сценарий '$choice' недоступен."
+    return 1
+}
+
 main() {
     init_logger
 
@@ -399,6 +422,15 @@ main() {
         source "${SCRIPT_DIR}/modules/core/self_update.sh" && install_script
         ensure_package "sudo"
         exit 0
+    fi
+    if [[ "${1:-}" == "--menu" ]]; then
+        if [[ $# -ne 2 ]]; then
+            printf_error "Использование: vps-manager.sh --menu КЛАВИША"
+            return 2
+        fi
+        trap 'printf "\n" >&2; exit 130' SIGINT
+        open_main_menu_item "$2"
+        return
     fi
 
     log "Запуск фреймворка VPS Manager ${VERSION}"

@@ -19,6 +19,10 @@ curl -fsSLo install-go.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps
 
 Run `~/.local/bin/vps-manager-tui` to open it again.
 
+Press `m` to open the local workflows menu on Linux. `Enter` opens the selected Bash section on the current host and returns to Go when it exits. Workflows use the Bash configuration, including Skynet's separate server list. The Bash dashboard shows system status and provides access to Bash updates.
+
+The default path is `/opt/vps-manager/vps-manager.sh`, launched with `sudo` when root privileges are needed. Opening individual sections requires a Bash version with `--menu` support. Use `--bash-manager /path/to/vps-manager.sh` to run a different copy with the current process privileges. The SSH server list is also available on macOS.
+
 ---
 
 ### ✨ KEY FEATURES
