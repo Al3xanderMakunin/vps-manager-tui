@@ -120,13 +120,3 @@ These documents describe the menu manifest architecture and how to extend VPS Ma
 - `docs/GUIDE_SKYNET_WIDGETS.md` – How to build your own widgets and Skynet commands.
 
 Before making changes, review **`docs/STYLE_GUIDE.md`**.
-
----
-
-## Support the project
-
-### Cryptocurrency:
-- **USDT (TRC20):** `TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9` 💎
-- **Bitcoin (BTC):** `bc1q235adg3dd4t43jmkpqka0hj305la43md38fc0n` ₿
-
-[💰 Donate via Telegram](https://t.me/tribute/app?startapp=dxrn)

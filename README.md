@@ -198,23 +198,3 @@ rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 Перед внесением изменений изучите **`docs/STYLE_GUIDE.md`**.
 
 </details>
-
----
-
-## Поддержать проект
-
-### Криптовалюта
-
-- **USDT (TRC20):** `TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9` 💎
-- **Bitcoin (BTC):** `bc1q235adg3dd4t43jmkpqka0hj305la43md38fc0n` ₿
-
-[💰 Пожертвование через Telegram](https://t.me/tribute/app?startapp=dxrn)
-
-  <br>
-  
-<details>
-  <summary><b>🌟 История звёзд на GitHub</b></summary>
-  
-[![Star History Chart](https://api.star-history.com/svg?repos=Al3xanderMakunin/vps-manager-tui&type=Date)](https://star-history.com/#Al3xanderMakunin/vps-manager-tui&Date)
-
-</details>
