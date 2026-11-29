@@ -90,18 +90,18 @@ fi
 
 RENEW_OR_KEEP="--keep-until-expiring"
 
-# Восстанавливаем из персистентного бэкапа если на хосте в edge/certs пусто
+# Восстанавливаем из персистентного резервной копии если на хосте в edge/certs пусто
 PERSIST_CERTS_DIR="/etc/vps-manager-gateway/certs/${EDGE_DOMAIN}"
 if [[ ! -f "${FULLCHAIN}" || ! -f "${PRIVKEY}" ]]; then
   # Сначала пробуем доменную папку
   if [[ -f "${PERSIST_CERTS_DIR}/fullchain.pem" && -f "${PERSIST_CERTS_DIR}/privkey.pem" ]]; then
-    echo "[info] Восстанавливаю существующий Let's Encrypt сертификат из персистентного бэкапа..."
+    echo "[info] Восстанавливаю существующий Let's Encrypt сертификат из персистентного резервной копии..."
     cp -f "${PERSIST_CERTS_DIR}/fullchain.pem" "${FULLCHAIN}"
     cp -f "${PERSIST_CERTS_DIR}/privkey.pem" "${PRIVKEY}"
     chmod 600 "${PRIVKEY}"
-  # Поддерживаем обратную совместимость с общим бэкапом
+  # Поддерживаем обратную совместимость с общим резервной копией
   elif [[ -f "/etc/vps-manager-gateway/certs/fullchain.pem" && -f "/etc/vps-manager-gateway/certs/privkey.pem" ]]; then
-    echo "[info] Восстанавливаю существующий Let's Encrypt сертификат из устаревшего общего бэкапа..."
+    echo "[info] Восстанавливаю существующий Let's Encrypt сертификат из устаревшего общего резервной копии..."
     cp -f "/etc/vps-manager-gateway/certs/fullchain.pem" "${FULLCHAIN}"
     cp -f "/etc/vps-manager-gateway/certs/privkey.pem" "${PRIVKEY}"
     chmod 600 "${PRIVKEY}"
@@ -185,7 +185,7 @@ fi
 
 cd "${ROOT_DIR}"
 
-# Генерируем edge/.env.edge из конфига (нужен docker-compose.edge.yml для парсинга)
+# Генерируем edge/.env.edge из конфигурации (нужен docker-compose.edge.yml для парсинга)
 mkdir -p "${ROOT_DIR}/edge"
 cat > "${ROOT_DIR}/edge/.env.edge" << ENVEOF
 EDGE_DOMAIN=${EDGE_DOMAIN}
@@ -235,7 +235,7 @@ for base_le in "/etc/letsencrypt" "${LE_DIR}"; do
       fi
       
       if [[ "${restored}" -eq 0 ]]; then
-        echo "[info] Очищаю временную/самоподписанную папку live и renewal-конфиг для ${EDGE_DOMAIN} в ${base_le}..."
+        echo "[info] Очищаю временную/самоподписанную папку live и renewal-файл конфигурации для ${EDGE_DOMAIN} в ${base_le}..."
         rm -rf "${base_le}/live/${EDGE_DOMAIN}" "${base_le}/archive/${EDGE_DOMAIN}" "${base_le}/renewal/${EDGE_DOMAIN}.conf" 2>/dev/null || true
       fi
     fi
@@ -291,11 +291,11 @@ if [[ "${CERTBOT_OK}" -eq 0 ]]; then
   echo ""
   echo "Что нужно сделать:"
   echo ""
-  echo "  1. Если у вас remnawave-нода (монолитный nginx.conf.template):"
+  echo "  1. Если у вас remnawave-узел (монолитный nginx.conf.template):"
   echo "     • Добавьте '${EDGE_DOMAIN}  unix:/dev/shm/nginx_http.sock;' в stream map"
   echo "     • Добавьте server-блок в http {} с location ^~ /.well-known/acme-challenge/"
   echo "     • Добавьте volume в docker-compose: $(dirname "${ACME_WEBROOT_DIR}"):/var/www/acme-challenge:ro"
-  echo "     • Перезапустите контейнер ноды"
+  echo "     • Перезапустите контейнер узла"
   echo ""
   echo "  2. Если у вас хостовый nginx: добавьте location для ACME challenge"
   echo "     и выполните: nginx -t && systemctl reload nginx"

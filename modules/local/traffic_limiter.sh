@@ -64,7 +64,7 @@ show_traffic_limiter_menu() {
         echo -e "  1. Ядро:         $(uname -a)"
         echo -e "  2. Дистрибутив:  $(cat /etc/os-release | grep PRETTY_NAME | cut -d'"' -f2)"
         echo -e "  3. Статус BTF:   $(ls -l /sys/kernel/btf/vmlinux 2>/dev/null | awk '{print $1, $9}' || echo 'не найден')"
-        echo -e "  4. Конфиг BPF:   $((zgrep CONFIG_BPF /proc/config.gz 2>/dev/null || grep CONFIG_BPF /boot/config-$(uname -r) 2>/dev/null) | grep -E 'CONFIG_BPF_SYSCALL|CONFIG_NET_CLS_BPF' | xargs echo || echo 'недоступен')"
+        echo -e "  4. Конфигурация BPF:   $((zgrep CONFIG_BPF /proc/config.gz 2>/dev/null || grep CONFIG_BPF /boot/config-$(uname -r) 2>/dev/null) | grep -E 'CONFIG_BPF_SYSCALL|CONFIG_NET_CLS_BPF' | xargs echo || echo 'недоступен')"
         echo -e "  5. Сетевой стек: $(ip -br link | head -n 3 | xargs echo)..."
         echo -e "  ${C_CYAN}══════════════════════════════════════════════════════════════${C_RESET}"
         echo
@@ -95,13 +95,13 @@ show_traffic_limiter_menu() {
         printf_menu_option "3" "➕ Добавить / изменить правило"
         printf_menu_option "4" "🗑  Удалить правило"
         printf_menu_option "5" "🧹 Полная очистка системы"
-        printf_menu_option "6" "📜 Посмотреть лог сервиса"
+        printf_menu_option "6" "📜 Посмотреть журнал сервиса"
         printf_menu_option "7" "🔄 Перезапустить движок"
         printf_menu_option "8" "📈 Мониторинг (iftop)"
         printf_menu_option "9" "🛡️  Белый список (Whitelist)  ${wl_status}"
         echo; printf_menu_option "b" "🔙 Назад"; print_separator "-" 60
 
-        local choice; choice=$(safe_read "Твой выбор") || break
+        local choice; choice=$(safe_read "Выберите пункт меню") || break
         if [[ "$choice" == "b" || "$choice" == "B" ]]; then break; fi
         case "$choice" in
             1) _tl_list_rules ;;
@@ -202,7 +202,7 @@ _tl_compile_bpf() {
     done
 
     if ! clang -O2 -g -target bpf ${arch_include} -c "${TL_BPF_SRC_PATH}" -o "${TL_BPF_OBJ_PATH}"; then
-        err "Ошибка компиляции eBPF! Проверь наличие заголовков ядра."
+        err "Ошибка компиляции eBPF! Проверьте наличие заголовков ядра."
         return 1
     fi
     ok "Компиляция завершена успешно."
@@ -436,7 +436,7 @@ _tl_ensure_engine_ready() {
 
         if [ ! -e "${TL_BPF_PIN_DIR}/maps/config_map" ]; then
              err "❌ Ошибка: eBPF движок не запустился (config_map не создан)."
-             err "   Проверь: journalctl -u ${TL_SERVICE_NAME} --no-pager -n 30"
+             err "   Проверьте: journalctl -u ${TL_SERVICE_NAME} --no-pager -n 30"
              if uname -r | grep -qi xanmod; then
                  warn "Обнаружено xanmod ядро. Попробуй: apt install linux-tools-xanmod linux-cloud-tools-xanmod"
              fi
@@ -463,10 +463,10 @@ _tl_apply_limit_ebpf_wizard() {
     echo
     echo -e "  ${C_GRAY}─────────────────────────────────────────────────────${C_RESET}"
     echo -e "  ${C_CYAN}ID 0..31. Новое правило — свободный номер.${C_RESET}"
-    echo -e "  ${C_CYAN}Изменить существующее — введи его ID.${C_RESET}"
+    echo -e "  ${C_CYAN}Изменить существующее — введите его ID.${C_RESET}"
     local rule_id; rule_id=$(ask_number_in_range "Номер правила (rule_id)" 0 31 0) || return
 
-    # Подгружаем интерфейс из конфига
+    # Подгружаем интерфейс из конфигурации
     if [ -f "${TL_CONFIG_DIR}/ebpf_config.conf" ]; then
         # shellcheck source=/dev/null
         source "${TL_CONFIG_DIR}/ebpf_config.conf"
@@ -500,7 +500,7 @@ _tl_apply_limit_ebpf_wizard() {
 
     # ── Шаг 2: режим ──
     clear; menu_header "eBPF Шейпер: Шаг 2 (Режим)"
-    echo -e "  ${C_YELLOW}💡 Выбери режим шейпинга:${C_RESET}"
+    echo -e "  ${C_YELLOW}💡 Выберите режим шейпинга:${C_RESET}"
     echo -e "  ${C_GRAY}─────────────────────────────────────────────────────${C_RESET}"
     echo -e ""
     echo -e "  ${C_GREEN}[1] Статический${C_RESET} — жёсткий лимит скорости на каждого пользователя"
@@ -509,7 +509,7 @@ _tl_apply_limit_ebpf_wizard() {
     echo -e ""
     echo -e "  ${C_YELLOW}[2] Динамический${C_RESET} — burst → квота → штраф → восстановление"
     echo -e "      ${C_GRAY}Быстро до квоты, затем штрафная скорость, потом восстановление.${C_RESET}"
-    echo -e "      ${C_CYAN}→ Подходит: ограничение «качальщиков», справедливое распределение${C_RESET}"
+    echo -e "      ${C_CYAN}→ Подходит: распределение пропускной способности при высокой нагрузке${C_RESET}"
     echo -e ""
     echo -e "  ${C_CYAN}[3] Общее ограничение${C_RESET} — единая труба на всех (Shared Pool)"
     echo -e "      ${C_GRAY}Скорость делится между всеми IP без остатка. Если трубку в 100 МБ/с"
@@ -517,7 +517,7 @@ _tl_apply_limit_ebpf_wizard() {
     echo -e "      ${C_CYAN}→ Подходит: защита сервера от пропускного коллапса (DDoS)${C_RESET}"
     echo -e ""
     echo -e "  ${C_GRAY}─────────────────────────────────────────────────────${C_RESET}"
-    local mode; mode=$(ask_number_in_range "Выбери режим" 1 3 1) || return
+    local mode; mode=$(ask_number_in_range "Выберите режим" 1 3 1) || return
 
     # ── Шаг 3: порты ──
     clear; menu_header "eBPF Шейпер: Шаг 3 (Порты)"
@@ -538,8 +538,8 @@ _tl_apply_limit_ebpf_wizard() {
         echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════╣${C_RESET}"
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Внимание: эта скорость делится на ВСЕХ пользователей порта.${C_RESET}"
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Рекомендуется указывать суммарную емкость канала.${C_RESET}"
-        echo -e "  ${C_CYAN}║${C_RESET}  50 МБ/с   = ~400 Мбит/с  (хватит на ~10-20 юзеров)"
-        echo -e "  ${C_CYAN}║${C_RESET}  100 МБ/с  = ~800 Мбит/с  (хватит на ~20-50 юзеров)"
+        echo -e "  ${C_CYAN}║${C_RESET}  50 МБ/с   = ~400 Мбит/с  (хватит на ~10-20 пользователей)"
+        echo -e "  ${C_CYAN}║${C_RESET}  100 МБ/с  = ~800 Мбит/с  (хватит на ~20-50 пользователей)"
         echo -e "  ${C_CYAN}║${C_RESET}  500 МБ/с  = ~4 Гбит/с    (серьёзный узел)"
         echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════╝${C_RESET}"
         echo
@@ -567,7 +567,7 @@ _tl_apply_limit_ebpf_wizard() {
         echo -e "  ${C_CYAN}║${C_RESET}     Штраф 0 МБ/с = полная блокировка на время штрафа."
         echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════╣${C_RESET}"
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Пример: квота 100 МБ в окне 10с, штраф 0.5 МБ/с на 60с."
-        echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Качальщик скачал 100 МБ за 10с → 60с сидит на 0.5 МБ/с."
+        echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}При загрузке 100 МБ за 10 с применяется лимит 0,5 МБ/с на 60 с."
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Обычный пользователь (соцсети, VoIP) — не замечает.${C_RESET}"
         echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════╝${C_RESET}"
         echo
@@ -590,8 +590,8 @@ _tl_apply_limit_ebpf_wizard() {
     print_key_value "Правило #" "$rule_id" 25
     print_key_value "Интерфейс" "$iface" 25
     local mode_print="Неизвестно"
-    if [[ "$mode" == "1" ]]; then mode_print="Статика (на 1 юзера)"; fi
-    if [[ "$mode" == "2" ]]; then mode_print="Динамика (на 1 юзера)"; fi
+    if [[ "$mode" == "1" ]]; then mode_print="Статика (на 1 пользователя)"; fi
+    if [[ "$mode" == "2" ]]; then mode_print="Динамика (на 1 пользователя)"; fi
     if [[ "$mode" == "3" ]]; then mode_print="Общая труба (на всех)"; fi
 
     print_key_value "Режим"     "$mode_print" 25
@@ -624,7 +624,7 @@ _tl_apply_limit_ebpf_wizard() {
         _tl_compile_bpf || return
         mkdir -p "${TL_CONFIG_DIR}"
         
-        # Сохранение конфига интерфейса
+        # Сохранение конфигурации интерфейса
         cat <<EOF > "${TL_CONFIG_DIR}/ebpf_config.conf"
 IFACE="${iface}"
 EOF
@@ -877,7 +877,7 @@ _tl_edit_whitelist() {
                 sync_out=$(python3 "${TL_CTRL_PY_PATH}" --pin-dir "${TL_BPF_PIN_DIR}/maps" whitelist-sync --file "$whitelist_file" "$global_file" 2>&1)
                 
                 if echo "$sync_out" | grep -q "whitelist_map не найден"; then
-                    warn "Шейпер ещё не загружен в ядро. Нажми [7] для старта."
+                    warn "Шейпер ещё не загружен в ядро. Нажмите [7] для старта."
                 else
                     ok "Глобальный список успешно подключен и активен!"
                 fi
@@ -957,14 +957,14 @@ _tl_complete_cleanup_wizard() {
 }
 
 _tl_view_service_log() {
-    clear; menu_header "Логи"; journalctl -u "${TL_SERVICE_NAME}" -n 50 --no-pager
+    clear; menu_header "Журналы"; journalctl -u "${TL_SERVICE_NAME}" -n 50 --no-pager
 }
 
 _tl_monitor_traffic() {
     ensure_package "iftop"
     local iface; iface=$(_tl_select_interface) || return
 
-    # Определяем текущий лимит из конфига для заголовка
+    # Определяем текущий лимит из конфигурации для заголовка
     local limit_str="не настроен"
     local cfg_file; cfg_file=$(python3 "${TL_CTRL_PY_PATH}" --pin-dir "${TL_BPF_PIN_DIR}/maps" status 2>/dev/null | grep 'Лимит DL' | awk '{print $NF}' || true)
     [[ -n "$cfg_file" ]] && limit_str="${cfg_file}"
@@ -986,6 +986,6 @@ _tl_select_interface() {
     local ifaces=($(ip -o link show | awk -F': ' '{print $2}' | grep -v 'lo'))
     if [[ ${#ifaces[@]} -eq 0 ]]; then return 1; fi
     if [[ ${#ifaces[@]} -eq 1 ]]; then echo "${ifaces[0]}"; return 0; fi
-    local choice; choice=$(ask_selection "Выбери интерфейс:" "${ifaces[@]}") || return 1
+    local choice; choice=$(ask_selection "Выберите интерфейс:" "${ifaces[@]}") || return 1
     echo "${ifaces[$((choice-1))]}"
 }

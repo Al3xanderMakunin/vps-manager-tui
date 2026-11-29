@@ -2,7 +2,7 @@
 
 ## Назначение
 
-Техническая документация по проекту `vpn-gateway-project`: архитектура, структура, конфиг, эксплуатация и диагностика.
+Техническая документация по проекту `vpn-gateway-project`: архитектура, структура, файл конфигурации, эксплуатация и диагностика.
 
 ---
 
@@ -37,7 +37,7 @@
 
 - переписывает `Location`-заголовки (`origin_domain -> public_domain`);
 - переписывает текстовые ответы (`text/*`, `json`, `js`, `xml`) для исключения утечек origin;
-- сохраняет поведение маршрутов `/start`, `/buy/*`, `/api/*` по конфигу.
+- сохраняет поведение маршрутов `/start`, `/buy/*`, `/api/*` по конфигурации.
 
 Это критично для payment/return-сценариев.
 
@@ -122,10 +122,10 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
 Рекомендуемый подход:
 
-1. Прогнать тесты (`pytest -q`).
+1. Запустить тесты (`pytest -q`).
 2. Проверить runtime-маршруты через edge.
 3. Убедиться, что в `Location`, body, `return` нет `origin_domain`.
-4. Проверить логи nginx/gateway на отсутствие origin-строки.
+4. Проверить журналы nginx/gateway на отсутствие origin-строки.
 
 Пример поисковой проверки в access.log:
 
@@ -152,7 +152,7 @@ grep -n 'cabinet.example.com' /var/log/nginx/access.log
 
 ---
 
-## 8) Логи
+## 8) Журналы
 
 - Host nginx: `/var/log/nginx/access.log`, `/var/log/nginx/error.log`
 - Edge container: `docker logs vpn-edge-nginx`

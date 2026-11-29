@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Запуск production-стека из одного конфига config/gateway.yml
+# Запуск production-стека из одного конфигурации config/gateway.yml
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG_FILE="${ROOT_DIR}/config/gateway.yml"
 EDGE_ENV_FILE="${ROOT_DIR}/edge/.env.edge"
 
 if [[ ! -f "${CFG_FILE}" ]]; then
-  echo "[error] Не найден конфиг: ${CFG_FILE}" >&2
+  echo "[error] Не найден файл конфигурации: ${CFG_FILE}" >&2
   exit 1
 fi
 

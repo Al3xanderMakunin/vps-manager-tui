@@ -15,7 +15,7 @@ _perform_install_or_update() {
     
     printf_info "Качаю последнюю версию с GitHub..."
     if ! curl -sL --fail -o "$TEMP_ARCHIVE" "$REPO_ARCHIVE_URL"; then
-        printf_error "Не могу скачать архив. Проверь интернет или настройки в config/vps-manager.conf"
+        printf_error "Не могу скачать архив. Проверьте интернет или настройки в config/vps-manager.conf"
         rm -f "$TEMP_ARCHIVE"; return 1
     fi
 
@@ -105,14 +105,14 @@ WRAPPER_EOF
 uninstall_script() {
     warn "Точно хочешь выгнать VPS Manager НАХУЙ? УДАЛЮТСЯ ВСЕ ЕЁ ФАЙЛЫ!"
     if ! ask_yes_no "(y/n): " "n"; then info "Отмена удаления. VPS Manager остаётся."; return; fi
-    info "Начинаю самоликвидацию (удаляю бинарь, каталог /opt/vps-manager, лог и базу флота)..."
+    info "Удаление команды запуска, каталога /opt/vps-manager, журнала и базы серверов..."
     run_cmd rm -f "$INSTALL_PATH"
     run_cmd rm -rf "/opt/vps-manager"
-    # Сносим лог и базу флота, если есть
+    # Удаляем журнал и базу серверов, если есть
     if [ -n "${LOGFILE:-}" ]; then run_cmd rm -f "$LOGFILE" 2>/dev/null || true; fi
     if [ -n "${FLEET_DATABASE_FILE:-}" ]; then run_cmd rm -f "$FLEET_DATABASE_FILE" 2>/dev/null || true; fi
     if [ -f "/root/.bashrc" ]; then run_cmd sed -i "/alias vps-manager='sudo vps-manager'/d" /root/.bashrc; fi
-    ok "Самоликвидация завершена. Переподключись к серверу, чтобы очистить alias/окружение."
+    ok "VPS Manager удалён. Повторно подключитесь к серверу, чтобы обновить окружение оболочки."
     exit 0
 }
 

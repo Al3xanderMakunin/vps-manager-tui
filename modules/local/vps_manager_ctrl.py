@@ -243,7 +243,7 @@ def set_rule(pin_dir, rule_id, mode, ports_str, d_mbs, u_mbs,
     for old_port in old_rule.get('ports', []):
         bpftool_map_delete(pin_dir, "port_rule_map", u32_key_hex(old_port))
 
-    # Записать конфиг правила в config_map[rule_id]
+    # Записать файл конфигурации правила в config_map[rule_id]
     payload = pack_rule(mode, ports_list, d_bps, u_bps, pen_bps, burst_b, win_ns, pen_ns)
     payload_hex = " ".join(f"{b:02x}" for b in payload)
     bpftool_map_update(pin_dir, "config_map", u32_key_hex(rule_id), payload_hex)
@@ -279,7 +279,7 @@ def delete_rule(pin_dir, rule_id, rules_file=DEFAULT_RULES_FILE):
     rules_saved = load_rules_file(rules_file)
     rule_key = str(rule_id)
     if rule_key not in rules_saved:
-        print(f"⚠️  Правило #{rule_id} не найдено в конфиге.")
+        print(f"⚠️  Правило #{rule_id} не найдено в конфигурации.")
         return
 
     old_rule = rules_saved[rule_key]

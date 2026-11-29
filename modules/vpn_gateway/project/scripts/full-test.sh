@@ -20,7 +20,7 @@ printf_err()   { printf "%b[✗] %b%b\n" "${C_RED}" "$*" "${C_RESET}"; }
 printf_info()  { printf "%b[i] %b%b\n" "${C_GRAY}" "$*" "${C_RESET}"; }
 
 echo -e "${C_CYAN}${C_BOLD}╔══════════════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_YELLOW}${C_BOLD}🔬  ПРОФЕССИОНАЛЬНАЯ ДИАГНОСТИКА: 🛡️  МАСКИРОВЩИК ЛЕНДИНГА VPS Manager${C_RESET}   ${C_CYAN}${C_BOLD}║${C_RESET}"
+echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_YELLOW}${C_BOLD}🔬  ПРОФЕССИОНАЛЬНАЯ ДИАГНОСТИКА: 🛡️  МАСКИРОВЩИК Целевой страницы VPS Manager${C_RESET}   ${C_CYAN}${C_BOLD}║${C_RESET}"
 echo -e "${C_CYAN}${C_BOLD}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}"
 
 # Шаг 0: Проверка и создание виртуального окружения
@@ -321,7 +321,7 @@ PY
         echo "   1. Убедитесь, что порты ${HTTP_PORT} и ${HTTPS_PORT} не заняты другими веб-серверами"
         echo "      (например, Apache или другим Nginx на хосте). Проверить занятость портов:"
         echo "      netstat -tulpn | grep -E '${HTTP_PORT}|${HTTPS_PORT}'"
-        echo "   2. Проверьте логи Nginx:"
+        echo "   2. Проверьте журналы Nginx:"
         echo "      В меню VPS Manager выберите пункт 4 (Статус и журналы)"
         echo "   3. Если домен '${DOMAIN}' только что куплен, DNS A-запись могла ещё не обновиться."
       fi

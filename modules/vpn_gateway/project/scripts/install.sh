@@ -302,7 +302,7 @@ fi
 log "Проверка /start внутри gateway успешна (HTTP 302)"
 
 log "Проверяю /start через edge (информационная проверка)..."
-# Читаем реальный порт и домен из конфига — edge nginx слушает НЕ на стандартном 443
+# Читаем реальный порт и домен из конфигурации — edge nginx слушает НЕ на стандартном 443
 _EDGE_HTTPS_PORT=$(CFG_FILE="${CFG_FILE}" python3 - <<'PY'
 import os, yaml
 from pathlib import Path
@@ -325,7 +325,7 @@ START_CODE_EDGE="$(curl -k -s -o /dev/null \
 if [[ "${START_CODE_EDGE}" != "302" ]]; then
   warn "Через edge (127.0.0.1:${_EDGE_HTTPS_PORT}) получен код ${START_CODE_EDGE}."
   warn "Это нормально если внешний трафик идёт через reverse-proxy (Caddy/Nginx) на другом порту."
-  warn "Проверь: curl -k -H 'Host: ${_EDGE_DOMAIN}' https://127.0.0.1:${_EDGE_HTTPS_PORT}/start"
+  warn "Проверьте: curl -k -H 'Host: ${_EDGE_DOMAIN}' https://127.0.0.1:${_EDGE_HTTPS_PORT}/start"
 else
   log "Проверка /start через edge успешна (HTTP 302)"
 fi

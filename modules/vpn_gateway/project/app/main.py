@@ -171,12 +171,12 @@ def create_app(config_path: str = "config/gateway.yml") -> FastAPI:
     landing_cfg = cfg.raw.get("landing", {})
     pages = landing_cfg.get("pages") or []
     if not pages:
-        raise ValueError("В конфиге landing.pages должен быть задан минимум один маршрут лендинга")
+        raise ValueError("В конфигурации landing.pages должен быть задан минимум один маршрут целевой страницы")
 
     default_target = cfg.raw.get("project", {}).get("default_target")
     if not default_target:
         raise ValueError(
-            "В конфиге quick_setup.default_offer должно быть задано значение по умолчанию для /start. "
+            "В конфигурации quick_setup.default_offer должно быть задано значение по умолчанию для /start. "
             "Пример: default_offer: wl-lte"
         )
 

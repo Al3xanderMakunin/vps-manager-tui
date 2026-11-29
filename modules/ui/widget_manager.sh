@@ -3,7 +3,7 @@
 # ==             МОДУЛЬ УПРАВЛЕНИЯ ВИДЖЕТАМИ                == #
 # ============================================================ #
 #
-# Включает и выключает виджеты для дашборда и даёт утилиту для
+# Включает и выключает виджеты для панели состояния и даёт утилиту для
 # быстрой очистки их кеша.
 #
 # @menu.manifest
@@ -15,7 +15,7 @@ _clear_widget_cache() {
     local cache_dir="/tmp/vps_manager_widgets_cache"
     if [ -d "$cache_dir" ]; then
         rm -rf "${cache_dir%/}/"* 2>/dev/null || true
-        printf_ok "Кеш виджетов очищен. При следующем открытии дашборда данные обновятся."
+        printf_ok "Кеш виджетов очищен. При следующем открытии панели состояния данные обновятся."
     else
         printf_warning "Кеш виджетов пока не создан — очищать нечего."
     fi
@@ -27,12 +27,12 @@ show_widgets_menu() {
     enable_graceful_ctrlc
     while true; do
         clear
-        menu_header "🔧 УПРАВЛЕНИЕ ВИДЖЕТАМИ ДАШБОРДА"
-        printf_description "Здесь ты можешь включать/выключать отдельные виджеты"
+        menu_header "🔧 УПРАВЛЕНИЕ ВИДЖЕТАМИ ПАНЕЛИ СОСТОЯНИЯ"
+        printf_description "Включение и отключение виджетов."
         printf_description "и при необходимости сбросить их кеш для жёсткого обновления."
         echo ""
 
-        # Получаем список включенных виджетов из конфига
+        # Получаем список включенных виджетов из конфигурации
         local enabled_widgets; enabled_widgets=$(get_config_var "ENABLED_WIDGETS")
         
         # Убираем пробелы/переводы строк из списка включённых виджетов
@@ -82,7 +82,7 @@ show_widgets_menu() {
         printf_menu_option "b" "🔙 Назад в главное меню"
         echo ""
         
-        local choice; choice=$(safe_read "Введи номер виджета для переключения, или букву: " "") || { _LAST_CTRLC_SIGNALED=0; break; }
+        local choice; choice=$(safe_read "Введите номер виджета для переключения, или букву: " "") || { _LAST_CTRLC_SIGNALED=0; break; }
         
         if [[ "$choice" == "b" || "$choice" == "B" ]]; then
             break
@@ -114,7 +114,7 @@ show_widgets_menu() {
                 printf_ok "Виджет '$selected_widget' включен."
             fi
             
-            # Сохраняем новый список в конфиг
+            # Сохраняем новый список в файл конфигурации
             set_config_var "ENABLED_WIDGETS" "$enabled_widgets"
             sleep 1
         fi

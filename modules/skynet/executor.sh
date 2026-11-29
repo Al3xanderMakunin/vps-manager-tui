@@ -91,7 +91,7 @@ _run_fleet_command() {
     
     enable_graceful_ctrlc
     while true; do
-        clear; menu_header "☢️ Выполнение команды на флоте"
+        clear; menu_header "☢️ Выполнение команды на серверах"
         
         # FIX: Use local -A to ensure arrays are reset on each loop iteration.
         # FIX: Aggressively unset arrays to prevent duplication bug.
@@ -170,13 +170,13 @@ _run_fleet_command() {
 
         echo ""
         printf_info "Где выполнять команду?"
-        printf_menu_option "1" "На ВСЁМ флоте"
+        printf_menu_option "1" "На всех серверах"
         printf_menu_option "2" "На ОДНОМ выбранном сервере"
         local scope; scope=$(safe_read "Выбор (1/2): " "1") || { _LAST_CTRLC_SIGNALED=0; continue; }
 
         if [[ "$scope" == "2" ]]; then
             if [[ ! -s "$FLEET_DATABASE_FILE" ]]; then
-                printf_error "База флота пуста. Сначала добавь серверы."
+                printf_error "База серверов пуста. Сначала добавьте серверы."
                 wait_for_enter
                 continue
             fi
@@ -201,12 +201,12 @@ _run_fleet_command() {
                 fi
             fi
         else
-            printf_warning "Выполняю '${selected_plugin##*/}' на ВСЁМ флоте. Это может занять время."
+            printf_warning "Выполняю '${selected_plugin##*/}' на всех серверах. Это может занять время."
             if ask_yes_no "Начать? (y/n): " "n"; then
                 while IFS='|' read -r name user ip port key_path sudo_pass; do
                     _skynet_run_plugin_on_server "$selected_plugin" "$name" "$user" "$ip" "$port" "$key_path" "$sudo_pass"
                 done < "$FLEET_DATABASE_FILE"
-                printf_ok "Команда выполнена на всём флоте."; wait_for_enter
+                printf_ok "Команда выполнена на всех серверах."; wait_for_enter
             fi
         fi
     done

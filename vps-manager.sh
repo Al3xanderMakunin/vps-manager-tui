@@ -8,7 +8,7 @@
 #
 # @menu.manifest
 #
-# @item( main | d | 🗑️  Снести VPS Manager | _vps_manager_uninstall_wrapper | 90 | 90 | Удаляет все файлы и конфигурацию VPS Manager. )
+# @item( main | d | 🗑️  Удалить VPS Manager | _vps_manager_uninstall_wrapper | 90 | 90 | Удаляет все файлы и конфигурацию VPS Manager. )
 #
 
 set -uo pipefail
@@ -118,8 +118,8 @@ show_support_page() {
     local SHOW_USDT=1
     local SHOW_BTC=1
     local SHOW_TON=0
-    local SHOW_PLATEGA=0     # По умолчанию скрыто, как ты просил
-    local SHOW_TRIBUT=1      # Донат через Tribut (Telegram)
+    local SHOW_PLATEGA=0     # По умолчанию скрыто
+    local SHOW_TRIBUT=1      # Пожертвование через Tribut (Telegram)
     local SHOW_DISCUSSIONS=1       # Обсуждения VPS Manager
     local SHOW_SITE=1        # Сайт VPS Manager
     
@@ -170,8 +170,8 @@ show_support_page() {
     fi
 
     if [[ "$SHOW_TRIBUT" == "1" ]]; then
-        echo -e "  ${C_MAGENTA}║${C_RESET}  ${C_GREEN}📱 Донат через Tribut (Telegram):${C_RESET}"
-        _printf_link "💎 Кнопка доната Tribut" "${DON_TRIBUT_URL}" "${C_CYAN}"
+        echo -e "  ${C_MAGENTA}║${C_RESET}  ${C_GREEN}📱 Пожертвование через Tribut (Telegram):${C_RESET}"
+        _printf_link "💎 Пожертвовать через Tribut" "${DON_TRIBUT_URL}" "${C_CYAN}"
         echo -e "  ${C_MAGENTA}║${C_RESET}"
     fi
 
@@ -196,7 +196,7 @@ show_support_page() {
 
     echo -e "  ${C_MAGENTA}╚═════════════════════════════════════════════════════════════════${C_RESET}"
     echo
-    echo -e "  ${C_GRAY}Для возврата в меню нажми [Enter]${C_RESET}"
+    echo -e "  ${C_GRAY}Для возврата в меню нажмите [Enter]${C_RESET}"
     read -r _
 }
 
@@ -249,9 +249,9 @@ show_main_menu() {
         print_separator "-" 60
 
         local choice
-        choice=$(safe_read "Твой выбор, босс") || {
+        choice=$(safe_read "Выберите пункт меню") || {
             _LAST_CTRLC_SIGNALED=0;
-            printf "\r\033[K%b" "${C_RED}🛑 Жми [q], чтобы выйти из главного меню!${C_RESET}\n";
+            printf "\r\033[K%b" "${C_RED}🛑 Для выхода из главного меню нажмите [q].${C_RESET}\n";
             continue;
         }
         
@@ -263,7 +263,7 @@ show_main_menu() {
         if [[ -n "$action" ]]; then
             # Спец-обработка для Skynet (запрет вложенности)
             if [[ "$choice" == "0" && "${SKYNET_MODE:-0}" -eq 1 ]]; then
-                printf_error "Ты уже в матрице."
+                printf_error "Режим Skynet уже активен."
             else
                 # Выполняем команду, собранную генератором
                 eval "$action"
@@ -359,7 +359,7 @@ show_main_menu() {
                             _bbox "" ""
                             echo -e "  ${C_CYAN}╚${_leq}╝${C_RESET}"
                             echo ""
-                            echo -e "  👇 Нажми ${C_BOLD}[Enter]${C_RESET}, чтобы подтвердить и начать обновление..."
+                            echo -e "  👇 Нажмите ${C_BOLD}[Enter]${C_RESET}, чтобы подтвердить и начать обновление..."
                             read -r _
                         fi
 
@@ -407,7 +407,7 @@ main() {
     log "Запуск фреймворка VPS Manager ${VERSION}"
     run_module core/self_update check_for_updates
 
-    # Автоматическое восстановление конфига и сертификатов VPS Manager при запуске / после обновлений
+    # Автоматическое восстановление конфигурации и сертификатов VPS Manager при запуске / после обновлений
     if [[ -f "${SCRIPT_DIR}/modules/vpn_gateway/menu.sh" ]]; then
         run_module vpn_gateway/menu _vgw_auto_restore_on_boot 2>/dev/null || true
     fi

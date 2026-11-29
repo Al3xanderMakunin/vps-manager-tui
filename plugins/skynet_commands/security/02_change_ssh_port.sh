@@ -50,7 +50,7 @@ if [[ -f "$JAIL_CONFIG" ]]; then
 fi
 
 # --- Шаг 3: Меняем порт в sshd_config ---
-info "Обновляю конфиг SSH..."
+info "Обновляю файл конфигурации SSH..."
 backup_file="${SSH_CONFIG_FILE}.bak_$(date +%s)"
 cp "$SSH_CONFIG_FILE" "$backup_file"
 

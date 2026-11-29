@@ -1,9 +1,9 @@
 #!/bin/bash
 #   ( РОДИТЕЛЬ | КЛАВИША | НАЗВАНИЕ | ФУНКЦИЯ | ПОРЯДОК | ГРУППА | ОПИСАНИЕ )
 # @menu.manifest
-# @item( security | 5 | 💾 Бэкап и восстановление | show_backup_menu | 50 | 10 | Сохранение и откат конфигураций безопасности. )
+# @item( security | 5 | 💾 Резервная копия и восстановление | show_backup_menu | 50 | 10 | Сохранение и откат конфигураций безопасности. )
 #
-# backup.sh - Бэкап и восстановление конфигураций безопасности
+# backup.sh - Резервная копия и восстановление конфигураций безопасности
 #
 
 BACKUP_DIR_SEC="${SCRIPT_DIR}/modules/security/backups"
@@ -15,10 +15,10 @@ show_backup_menu() {
     while true; do
         clear
         enable_graceful_ctrlc
-        menu_header "💾 Бэкап и Восстановление"
+        menu_header "💾 Резервная копия и Восстановление"
         
         echo -e "  ${C_CYAN}╔══════════════════════════════════════════════════════════${C_RESET}"
-        echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}💾 Бэкап и Восстановление${C_RESET}"
+        echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}💾 Резервная копия и Восстановление${C_RESET}"
         echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════${C_RESET}"
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_WHITE}Что это:${C_RESET} Система резервного копирования модуля защиты."
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_WHITE}Как работает:${C_RESET} Сохраняет правила UFW, настройки SSH, списки"
@@ -27,10 +27,10 @@ show_backup_menu() {
         echo ""
 
         echo ""
-        printf_menu_option "1" "Создать бэкап"
-        printf_menu_option "2" "Список бэкапов"
-        printf_menu_option "3" "Восстановить из бэкапа"
-        printf_menu_option "4" "Удалить старые бэкапы"
+        printf_menu_option "1" "Создать резервную копию"
+        printf_menu_option "2" "Список резервных копий"
+        printf_menu_option "3" "Восстановить из резервной копии"
+        printf_menu_option "4" "Удалить старые резервные копии"
         echo ""
         printf_menu_option "b" "Назад"
         echo ""
@@ -52,16 +52,16 @@ show_backup_menu() {
 
 _backup_create() {
     print_separator
-    info "Создание бэкапа конфигураций безопасности"
+    info "Создание резервной копии конфигураций безопасности"
     print_separator
 
     local backup_name="vps-manager-security-backup-$(date +%Y%m%d_%H%M%S)"
     local temp_backup_path="/tmp/$backup_name"
     run_cmd mkdir -p "$temp_backup_path"
 
-    info "Собираю файлы для бэкапа..."
+    info "Собираю файлы для резервной копии..."
 
-    # Список файлов и директорий для бэкапа
+    # Список файлов и директорий для резервной копии
     local files_to_backup=(
         "/etc/ssh/sshd_config"
         "/etc/fail2ban/jail.local"
@@ -95,7 +95,7 @@ _backup_create() {
     local final_archive_path="$BACKUP_DIR_SEC/${backup_name}.tar.gz"
     if run_cmd tar -czf "$final_archive_path" -C "/tmp" "$backup_name"; then
         run_cmd rm -rf "$temp_backup_path"
-        ok "Бэкап успешно создан:"
+        ok "Резервная копия успешно создан:"
         printf_description "$final_archive_path"
     else
         err "Не удалось создать архив."
@@ -105,11 +105,11 @@ _backup_create() {
 
 _backup_list() {
     print_separator
-    info "Доступные бэкапы безопасности"
+    info "Доступные резервные копии безопасности"
     print_separator
 
     if [[ ! -d "$BACKUP_DIR_SEC" ]] || [[ -z "$(ls -A "$BACKUP_DIR_SEC"/*.tar.gz 2>/dev/null)" ]]; then
-        warn "Бэкапы не найдены."
+        warn "Резервные копии не найдены."
         return 1
     fi
     
@@ -133,7 +133,7 @@ _backup_restore() {
     echo ""
 
     local choice
-    choice=$(ask_non_empty "Введите номер бэкапа для восстановления") || return
+    choice=$(ask_non_empty "Введите номер резервной копии для восстановления") || return
     
     local i=1
     local chosen_backup=""
@@ -146,18 +146,18 @@ _backup_restore() {
     done
 
     if [[ -z "$chosen_backup" ]]; then
-        err "Неверный номер бэкапа."
+        err "Неверный номер резервной копии."
         return
     fi
     
-    if ! ask_yes_no "Вы уверены, что хотите восстановить конфиги из $(basename "$chosen_backup")? Текущие файлы будут заменены."; then
+    if ! ask_yes_no "Вы уверены, что хотите восстановить конфигурации из $(basename "$chosen_backup")? Текущие файлы будут заменены."; then
         info "Отмена."
         return
     fi
 
     local temp_restore_path="/tmp/restore_$$"
     run_cmd mkdir -p "$temp_restore_path"
-    info "Распаковываю бэкап..."
+    info "Распаковка резервной копии..."
     run_cmd tar -xzf "$chosen_backup" -C "$temp_restore_path"
     
     local backup_dir_name
@@ -202,7 +202,7 @@ _backup_restore() {
     # VPS Manager config
     if [[ -f "$restore_source/vps-manager.conf" ]]; then
         run_cmd cp "$restore_source/vps-manager.conf" "${SCRIPT_DIR}/config/"
-        ok "Главный конфиг vps-manager.conf восстановлен."
+        ok "Главный файл конфигурации vps-manager.conf восстановлен."
     fi
 
     # SSH Keys
@@ -219,15 +219,15 @@ _backup_restore() {
 
 _backup_cleanup() {
     local keep
-    keep=$(safe_read "Сколько последних бэкапов оставить?" "5") || return
+    keep=$(safe_read "Сколько последних резервных копий оставить?" "5") || return
     
-    info "Удаляю старые бэкапы, оставляю $keep последних..."
+    info "Удаляю старые резервные копии, оставляю $keep последних..."
     
     local backups_to_delete
     backups_to_delete=$(ls -t "$BACKUP_DIR_SEC"/vps-manager-security-backup-*.tar.gz 2>/dev/null | tail -n +$((keep + 1)))
 
     if [[ -z "$backups_to_delete" ]]; then
-        ok "Нет старых бэкапов для удаления."
+        ok "Нет старых резервных копий для удаления."
         return
     fi
 

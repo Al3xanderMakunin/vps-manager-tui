@@ -50,8 +50,8 @@ EOF
     if [[ ! -f "/etc/fail2ban/jail.local" ]]; then
         return 0
     fi
-    info "Проверка и создание недостающих лог-файлов для активных Jail..."
-    # Также автоматически отключаем nginx-jails если nginx не установлен и нет лог-файлов
+    info "Проверка и создание недостающих файлов журналов для активных Jail..."
+    # Также автоматически отключаем nginx-jails если nginx не установлен и нет файлов журналов
     python3 - <<'PYEOF'
 import configparser
 import os
@@ -92,7 +92,7 @@ for section in config.sections():
         backend_val = clean_val(config.get(section, 'backend')) if config.has_option(section, 'backend') else 'auto'
         is_systemd = backend_val.lower() == 'systemd'
 
-        # Если jail не использует systemd backend, валидируем его лог-файлы
+        # Если jail не использует systemd backend, валидируем его файл журналаы
         if not is_systemd:
             logpath_val = clean_val(config.get(section, 'logpath')) if config.has_option(section, 'logpath') else None
             if not logpath_val or not logpath_val.strip():
@@ -144,7 +144,7 @@ for section in config.sections():
                         with open(path, 'a'):
                             pass
                         os.chmod(path, 0o666)
-                        sys.stdout.write(f"Создан лог-заглушка: {path}\n")
+                        sys.stdout.write(f"Создан журнал-заглушка: {path}\n")
                         valid_paths.append(path)
                     except Exception as e2:
                         sys.stderr.write(f"Ошибка создания файла '{path}': {e2}\n")
@@ -159,7 +159,7 @@ for section in config.sections():
             def update_jail_section(m):
                 block = m.group(0)
                 if not valid_paths:
-                    sys.stdout.write(f"[AUTO-DISABLE] Jail [{section}]: нет доступных лог-файлов. Отключаю jail.\n")
+                    sys.stdout.write(f"[AUTO-DISABLE] Jail [{section}]: нет доступных файлов журналов. Отключаю jail.\n")
                     block = re.sub(r'^(\s*enabled\s*=\s*)true', r'\g<1>false', block, flags=re.MULTILINE | re.IGNORECASE)
                     if not re.search(r'^\s*enabled\s*=', block, re.MULTILINE | re.IGNORECASE):
                         block = block.replace(f'[{section}]\n', f'[{section}]\nenabled = false\n', 1)
@@ -178,7 +178,7 @@ for section in config.sections():
 if modified_content != original_content:
     with open(fpath, "w", encoding="utf-8") as f:
         f.write(modified_content)
-    sys.stdout.write("jail.local обновлен (очищены недоступные пути логов / отключены jails).\n")
+    sys.stdout.write("jail.local обновлен (очищены недоступные пути журналов / отключены jails).\n")
 PYEOF
 }
 
@@ -319,7 +319,7 @@ show_fail2ban_menu() {
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}🤖 Управление Fail2Ban${C_RESET}"
         echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════${C_RESET}"
         echo -e "  ${C_CYAN}║${C_RESET}  ${C_WHITE}Что это:${C_RESET} Автоматическая защита от перебора паролей."
-        echo -e "  ${C_CYAN}║${C_RESET}  ${C_WHITE}Как работает:${C_RESET} Сканирует логи сервисов (SSH, Nginx) и"
+        echo -e "  ${C_CYAN}║${C_RESET}  ${C_WHITE}Как работает:${C_RESET} Сканирует журналы сервисов (SSH, Nginx) и"
         echo -e "  ${C_CYAN}║${C_RESET}  автоматически банит IP-адреса злоумышленников в Firewall"
         echo -e "  ${C_CYAN}║${C_RESET}  при превышении лимита неудачных попыток входа."
         echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════${C_RESET}"
@@ -411,10 +411,10 @@ _f2b_settings_menu() {
         clear
         enable_graceful_ctrlc
         menu_header "⚙️ Настройки Fail2Ban"
-        printf_description "Управление временем бана и дополнительными модулями защиты."
+        printf_description "Управление временем блокировки и дополнительными модулями защиты."
         
         echo ""
-        printf_menu_option "1" "Настройки времени бана"
+        printf_menu_option "1" "Настройки времени блокировки"
         printf_menu_option "2" "Расширенная защита (доп. Jails)"
         echo ""
         printf_menu_option "b" "Назад"
@@ -465,7 +465,7 @@ _f2b_check_status() {
             echo -e "    ${C_GRAY}├──${C_RESET} ${C_WHITE}${display_name}:${C_RESET} ${C_RED}${banned}${C_RESET} ${C_GRAY}бан${C_RESET} / ${C_CYAN}${total}${C_RESET} ${C_GRAY}всего${C_RESET}"
         done
         
-        echo -e "    ${C_GRAY}└──${C_RESET} ${C_WHITE}Срок бана:${C_RESET}   ${C_YELLOW}${bt_h}${C_RESET}"
+        echo -e "    ${C_GRAY}└──${C_RESET} ${C_WHITE}Срок блокировки:${C_RESET}   ${C_YELLOW}${bt_h}${C_RESET}"
     else
         echo -e "    ${C_RED}✖ СТАТУС: СЕРВИС ВЫКЛЮЧЕН${C_RESET}"
     fi
@@ -520,7 +520,7 @@ _f2b_unban_ip() {
     print_separator
 
     local ip_to_unban
-    ip_to_unban=$(ask_non_empty "Введите IP для разбана") || return
+    ip_to_unban=$(ask_non_empty "Введите IP для разблокировки") || return
     if ! validate_ip "$ip_to_unban"; then
         err "Некорректный IP адрес."
         return
@@ -532,7 +532,7 @@ _f2b_unban_ip() {
     done
     run_cmd fail2ban-client unban "$ip_to_unban" &>/dev/null || true
 
-    ok "Команда разбана IP $ip_to_unban отправлена во все активные защиты."
+    ok "Команда разблокировки IP $ip_to_unban отправлена во все активные защиты."
 }
 
 _f2b_ban_ip() {
@@ -541,7 +541,7 @@ _f2b_ban_ip() {
     print_separator
 
     local ip_to_ban
-    ip_to_ban=$(ask_non_empty "Введите IP для бана") || return
+    ip_to_ban=$(ask_non_empty "Введите IP для блокировки") || return
     if ! validate_ip "$ip_to_ban"; then
         err "Некорректный IP адрес."
         return
@@ -560,7 +560,7 @@ _f2b_ban_ip() {
 
 _f2b_bantime_menu() {
     print_separator
-    info "Настройка времени бана"
+    info "Настройка времени блокировки"
     print_separator
     
     local current_bantime
@@ -580,19 +580,19 @@ _f2b_bantime_menu() {
     else
         current_human="$((current_bantime / 86400)) дней"
     fi
-    printf_description "Текущее время бана: ${C_CYAN}$current_human${C_RESET}"
+    printf_description "Текущее время блокировки: ${C_CYAN}$current_human${C_RESET}"
     echo ""
 
     local bantime_options=("1 час" "24 часа" "7 дней" "Навсегда" "⏱️ Указать вручную (в минутах)")
     local bantime_values=("3600" "86400" "604800" "-1" "custom")
     
     local bantime_choice
-    bantime_choice=$(ask_selection "Выберите новое время бана:" "${bantime_options[@]}") || return
+    bantime_choice=$(ask_selection "Выберите новое время блокировки:" "${bantime_options[@]}") || return
     local new_bantime=${bantime_values[$((bantime_choice-1))]}
 
     if [[ "$new_bantime" == "custom" ]]; then
         local custom_mins
-        custom_mins=$(safe_read "Введите время бана в минутах (например, 10)") || return
+        custom_mins=$(safe_read "Введите время блокировки в минутах (например, 10)") || return
         if [[ ! "$custom_mins" =~ ^[0-9]+$ ]] || [[ "$custom_mins" -lt 1 ]]; then
             err "Ошибка: нужно ввести положительное число."
             return
@@ -601,7 +601,7 @@ _f2b_bantime_menu() {
     fi
 
     if [[ "$current_bantime" == "$new_bantime" ]]; then
-        info "Время бана не изменилось."
+        info "Время блокировки не изменилось."
         return
     fi
     
@@ -613,10 +613,10 @@ _f2b_bantime_menu() {
         _f2b_ensure_jail_logs_exist
         info "Перезапускаю Fail2Ban для применения изменений..."
         run_cmd systemctl restart fail2ban
-        ok "Время бана обновлено."
+        ok "Время блокировки обновлено."
     else
         warn "Файл /etc/fail2ban/jail.local не найден. Настройка сохранена, но не применена."
-        warn "Запустите 'Установить и настроить Fail2Ban', чтобы создать конфиг."
+        warn "Запустите 'Установить и настроить Fail2Ban', чтобы создать файл конфигурации."
     fi
 }
 
@@ -863,7 +863,7 @@ _f2b_extended_menu() {
                 ;;
             1) 
                 local f="[Definition]\nfailregex = .*\[UFW BLOCK\] IN=.* SRC=<HOST> .*\nignoreregex ="
-                _f2b_jail_submenu "portscan-vps-manager" "syslog" "$f" "any" "ufw[name=portscan,port=any,protocol=tcp]" "Защита от сканирования портов на основе логов UFW."
+                _f2b_jail_submenu "portscan-vps-manager" "syslog" "$f" "any" "ufw[name=portscan,port=any,protocol=tcp]" "Защита от сканирования портов на основе журналов UFW."
                 ;;
             2) 
                 local f="[Definition]\nfailregex = ^.*\\[error\\] \\d+#\\d+: \\*\\d+ user \"\\S+\":? (password mismatch|was not found in).*, client: <HOST>, server: \\S+, request: \"\\S+ \\S+ HTTP/\\d+\\.\\d+\", host: \"\\S+\"\nignoreregex ="
@@ -919,7 +919,7 @@ EOF
                 rm_choice=$(safe_read "Номер") || continue
                 if [[ "$rm_choice" =~ ^[0-9]+$ ]] && [[ "$rm_choice" -ge 1 ]] && [[ "$rm_choice" -le ${#custom_jails[@]} ]]; then
                     local jail_to_rm="${custom_jails[$((rm_choice-1))]}"
-                    if ask_yes_no "Удалить $jail_to_rm (фильтр и конфиг)?"; then
+                    if ask_yes_no "Удалить $jail_to_rm (фильтр и файл конфигурации)?"; then
                         run_cmd sed -i "/^\[$jail_to_rm\]/,/^\s*\[/d" /etc/fail2ban/jail.local 2>/dev/null
                         run_cmd rm -f "/etc/fail2ban/filter.d/${jail_to_rm}.conf"
                         _f2b_ensure_jail_logs_exist
@@ -931,7 +931,7 @@ EOF
                 fi
                 ;;
             a|A)
-                info "Автоматическое включение требует ручного выбора логов для каждого. Используйте пункты 1-4."
+                info "Автоматическое включение требует ручного выбора журналов для каждого. Используйте пункты 1-4."
                 wait_for_enter
                 ;;
             d|D)
@@ -968,7 +968,7 @@ _f2b_setup() {
     info "Первоначальная настройка Fail2Ban"
     print_separator
 
-    if ! ask_yes_no "Это действие установит Fail2Ban (если требуется) и создаст базовый конфиг /etc/fail2ban/jail.local для защиты SSH. Продолжить?"; then
+    if ! ask_yes_no "Это действие установит Fail2Ban (если требуется) и создаст базовый файл конфигурации /etc/fail2ban/jail.local для защиты SSH. Продолжить?"; then
         info "Отмена."
         return
     fi
@@ -992,10 +992,10 @@ _f2b_setup() {
     fi
     
     if [[ -f "/etc/fail2ban/jail.local" ]]; then
-        info "Создаю бэкап существующего jail.local..."
+        info "Создаётся резервная копия существующего jail.local..."
         local backup_file="/etc/fail2ban/jail.local.backup_$(date +%s)"
         run_cmd cp /etc/fail2ban/jail.local "$backup_file"
-        ok "Создан бэкап: $backup_file"
+        ok "Создана резервная копия: $backup_file"
     fi
     
     warn "Настройка параметров..."
@@ -1003,10 +1003,10 @@ _f2b_setup() {
     local bantime_options=("1 час" "24 часа" "7 дней" "Навсегда")
     local bantime_values=("3600" "86400" "604800" "-1")
     
-    local bantime_choice; bantime_choice=$(ask_selection "Выберите стандартное время бана:" "${bantime_options[@]}") || return
+    local bantime_choice; bantime_choice=$(ask_selection "Выберите стандартное время блокировки:" "${bantime_options[@]}") || return
     local bantime=${bantime_values[$((bantime_choice-1))]}
 
-    local maxretry; maxretry=$(safe_read "Количество попыток до бана" "3") || return
+    local maxretry; maxretry=$(safe_read "Количество попыток до блокировки" "3") || return
     local findtime; findtime=$(safe_read "Период для подсчета попыток (в секундах)" "600") || return
 
     set_config_var "F2B_BANTIME" "$bantime"
@@ -1050,13 +1050,13 @@ _f2b_setup() {
     fi
     # ---
 
-    # Выбор механизма отслеживания SSH логов
+    # Выбор механизма отслеживания SSH журналов
     local ssh_log_config="logpath = /var/log/auth.log"
     if [[ ! -f "/var/log/auth.log" ]]; then
         if [[ -f "/var/log/secure" ]]; then
             ssh_log_config="logpath = /var/log/secure"
         elif command -v journalctl &>/dev/null; then
-            info "Системные лог-файлы не найдены. Настраиваю джейл sshd на использование backend = systemd."
+            info "Системные файл журналаы не найдены. Настраиваю джейл sshd на использование backend = systemd."
             ssh_log_config="backend = systemd"
         fi
     fi
@@ -1085,7 +1085,7 @@ JAIL
 
     ok "Файл jail.local создан."
 
-    # Валидируем конфиг перед запуском
+    # Валидируем файл конфигурации перед запуском
     if ! _f2b_validate_config; then
         err "Конфигурация содержит ошибки! Проверьте вывод выше."
         err "Fail2Ban НЕ будет запущен во избежание проблем."
@@ -1107,7 +1107,7 @@ JAIL
     fi
 }
 
-# --- Логика автопоиска логов ---
+# --- Логика автопоиска журналов ---
 _f2b_detect_nginx_log() {
     local log_type="$1" # "access" or "error"
     F2B_SELECTED_LOG=""
@@ -1144,7 +1144,7 @@ _f2b_detect_nginx_log() {
         done
     fi
 
-    # 3. Умный поиск по всей системе (включая кастомные и stream логи)
+    # 3. Умный поиск по всей системе (включая кастомные и stream журналы)
     local extra_logs=()
     mapfile -t extra_logs < <(find /var/log /opt /home -maxdepth 4 -type f -name "*.log" \( -path "*nginx*" -o -path "*vps-manager*" -o -path "*remnawave*" -o -path "*proxy*" \) 2>/dev/null | head -25)
     for el in "${extra_logs[@]}"; do
@@ -1153,7 +1153,7 @@ _f2b_detect_nginx_log() {
         fi
     done
 
-    # Если логи уже настроены в джейле, парсим их и добавляем в список
+    # Если журналы уже настроены в джейле, парсим их и добавляем в список
     if [[ -n "$current_log" && "$current_log" != "Не задан" && "$current_log" != "systemd" ]]; then
         for cl in $current_log; do
             if [[ ! " ${found_logs[*]} " =~ " ${cl} " ]]; then
@@ -1178,16 +1178,16 @@ _f2b_detect_nginx_log() {
 
     while true; do
         clear
-        menu_header "📂 Выбор лог-файлов Nginx"
-        info "Подсказка по выбору лог-файла:"
+        menu_header "📂 Выбор файлов журналов Nginx"
+        info "Подсказка по выбору файла журнала:"
         printf_description " • Рекомендуемый тип лога: ${C_YELLOW}$log_type${C_RESET}"
-        printf_description " • Вы можете выбрать ${C_GREEN}несколько${C_RESET} лог-файлов одновременно!"
+        printf_description " • Вы можете выбрать ${C_GREEN}несколько${C_RESET} файлов журналов одновременно!"
         printf_description " • Перед выбором вы можете просмотреть содержимое любого лога."
         print_separator
         echo ""
 
         if [[ ${#found_logs[@]} -gt 0 ]]; then
-            ok "Найденные файлы логов (${#found_logs[@]}):"
+            ok "Найденные файлы журналов (${#found_logs[@]}):"
             for i in "${!found_logs[@]}"; do
                 local log_file="${found_logs[$i]}"
                 local size
@@ -1210,7 +1210,7 @@ _f2b_detect_nginx_log() {
                 printf_description "  $chk ${C_WHITE}$((i+1)))${C_RESET} $hl_path ${C_GRAY}(${size:-?})${C_RESET}"
             done
         else
-            warn "Логи Nginx не найдены автоматически."
+            warn "Журналы Nginx не найдены автоматически."
         fi
 
         echo ""
@@ -1288,12 +1288,12 @@ _f2b_detect_syslog() {
     if [[ -f "/var/log/auth.log" ]]; then found_logs+=("/var/log/auth.log"); fi
     if [[ -f "/var/log/secure" ]]; then found_logs+=("/var/log/secure"); fi
 
-    # Если доступен journalctl, добавляем systemd journal как виртуальный лог-источник
+    # Если доступен journalctl, добавляем systemd journal как виртуальный журнал-источник
     if command -v journalctl &>/dev/null; then
         found_logs+=("systemd")
     fi
 
-    # Парсим текущие логи (пропуская заглушку /dev/null)
+    # Парсим текущие журналы (пропуская заглушку /dev/null)
     if [[ -n "$current_log" && "$current_log" != "Не задан" ]]; then
         for cl in $current_log; do
             # Удаляем внешние кавычки, если они есть
@@ -1329,15 +1329,15 @@ _f2b_detect_syslog() {
 
     while true; do
         clear
-        menu_header "📂 Выбор системных лог-файлов"
+        menu_header "📂 Выбор системных файлов журналов"
         info "Подсказка по выбору системного лога:"
         printf_description " • На современных системах рекомендуется использовать ${C_YELLOW}systemd${C_RESET}."
-        printf_description " • Вы можете выбрать ${C_GREEN}несколько${C_RESET} лог-файлов одновременно!"
+        printf_description " • Вы можете выбрать ${C_GREEN}несколько${C_RESET} файлов журналов одновременно!"
         printf_description " • Перед выбором вы можете просмотреть содержимое любого лога."
         print_separator
         echo ""
 
-        ok "Найденные системные логи (${#found_logs[@]}):"
+        ok "Найденные системные журналы (${#found_logs[@]}):"
         for i in "${!found_logs[@]}"; do
             local log_file="${found_logs[$i]}"
             local chk="[ ]"
@@ -1485,20 +1485,20 @@ _f2b_reinstall() {
     warn "⚠️  ПОЛНАЯ ПЕРЕУСТАНОВКА FAIL2BAN"
     print_separator
     echo -e "  ${C_YELLOW}Это действие:${C_RESET}"
-    printf_description "  1. Остановит Fail2Ban и создаст бэкап текущего jail.local"
-    printf_description "  2. Полностью удалит пакет fail2ban (purge) и очистит конфиги"
+    printf_description "  1. Остановит Fail2Ban и создаст резервную копию текущего jail.local"
+    printf_description "  2. Полностью удалит пакет fail2ban (purge) и очистит конфигурации"
     printf_description "  3. Заново установит fail2ban + python3-systemd"
-    printf_description "  4. Предложит восстановить бэкап или создать конфиг заново"
+    printf_description "  4. Предложит восстановить резервную копию или создать файл конфигурации заново"
     echo ""
     warn "Все активные IP-баны будут сброшены!"
     echo ""
 
-    if ! ask_yes_no "Вы уверены? Это необратимое действие (бэкап jail.local будет сохранен)."; then
+    if ! ask_yes_no "Вы уверены? Это необратимое действие (резервная копия jail.local будет сохранена)."; then
         info "Отмена."
         return
     fi
 
-    # 1. Бэкап текущей конфигурации
+    # 1. Резервная копия текущей конфигурации
     local backup_dir="/etc/vps-manager/backups/fail2ban"
     run_cmd mkdir -p "$backup_dir"
     local ts
@@ -1506,17 +1506,17 @@ _f2b_reinstall() {
 
     if [[ -f "/etc/fail2ban/jail.local" ]]; then
         run_cmd cp "/etc/fail2ban/jail.local" "${backup_dir}/jail.local.${ts}.bak"
-        ok "Бэкап создан: ${backup_dir}/jail.local.${ts}.bak"
+        ok "Резервная копия создан: ${backup_dir}/jail.local.${ts}.bak"
     fi
     if [[ -f "$F2B_WHITELIST_FILE" ]]; then
         run_cmd cp "$F2B_WHITELIST_FILE" "${backup_dir}/fail2ban-whitelist.${ts}.bak"
-        ok "Бэкап whitelist создан."
+        ok "Резервная копия whitelist создан."
     fi
-    # Бэкап кастомных фильтров
+    # Резервная копия кастомных фильтров
     if ls /etc/fail2ban/filter.d/custom-*.conf &>/dev/null 2>&1; then
         run_cmd mkdir -p "${backup_dir}/filter.d"
         run_cmd cp /etc/fail2ban/filter.d/custom-*.conf "${backup_dir}/filter.d/" 2>/dev/null || true
-        ok "Бэкап кастомных фильтров создан."
+        ok "Резервная копия кастомных фильтров создан."
     fi
 
     # 2. Остановка и полное удаление
@@ -1532,7 +1532,7 @@ _f2b_reinstall() {
         run_cmd yum remove -y fail2ban 2>/dev/null || true
     fi
 
-    # 3. Полная очистка файлов (кроме наших бэкапов)
+    # 3. Полная очистка файлов (кроме наших резервных копий)
     info "Очищаю остатки конфигурации..."
     run_cmd rm -rf /etc/fail2ban 2>/dev/null || true
     run_cmd rm -rf /var/lib/fail2ban 2>/dev/null || true
@@ -1568,7 +1568,7 @@ _f2b_reinstall() {
     # 6. Предлагаем варианты конфигурации
     echo ""
     echo -e "  ${C_CYAN}Восстановление конфигурации:${C_RESET}"
-    printf_menu_option "1" "Восстановить бэкап jail.local (${ts})"
+    printf_menu_option "1" "Восстановить резервную копию jail.local (${ts})"
     printf_menu_option "2" "Создать новую конфигурацию через мастер настройки"
     echo ""
     local cfg_choice
@@ -1576,7 +1576,7 @@ _f2b_reinstall() {
 
     if [[ "$cfg_choice" == "1" ]] && [[ -f "${backup_dir}/jail.local.${ts}.bak" ]]; then
         run_cmd cp "${backup_dir}/jail.local.${ts}.bak" /etc/fail2ban/jail.local
-        ok "Конфигурация восстановлена из бэкапа."
+        ok "Конфигурация восстановлена из резервной копии."
         # Восстанавливаем whitelist если был
         if [[ -f "${backup_dir}/fail2ban-whitelist.${ts}.bak" ]]; then
             run_cmd mkdir -p /etc/vps-manager
@@ -1591,11 +1591,11 @@ _f2b_reinstall() {
             if _f2b_is_service_active; then
                 ok "Fail2Ban запущен с восстановленной конфигурацией!"
             else
-                warn "Fail2Ban с восстановленным конфигом не запустился."
-                warn "Попробуйте создать новый конфиг через мастер настройки."
+                warn "Fail2Ban с восстановленным конфигурацией не запустился."
+                warn "Попробуйте создать новый файл конфигурации через мастер настройки."
             fi
         else
-            warn "Восстановленный бэкап содержит ошибки."
+            warn "Восстановленная резервная копия содержит ошибки."
             warn "Рекомендуется запустить мастер настройки заново."
         fi
     else
@@ -1717,7 +1717,7 @@ _f2b_live_view_log() {
     fi
     local tail_pid=$!
 
-    # Локальный trap для перехвата Ctrl+C во время просмотра логов
+    # Локальный trap для перехвата Ctrl+C во время просмотра журналов
     local old_trap
     old_trap=$(trap -p SIGINT)
     trap 'kill $tail_pid 2>/dev/null; wait $tail_pid 2>/dev/null; eval "$old_trap"; return' SIGINT
@@ -1858,7 +1858,7 @@ _f2b_jail_submenu() {
         else
             read -ra log_paths <<< "$current_log"
             if [[ ${#log_paths[@]} -gt 1 ]]; then
-                printf_description "Файлы логов:"
+                printf_description "Файлы журналов:"
                 for path in "${log_paths[@]}"; do
                     printf "             • %b%b\n" "${C_CYAN}${path}${C_RESET}"
                 done
@@ -1877,7 +1877,7 @@ _f2b_jail_submenu() {
             printf_menu_option "1" "🟢 Включить защиту"
         fi
         printf_menu_option "2" "📝 Изменить количество попыток (maxretry)"
-        printf_menu_option "3" "📂 Изменить путь к лог-файлу"
+        printf_menu_option "3" "📂 Изменить путь к файлу журнала"
         printf_menu_option "4" "👁️ Просмотреть/Отредактировать правила (Regex)"
         printf_menu_option "5" "🛡️ Изменить метод блокировки"
         echo ""
@@ -1895,7 +1895,7 @@ _f2b_jail_submenu() {
                     _f2b_reload_or_start
                 else
                     if [[ "$current_log" == "Не задан" ]]; then
-                        warn "Сначала необходимо выбрать лог-файл (опция 3)."
+                        warn "Сначала необходимо выбрать файл журнала (опция 3)."
                         wait_for_enter
                         continue
                     fi
@@ -1967,11 +1967,11 @@ _f2b_jail_submenu() {
                             _f2b_save_jail_option "$jail_name" "backend" "auto"
                             _f2b_save_jail_option "$jail_name" "logpath" "$F2B_SELECTED_LOG"
                         fi
-                        ok "Лог обновлен."
+                        ok "Журнал обновлен."
                         [[ "$is_enabled" == "true" ]] && _f2b_reload_or_start
                     else
                         current_log="$F2B_SELECTED_LOG"
-                        ok "Лог выбран. Включите защиту для применения."
+                        ok "Журнал выбран. Включите защиту для применения."
                     fi
                 fi
                 wait_for_enter

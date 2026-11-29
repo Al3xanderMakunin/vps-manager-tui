@@ -1,6 +1,6 @@
 # 🚀 VPN Gateway Project
 
-Простой gateway для VPN-лендинга: поставил, заполнил пару полей в `gateway.yml`, запустил — готово.
+Простой gateway для VPN-целевой страницы: поставил, заполнил пару полей в `gateway.yml`, запустил — готово.
 
 ---
 
@@ -9,7 +9,7 @@
 **Да.**
 Сейчас проект уже в рабочем состоянии и рассчитан на быстрый запуск:
 
-1. Один конфиг: `config/gateway.yml`
+1. Один файл конфигурации: `config/gateway.yml`
 2. Один запуск: `./scripts/run-prod.sh`
 3. Проверка: `curl` + тесты
 
@@ -102,11 +102,11 @@ nano config/gateway.yml
 - `quick_setup.public_domain`
 - `quick_setup.origin_domain`
 - `quick_setup.origin_scheme`
-- `quick_setup.default_offer` ← **это ваш оффер, не обязательно `wl-lte`**
+- `quick_setup.default_offer` ← **это ваш тариф, не обязательно `wl-lte`**
 - `quick_setup.acme_email` (если включаете ACME)
 - `quick_setup.acme_enabled`
 
-В конфиге уже есть яркие секции:
+В конфигурации уже есть яркие секции:
 - ✅ `БЛОК ДЛЯ РЕДАКТИРОВАНИЯ`
 - ⛔ `НЕ РЕДАКТИРОВАТЬ БЕЗ ПОНИМАНИЯ`
 
@@ -156,6 +156,6 @@ cd /opt/vpn-gateway-project
 
 ## Важно
 
-- `wl-lte` в конфиге — это просто пример.
+- `wl-lte` в конфигурации — это просто пример.
 - Вы можете использовать любой свой `default_offer`.
 - Проект автоматически подставляет его в ключевые места маршрутизации.

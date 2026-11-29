@@ -115,13 +115,13 @@ _ssh_add_port() {
         return 2
     fi
 
-    # --- Бэкап ---
+    # --- Резервная копия ---
     run_cmd cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
 
     # --- Добавляем порт в sshd_config ---
-    # Если в конфиге нет ни одной строки Port — добавляем текущий (22) и новый
+    # Если в конфигурации нет ни одной строки Port — добавляем текущий (22) и новый
     if ! grep -qE "^\s*Port\s+" /etc/ssh/sshd_config 2>/dev/null; then
-        info "В конфиге нет явного порта. Добавляю Port 22 и Port ${new_port}..."
+        info "В конфигурации нет явного порта. Добавляю Port 22 и Port ${new_port}..."
         run_cmd sed -i "1a Port 22\nPort ${new_port}" /etc/ssh/sshd_config
     else
         # Добавляем после последней строки Port
@@ -151,10 +151,10 @@ _ssh_add_port() {
         echo ""
         printf_critical_warning "НЕ ЗАКРЫВАЙТЕ текущую сессию! Откройте НОВОЕ окно и проверьте подключение по порту ${new_port}."
     else
-        err "SSH не удалось перезапустить! Восстанавливаю бэкап..."
+        err "SSH не удалось перезапустить! Восстанавливается резервная копия..."
         run_cmd cp /etc/ssh/sshd_config.bak /etc/ssh/sshd_config
         run_cmd systemctl restart sshd 2>/dev/null || run_cmd systemctl restart ssh 2>/dev/null
-        err "Бэкап восстановлен. Порт НЕ добавлен."
+        err "Резервная копия восстановлен. Порт НЕ добавлен."
     fi
 }
 
@@ -189,9 +189,9 @@ _ssh_remove_port() {
         info "Выбран порт: ${del_port}"
     fi
 
-    # Проверяем, что порт есть в конфиге
+    # Проверяем, что порт есть в конфигурации
     if ! printf '%s\n' "${ports[@]}" | grep -qx "$del_port"; then
-        err "Порт ${del_port} не найден в конфиге SSH."
+        err "Порт ${del_port} не найден в конфигурации SSH."
         return 1
     fi
 
@@ -211,7 +211,7 @@ _ssh_remove_port() {
         return 2
     fi
 
-    # --- Бэкап ---
+    # --- Резервная копия ---
     run_cmd cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
 
     # --- Удаляем порт ---
@@ -235,10 +235,10 @@ _ssh_remove_port() {
     if systemctl is-active --quiet sshd 2>/dev/null || systemctl is-active --quiet ssh 2>/dev/null; then
         ok "SSH перезапущен. Порт ${C_CYAN}${del_port}${C_RESET} закрыт."
     else
-        err "SSH не удалось перезапустить! Восстанавливаю бэкап..."
+        err "SSH не удалось перезапустить! Восстанавливается резервная копия..."
         run_cmd cp /etc/ssh/sshd_config.bak /etc/ssh/sshd_config
         run_cmd systemctl restart sshd 2>/dev/null || run_cmd systemctl restart ssh 2>/dev/null
-        err "Бэкап восстановлен."
+        err "Резервная копия восстановлен."
     fi
 }
 

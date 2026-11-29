@@ -11,7 +11,7 @@
 
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
-# Загружаем ядро автообновлятора и конфиг-менеджер
+# Загружаем ядро автообновлятора и модуль управления конфигурацией
 if [ -f "${SCRIPT_DIR}/modules/updater/core.sh" ]; then
     source "${SCRIPT_DIR}/modules/updater/core.sh"
 fi
@@ -33,7 +33,7 @@ show_updater_menu() {
         print_separator "─" 60
         
         local choice
-        choice=$(safe_read "Твой выбор" "") || return 130
+        choice=$(safe_read "Выберите пункт меню" "") || return 130
         
         if [[ "$choice" == "b" || "$choice" == "B" ]]; then
             break

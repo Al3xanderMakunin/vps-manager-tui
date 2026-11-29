@@ -12,7 +12,7 @@
 #   Например:
 #   _ext_save_entry "Мой тест" "bash <(curl -sL https://example.com/test.sh)"
 #
-# Через меню: Войди в модуль -> [+] Добавить -> введи имя и команду.
+# Через меню: Войди в модуль -> [+] Добавить -> введите имя и команду.
 #
 # @menu.manifest
 # @item( local_care | 7 | 🧩 Сторонние сервисы | show_ext_services_menu | 70 | 3 | Коллекция внешних диагностических скриптов. Управляй, добавляй, сортируй. )
@@ -94,7 +94,7 @@ _ext_delete_by_index() {
 #                  ВСТРОЕННЫЕ (ПРЕДУСТАНОВЛЕННЫЕ) СКРИПТЫ      #
 # ============================================================ #
 # Эти скрипты добавляются ТОЛЬКО при первом запуске (создании БД).
-# Если ты хочешь сбросить к дефолтам — удали файл $_EXT_DB_FILE.
+# Для восстановления настроек по умолчанию удалите файл $_EXT_DB_FILE.
 
 _ext_seed_defaults() {
     _ext_save_entry "🌐 Проверка IP на блокировки (Check.Place)" \
@@ -194,7 +194,7 @@ _ext_add_script() {
     clear
     menu_header "➕ Добавить сторонний скрипт"
     echo ""
-    printf_info "Введи название и команду для запуска нового скрипта."
+    printf_info "Введите название и команду для запуска нового скрипта."
     printf_description "Название будет отображаться в меню."
     echo ""
 
@@ -298,12 +298,12 @@ _ext_sort_menu() {
         done < <(_ext_get_sorted)
 
         echo ""
-        printf_info "Введи: ${C_CYAN}ПЕРЕМЕЩАЕМЫЙ_НОМЕР НОВЫЙ_ПОРЯДОК${C_RESET} или [b] для выхода"
+        printf_info "Введите: ${C_CYAN}ПЕРЕМЕЩАЕМЫЙ_НОМЕР НОВЫЙ_ПОРЯДОК${C_RESET} или [b] для выхода"
         printf_description "Например: '3 5' — скрипт #3 получит порядок 5, список перестроится."
         echo ""
 
         local input
-        input=$(safe_read "Твой выбор" "") || break
+        input=$(safe_read "Выберите пункт меню" "") || break
         [[ "$input" == "b" || "$input" == "B" ]] && break
 
         local move_idx new_order
@@ -311,7 +311,7 @@ _ext_sort_menu() {
         new_order=$(echo "$input" | awk '{print $2}')
 
         if [[ ! "$move_idx" =~ ^[0-9]+$ ]] || [[ ! "$new_order" =~ ^[0-9]+$ ]]; then
-            err "Введи два числа через пробел."; sleep 1; continue
+            err "Введите два числа через пробел."; sleep 1; continue
         fi
 
         if [[ "$move_idx" -lt 1 || "$move_idx" -gt "$count" ]]; then
@@ -373,7 +373,7 @@ show_ext_services_menu() {
         echo ""
 
         local choice
-        choice=$(safe_read "Твой выбор" "") || break
+        choice=$(safe_read "Выберите пункт меню" "") || break
 
         case "$choice" in
             +)

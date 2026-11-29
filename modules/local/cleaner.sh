@@ -12,7 +12,7 @@
 #  ( РОДИТЕЛЬ | КЛАВИША | НАЗВАНИЕ | ФУНКЦИЯ | ПОРЯДОК | ГРУППА | ОПИСАНИЕ )
 # @menu.manifest
 #
-# @item( main | 6 | 🧹 Очистка системы ${C_YELLOW}(Мусорка)${C_RESET} | show_cleaner_menu | 40 | 2 | Глубокая очистка Docker, APT, логов и анализатор диска. )
+# @item( main | 6 | 🧹 Очистка системы | show_cleaner_menu | 40 | 2 | Глубокая очистка Docker, APT, журналов и анализатор диска. )
 #
 
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
@@ -45,7 +45,7 @@ _run_with_diff() {
     local space_after; space_after=$(_get_free_space); local diff=$(( space_after - space_before ))
     echo ""
     if (( diff > 0 )); then printf_ok "Успешно! Освобождено: $(_human_readable $diff)"
-    elif (( diff < 0 )); then printf_warning "Свободного места убавилось (система пишет логи)"
+    elif (( diff < 0 )); then printf_warning "Объём свободного места уменьшился. Система продолжает запись журналов."
     else printf_info "Мусора не найдено."; fi
     wait_for_enter
 }
@@ -145,7 +145,7 @@ _inspect_directory() {
             done < /tmp/vps_manager_du.txt; rm -f /tmp/vps_manager_du.txt
         fi
         echo ""
-        [[ "$mode" == "block" ]] && printf_warning "${C_RED}Только просмотр! Удаление может сломать систему.${C_RESET}"
+        [[ "$mode" == "block" ]] && printf_warning "${C_RED}Доступен только просмотр. Удаление может нарушить работу системы.${C_RESET}"
         printf_info "Введите ${C_YELLOW}НОМЕР${C_RESET} или ${C_CYAN}0${C_RESET} для выхода."
         
         local choice; choice=$(safe_read ">>") || return
@@ -162,11 +162,11 @@ _analyze_disk() {
         clear
         menu_header "🔍 Анализатор диска"
         echo ""
-        printf_menu_option "1" "📚 /var/log                 ${C_GRAY}(Логи - очистка)${C_RESET}"
+        printf_menu_option "1" "📚 /var/log                 ${C_GRAY}(Журналы - очистка)${C_RESET}"
         printf_menu_option "2" "🐳 /var/lib/docker          ${C_GRAY}(Docker - только просмотр)${C_RESET}"
         printf_menu_option "3" "📦 /var/cache/apt           ${C_GRAY}(APT - удаление)${C_RESET}"
         printf_menu_option "4" "🗑️  /tmp                     ${C_GRAY}(Временные - удаление)${C_RESET}"
-        printf_menu_option "5" "🌐 /opt/remnawave/logs      ${C_GRAY}(Логи панели)${C_RESET}"
+        printf_menu_option "5" "🌐 /opt/remnawave/logs      ${C_GRAY}(Журналы панели)${C_RESET}"
         echo ""
         printf_menu_option "0" "🔙 Назад"
         
@@ -183,7 +183,7 @@ _analyze_disk() {
 }
 
 # ============================================================ #
-#                РОТАЦИЯ ЛОГОВ (LOGROTATE)                     #
+#                РОТАЦИЯ ЖУРНАЛОВ (LOGROTATE)                     #
 # ============================================================ #
 
 _lr_create_rule() {
@@ -211,7 +211,7 @@ _lr_auto_scan() {
     local def_count; def_count=$(echo "$limits" | awk '{print $2}')
 
     clear
-    menu_header "📡 Радар 'диких' логов"
+    menu_header "📡 Поиск журналов приложений"
     printf_info "Поиск .log файлов в /opt, /var/log, /root..."
     echo ""
 
@@ -221,7 +221,7 @@ _lr_auto_scan() {
         xargs -r dirname | sort -u
     )
 
-    if [ ${#log_dirs[@]} -eq 0 ]; then printf_ok "Диких логов не найдено."; wait_for_enter; return; fi
+    if [ ${#log_dirs[@]} -eq 0 ]; then printf_ok "Журналы приложений не найдены."; wait_for_enter; return; fi
 
     local i=1; declare -a dirs_arr
     for dir in "${log_dirs[@]}"; do
@@ -262,10 +262,10 @@ _manage_logrotate() {
         local d_count; d_count=$(echo "$limits" | awk '{print $2}')
         
         clear
-        menu_header "🔄 Умная ротация логов"
-        printf_description "Авто-архивация тяжелых логов."
+        menu_header "🔄 Настройка ротации журналов"
+        printf_description "Автоматическое архивирование журналов большого объёма."
         echo ""
-        printf_menu_option "1" "🔍 Сканировать на 'дикие' логи"
+        printf_menu_option "1" "🔍 Найти журналы приложений"
         printf_menu_option "2" "➕ Добавить путь вручную"
         printf_menu_option "3" "📋 Управление правилами"
         printf_menu_option "4" "⚙️ Лимиты (сейчас: $d_size / $d_count шт.)"
@@ -284,7 +284,7 @@ _manage_logrotate() {
                    wait_for_enter; continue
                fi
                
-               local c_num; c_num=$(safe_read "Кол-во хранимых копий")
+               local c_num; c_num=$(safe_read "Число хранимых копий")
                if [[ ! "$c_num" =~ ^[0-9]+$ ]]; then
                    printf_error "Ошибка: введите целое число!"
                    wait_for_enter; continue
@@ -307,22 +307,22 @@ show_cleaner_menu() {
     enable_graceful_ctrlc
     while true; do
         clear
-        menu_header "🧹 Очистка системы (Мусорка)"
+        menu_header "🧹 Очистка системы"
         printf_info "Свободно: ${C_GREEN}$(_human_readable $(_get_free_space))${C_RESET}"
         echo ""
         printf_menu_option "1" "✨ Полная уборка (Все сразу)"
         printf_menu_option "2" "📦 Очистить APT и кэш пакетов"
-        printf_menu_option "3" "📚 Очистить системные логи (Journal)"
+        printf_menu_option "3" "📚 Очистить системные журналы (Journal)"
         printf_menu_option "4" "🐳 Очистить мусор Docker (Prune)"
         printf_menu_option "5" "🗑️  Очистить /tmp и кэш пользователя"
         printf_menu_option "6" "🧩 Очистить старые Snap-пакеты"
         print_separator "-" 60
         printf_menu_option "7" "🔍 Интерактивный Анализатор Диска"
-        printf_menu_option "8" "🔄 Умная ротация логов (Logrotate)"
+        printf_menu_option "8" "🔄 Настройка ротации журналов (Logrotate)"
         echo ""
         printf_menu_option "b" "🔙 Назад"
         
-        local choice; choice=$(safe_read "Твой выбор") || break
+        local choice; choice=$(safe_read "Выберите пункт меню") || break
         case "$choice" in
             1) _run_with_diff "ПОЛНАЯ УБОРКА" _clean_all_funcs ;;
             2) _run_with_diff "ОЧИСТКА APT" _clean_apt ;;

@@ -13,72 +13,50 @@
 
 ### ✨ KEY FEATURES
 
-#### 🌐 Skynet: Become the Master of Your Fleet
-> This is the holy grail and my main source of pride. Forget having 20 SSH windows open. Skynet is your single command center that turns a zoo of servers into an obedient army.
->
-> -   **💥 Total Control:** Manage dozens of servers like they're one. Add, remove, run commands on all of them at once. You're the boss here.
-> -   **🚀 Teleport:** Instantly jump into any machine on your list. Keys? I'll handle that for you.
-> -   **🤖 Auto-Capture:** Pointed Skynet at a new server without VPS Manager? Not a problem. It will parachute in, install itself, and report back when it's ready for duty.
-> -   **🛠️ Smart Commands:** This ain't just `uptime`. I've sorted all commands into categories so you can surgically strike at problems: diagnostics, security, system.
+#### 🌐 Centralized server management with Skynet
 
-<br>
+- Add and remove servers, connect over SSH using managed keys, and run commands on selected servers.
+- Install VPS Manager automatically on remote servers.
+- Run commands for diagnostics, security, and system maintenance.
 
-#### 🚦 Traffic Shaper: To Each Their Own
-> My other pride and joy. Enough of the "one-size-fits-all" bullshit where one heavy downloader ruins the connection for everyone else. This shaper is your personal bouncer, giving every single user their own, strictly enforced speed limit.
->
-> -   **⚖️ Fair Share:** You set the speed limit (e.g., 10 Mbps) **for each user**.
-> -   **😎 Noisy Neighbors No More:** No one will suffer just because someone else decided to download the entire internet. Everyone stays in their own lane and doesn't bother others.
-> -   **🎛️ Simple Controls:** Just go to the menu, set the port and the limits. That's it. No more `tc`, `htb`, or other command-line hell. I did all that for you.
+#### 🚦 Traffic shaping
 
-<br>
+- Set an individual transfer rate limit for each user, such as 10 Mbps.
+- Configure the port and rate limits through the menu.
 
-#### 🎛️ The Informative Dashboard
-*A control panel, not a black screen*
+#### 🎛️ Dashboard
 
-The moment you log in, you're greeted with a complete overview of your server's health:
-- **📊 Visualization:** Clear, concise bars for CPU, RAM, and disk usage.
-- **📈 Performance Estimation:** Runs an official **Ookla Speedtest** and calculates how many real users your node can handle.
-- **🌍 Status Panel:** All key information in one place—from kernel version and virtualization to ping and Remnawave status.
-- **⚙️ Customization:** Enable or disable widgets (crypto prices, Docker status, network activity) and adjust the dashboard's "load profile" to reduce resource consumption on weak VPSs.
+- View CPU, memory, and disk usage.
+- Run Ookla Speedtest and estimate how many users a node can support.
+- View kernel version, virtualization type, network latency, and Remnawave status.
+- Configure widgets and data refresh intervals.
 
-<br>
+#### 🛡️ Security
 
-#### 🛡️ Comprehensive Security Module
-*Turning your server into a fortress*
+- Configure UFW firewall rules with profiles for common services.
+- Block IP addresses automatically with Fail2Ban based on SSH logs.
+- Apply kernel security settings through sysctl.
+- Back up and restore security configurations.
 
-I've gathered a "must-have" toolkit for any public server, all in one place.
-- **🔥 Firewall (UFW):** A user-friendly wizard for setting up rules, with ready-made profiles for standard services.
-- **👀 Fail2Ban:** Automatically blocks attackers based on SSH logs.
-- **🧠 Kernel Hardening (sysctl):** Applies proven security settings at the kernel level to protect against spoofing, smurf attacks, and other threats.
-- **📦 Backups:** Create and restore your security configurations with a single click.
+#### 💿 Remnawave management
 
-<br>
+- Install the control panel and nodes separately or together.
+- Install nodes on remote servers through Skynet.
+- View logs and restart components.
 
-#### 💿 Remnawave Lifecycle Management
-*Full control over the panel and its nodes*
+#### 🐳 Docker management
 
-VPS Manager is Remnawave's best friend. I've automated everything I could.
-- **🚀 Quick Start:** Install the panel, a node, or both together in a few simple steps.
-- **🌐 Management via Skynet:** Install nodes on remote servers directly from the VPS Manager interface.
-- **📜 Everything at Hand:** Convenient access to logs, restarts, and installation management.
-
-<br>
-
-#### 🐳 Smart Docker Management
-*Keeping Docker in check*
-
-Docker is a powerful tool, but it loves to eat up disk space. This module solves that problem.
-- **🧹 Deep Clean:** Removes unused images, networks, volumes, and stopped containers with your confirmation.
-- **🎛️ Convenient Menu:** Quick access to logs, stats (`docker stats`), and the ability to start, stop, and restart any container.
+- Remove unused images, networks, volumes, and stopped containers after confirmation.
+- View logs and statistics, and start, stop, or restart containers.
 
 ---
 
 ### 🗺️ ROADMAP
 
-I'm constantly working on the project. Here's what I plan to implement in the near future:
+Planned features
 
 - **[ ] 💿 Remnawave Panel:** Installation, configuration, and management.
-- **[ ] 🤖 VPS Manager TG Bot:** Installation and configuration.
+- **[ ] 🤖 VPS Manager Telegram bot:** Installation and configuration.
 - **[ ] 🚀 Full Telegram Integration:**
   - Manage servers and your fleet via commands in a Telegram bot.
   - Receive notifications about critical events (high load, Fail2Ban attacks, low disk space).
@@ -94,7 +72,7 @@ I'm constantly working on the project. Here's what I plan to implement in the ne
 
 ## 📥 INSTALLATION
 
-Once. Forever. Copy, paste, press Enter.
+Run the following command to install the stable version.
 
 ### Stable branch (main):
 ```bash
@@ -109,31 +87,31 @@ For existing installations, see the [migration notes](docs/MIGRATIONS.md#пер�
 
 ## 🚀 HOW TO RUN
 
-Just type in your console:
+Run the following command in a terminal.
 ```bash
 sudo vps-manager
 ```
-**If something goes wrong, remove traces of the failed installation:**
+**Remove files from a failed installation**
 ```bash
 rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 ```
 
 ---
 
-## 🧩 IF YOU WANT TO HACK ON THE CODE
+## 🧩 DEVELOPER DOCUMENTATION
 
-This README is for users. If you are a developer who wants to extend VPS Manager, start with these documents. The project has recently been updated to a modern **"Menu Manifest" architecture**, which makes adding new features simple and fast.
+These documents describe the menu manifest architecture and how to extend VPS Manager.
 
-- **`docs/STYLE_GUIDE.md`** — **(Must Read!)** The single source of truth for coding style, UI conventions, and using internal helpers.
+- **`docs/STYLE_GUIDE.md`** — Coding standards, interface conventions, and use of shared functions.
 - `docs/GUIDE_MODULES.md` – How to write new modules and integrate them into the menu.
 - `WARP.md` — The development journal and a high-level architecture overview.
 - `docs/GUIDE_SKYNET_WIDGETS.md` – How to build your own widgets and Skynet commands.
 
-**The key rule:** before writing any code, you must study **`docs/STYLE_GUIDE.md`**.
+Before making changes, review **`docs/STYLE_GUIDE.md`**.
 
 ---
 
-## Support the project 💸 (for beer & nerves):
+## Support the project
 
 ### Cryptocurrency:
 - **USDT (TRC20):** `TKPnnmtJcDM7B2uCoLQciwZmS7f8ckMNx9` 💎

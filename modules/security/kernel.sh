@@ -51,7 +51,7 @@ _kernel_check_status() {
     info "Статус Kernel Hardening"
 
     if [[ -f "$SYSCTL_CONF_FILE" ]]; then
-        printf_description "Конфиг: ${C_GREEN}Применен${C_RESET} ($SYSCTL_CONF_FILE)"
+        printf_description "Конфигурация: ${C_GREEN}Применен${C_RESET} ($SYSCTL_CONF_FILE)"
         
         # Проверяем ключевые параметры
         local syn_cookies
@@ -72,7 +72,7 @@ _kernel_check_status() {
         [[ "$aslr" == "2" ]] && printf_description "  - ASLR (Address Space Randomization): ${C_GREEN}Полный${C_RESET}" || printf_description "  - ASLR (Address Space Randomization): ${C_YELLOW}Частичный или выкл${C_RESET}"
 
     else
-        printf_description "Конфиг: ${C_YELLOW}Не применялся${C_RESET}"
+        printf_description "Конфигурация: ${C_YELLOW}Не применялся${C_RESET}"
     fi
     print_separator
 }
@@ -91,9 +91,9 @@ _kernel_apply() {
     backup_dir="${SCRIPT_DIR}/modules/security/backups"
     run_cmd mkdir -p "$backup_dir"
     
-    info "Создаю бэкап текущих sysctl настроек..."
+    info "Создаётся резервная копия текущих sysctl настроек..."
     run_cmd sysctl -a > "$backup_dir/sysctl.backup_$(date +%s)" 2>/dev/null
-    ok "Бэкап создан в $backup_dir"
+    ok "Резервная копия создан в $backup_dir"
 
     info "Создаю конфигурационный файл..."
     run_cmd tee "$SYSCTL_CONF_FILE" > /dev/null << 'SYSCTL'

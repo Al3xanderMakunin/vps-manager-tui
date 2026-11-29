@@ -6,15 +6,15 @@
 # Упрощенное и автоматизированное меню управления лендингом/gateway.
 #
 # @menu.manifest
-# @item( main | g | 🛡️ Маскировщик лендинга VPS Manager ${C_CYAN}(быстрый мастер)${C_RESET} | show_vpn_gateway_menu | 55 | 3 | Единый мастер настройки для маскировки лендинга VPS Manager. )
-# @item( vpn_gateway | 1 | 🚀 Мастер: первичная настройка | vgw_install_wizard | 10 | 1 | Запрашивает параметры, обновляет конфиг и поднимает стек. )
+# @item( main | g | 🛡️ Маскировщик целевой страницы VPS Manager ${C_CYAN}(быстрый мастер)${C_RESET} | show_vpn_gateway_menu | 55 | 3 | Единый мастер настройки для маскировки целевой страницы VPS Manager. )
+# @item( vpn_gateway | 1 | 🚀 Мастер: первичная настройка | vgw_install_wizard | 10 | 1 | Запрашивает параметры, обновляет файл конфигурации и запускает службы. )
 # @item( vpn_gateway | 2 | 🔁 Мастер: изменить параметры | vgw_reconfigure_wizard | 20 | 1 | Обновляет quick_setup и перезапускает шлюз с nginx. )
 # @item( vpn_gateway | 3 | ♻️ Перезапуск стека (анти-502) | vgw_run | 30 | 1 | Пересоздаёт контейнеры шлюза и перезапускает nginx. )
-# @item( vpn_gateway | 4 | 📊 Статус и журналы | vgw_status_diagnostics | 40 | 2 | Показывает статус и последние логи edge-nginx и vpn-gateway. )
-# @item( vpn_gateway | 5 | 🧪 Прогнать тесты | vgw_test | 50 | 2 | Запускает встроенные тесты проекта шлюза. )
+# @item( vpn_gateway | 4 | 📊 Статус и журналы | vgw_status_diagnostics | 40 | 2 | Показывает статус и последние журналы edge-nginx и vpn-gateway. )
+# @item( vpn_gateway | 5 | 🧪 Запустить тесты | vgw_test | 50 | 2 | Запускает встроенные тесты проекта шлюза. )
 # @item( vpn_gateway | 6 | 🔐 Сертификаты (выпуск/продление) | vgw_certs_full | 60 | 2 | Выпускает, продлевает сертификаты и настраивает cron. )
 # @item( vpn_gateway | 7 | 💳 Скрытие return в платежке | vgw_toggle_hide_payment_return | 70 | 3 | Включает или отключает скрытие return-ссылки в платежах. )
-# @item( vpn_gateway | 8 | 📄 Управление страницами лендинга | vgw_manage_landing_pages | 80 | 3 | Добавление, изменение и удаление страниц лендинга. )
+# @item( vpn_gateway | 8 | 📄 Управление страницами целевой страницы | vgw_manage_landing_pages | 80 | 3 | Добавление, изменение и удаление страниц целевой страницы. )
 # @item( vpn_gateway | x | 🧪 Удаление (предпросмотр) | vgw_uninstall_dry | 95 | 4 | Предпросмотр удаления без фактических изменений. )
 # @item( vpn_gateway | d | 🗑️ Удаление выполнить (опасно) | vgw_uninstall_execute_confirmed | 96 | 4 | Удаление контейнеров шлюза (с подтверждением). )
 # @item( vpn_gateway | D | ☠️ Полная очистка (очень опасно) | vgw_uninstall_purge_confirmed | 97 | 4 | Удаление контейнеров и локальных данных шлюза. )
@@ -25,7 +25,7 @@ _vgw_project_dir() { echo "${VPN_GATEWAY_MODULE_PROJECT_DIR:-/opt/vpn-gateway-pr
 _vgw_ctl_path() { local project_dir="$(_vgw_project_dir)"; local rel="${VPN_GATEWAY_MODULE_CTL_RELATIVE:-scripts/gatewayctl.sh}"; echo "${project_dir}/${rel}"; }
 
 _vgw_validate_environment() {
-    # Автовосстановление конфига и сертификатов перед любой валидацией/действием
+    # Автовосстановление конфигурации и сертификатов перед любой валидацией/действием
     _vgw_cfg_restore_if_needed
     _vgw_certs_restore_if_needed
 
@@ -80,7 +80,7 @@ _vgw_validate_environment() {
         # Повторная проверка после установки (обновляем py_bin на случай если что-то изменилось)
         py_bin="$(_vgw_python)"
         if ! "$py_bin" -c "import yaml" 2>/dev/null; then
-            printf_error "PyYAML установлен, но ${py_bin} его не видит. Проверь окружение."
+            printf_error "PyYAML установлен, но ${py_bin} его не видит. Проверьте окружение."
             return 1
         fi
     fi
@@ -98,7 +98,7 @@ _vgw_cfg_file()    { echo "$(_vgw_project_dir)/config/gateway.yml"; }
 # ══════════════════════════════════════════════════════════════════
 # Персистентное хранилище — вне git, git pull не трогает
 # Путь: /etc/vps-manager-gateway/
-#   gateway.yml        — конфиг шлюза
+#   gateway.yml        — файл конфигурации шлюза
 #   certs/fullchain.pem — TLS сертификат
 #   certs/privkey.pem   — приватный ключ
 # ══════════════════════════════════════════════════════════════════
@@ -108,8 +108,8 @@ _VGW_PERSIST_CERTS_DIR="${_VGW_PERSIST_DIR}/certs"
 _vgw_cfg_backup_file()  { echo "${_VGW_PERSIST_DIR}/gateway.yml"; }
 _vgw_certs_dir()        { echo "$(_vgw_project_dir)/edge/certs"; }
 
-# ── Конфиг ────────────────────────────────────────────────────────
-# Сохраняет рабочий конфиг в персистентное хранилище после каждого сохранения настроек
+# ── Конфигурация ────────────────────────────────────────────────────────
+# Сохраняет рабочий файл конфигурации в постоянное хранилище после каждого сохранения настроек
 _vgw_cfg_save_persistent() {
     local cfg_file; cfg_file="$(_vgw_cfg_file)"
     local bak_file; bak_file="$(_vgw_cfg_backup_file)"
@@ -118,13 +118,13 @@ _vgw_cfg_save_persistent() {
     cp -f "$cfg_file" "$bak_file" 2>/dev/null || true
 }
 
-# Автовосстановление конфига: если рабочий конфиг пустой/удалён, но бэкап есть — копируем без вопросов
+# Автовосстановление конфигурации: если рабочий файл конфигурации пустой/удалён, но резервная копия есть — копируем без вопросов
 _vgw_cfg_restore_if_needed() {
     local cfg_file; cfg_file="$(_vgw_cfg_file)"
     local bak_file; bak_file="$(_vgw_cfg_backup_file)"
-    [[ -f "$bak_file" ]] || return 0          # Бэкапа нет — нечего восстанавливать
+    [[ -f "$bak_file" ]] || return 0          # Резервной копии нет — нечего восстанавливать
 
-    # Читаем домен из рабочего конфига
+    # Читаем домен из рабочего конфигурации
     local current_domain=""
     if [[ -f "$cfg_file" ]]; then
         local py_bin; py_bin="$(_vgw_python 2>/dev/null)" || return 0
@@ -143,7 +143,7 @@ except: print('')" 2>/dev/null || echo "")
     if [[ "$need_restore" -eq 1 ]]; then
         mkdir -p "$(_vgw_project_dir)/config" 2>/dev/null || true
         cp -f "$bak_file" "$cfg_file" 2>/dev/null && \
-            ok "Конфиг автоматически восстановлен из ${_VGW_PERSIST_DIR}" || true
+            ok "Конфигурация автоматически восстановлен из ${_VGW_PERSIST_DIR}" || true
     fi
     _vgw_cfg_migrate_if_needed
 }
@@ -212,7 +212,7 @@ _vgw_certs_save_persistent() {
     chmod 600 "${domain_persist_certs_dir}/privkey.pem" 2>/dev/null || true
 }
 
-# Автовосстановление сертификатов: если в edge/certs/ их нет, но бэкап есть — копируем молча
+# Автовосстановление сертификатов: если в edge/certs/ их нет, но резервная копия есть — копируем молча
 _vgw_certs_restore_if_needed() {
     local domain; domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
     [[ -n "$domain" && "$domain" != "vpn.example.com" ]] || return 0
@@ -225,14 +225,14 @@ _vgw_certs_restore_if_needed() {
     local bak_key="${domain_persist_certs_dir}/privkey.pem"
     local resolved_bak_dir="${domain_persist_certs_dir}"
 
-    # Если в доменной папке бэкапа нет, проверяем устаревший общий бэкап
+    # Если в доменной папке резервной копии нет, проверяем устаревшую общую резервную копию
     if [[ ! -f "$bak_full" || ! -f "$bak_key" ]]; then
         bak_full="${legacy_persist_certs_dir}/fullchain.pem"
         bak_key="${legacy_persist_certs_dir}/privkey.pem"
         resolved_bak_dir="${legacy_persist_certs_dir}"
     fi
 
-    # Бэкапа нет нигде — нечего восстанавливать
+    # Резервной копии нет нигде — нечего восстанавливать
     [[ -f "$bak_full" && -f "$bak_key" ]] || return 0
     # Рабочие сертификаты уже есть — не трогаем
     [[ -f "${certs_dir}/fullchain.pem" && -f "${certs_dir}/privkey.pem" ]] && return 0
@@ -247,7 +247,7 @@ _vgw_certs_restore_if_needed() {
 
     # 1. Проверяем vpn-edge-nginx (наш собственный контейнер)
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "vpn-edge-nginx"; then
-        ok "Перезапускаю nginx в контейнере чтобы подхватил сертификаты... vpn-edge-nginx"
+        ok "Перезапуск Nginx для применения сертификатов в контейнере vpn-edge-nginx"
         docker exec vpn-edge-nginx nginx -s reload 2>/dev/null || \
             docker restart vpn-edge-nginx 2>/dev/null || true
         reloaded=1
@@ -271,7 +271,7 @@ _vgw_certs_restore_if_needed() {
             # Находим контейнер с внешним nginx (исключая наш vpn-edge-nginx)
             local cname; cname=$(docker ps --format '{{.Names}}' 2>/dev/null | grep -i nginx | grep -v vpn-edge-nginx | head -1)
             if [[ -n "$cname" ]]; then
-                ok "Перезапускаю nginx в контейнере чтобы подхватил сертификаты... ${cname}"
+                ok "Перезапуск Nginx для применения сертификатов в контейнере ${cname}"
                 if [[ "$saved_type" == "docker:monolith" ]]; then
                     _vgw_prepare_monolith_certs "$saved_domain"
                 fi
@@ -286,7 +286,7 @@ _vgw_certs_restore_if_needed() {
     if [[ "$reloaded" -eq 0 ]]; then
         local any_nginx; any_nginx=$(docker ps --format '{{.Names}}' 2>/dev/null | grep -i nginx | grep -v vpn-edge-nginx | head -1)
         if [[ -n "$any_nginx" ]]; then
-            ok "Перезапускаю nginx в контейнере чтобы подхватил сертификаты... ${any_nginx}"
+            ok "Перезапуск Nginx для применения сертификатов в контейнере ${any_nginx}"
             docker exec "$any_nginx" nginx -t 2>/dev/null && docker exec "$any_nginx" nginx -s reload 2>/dev/null || \
                 docker restart "$any_nginx" 2>/dev/null || true
         fi
@@ -385,7 +385,7 @@ if isinstance(landing, dict) and isinstance(landing.get('pages'), list) and land
 p.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
 print('ok')
 PY2
-    # Сохраняем копию в персистентное хранилище (/etc/vps-manager/) — не зависит от git
+    # Сохраняем копию в постоянное хранилище (/etc/vps-manager/) — не зависит от git
     _vgw_cfg_save_persistent
 }
 
@@ -401,12 +401,12 @@ _vgw_prompt_and_apply_common() {
     echo -e "  ${C_CYAN}╔══════════════════════════════════════════════════════════╗${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}Что нужно заполнить${C_RESET}                                    ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════╣${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}  1) Домен лендинга: что видит клиент в браузере.          ${C_CYAN}║${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}  1) Домен целевой страницы: что видит клиент в браузере.          ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}     Где взять: ваш рекламный/публичный домен в DNS.       ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  2) Домен кабинета: ваш настоящий домен панели/бэкенда.   ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}     Где взять: домен, который уже открыт у вас в браузере.${C_CYAN}║${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}  3) Оффер: код лендинга/тарифа для главной страницы.      ${C_CYAN}║${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}     Где взять: из ваших офферов в админке/конфиге.         ${C_CYAN}║${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}  3) Тариф: код лендинга/тарифа для главной страницы.      ${C_CYAN}║${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}     Где взять: из списка тарифов в панели управления или файле конфигурации.         ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  4) Let's Encrypt: включайте, если домен настоящий.       ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}     Если IP/временный домен — лучше выключить.             ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════╝${C_RESET}"
@@ -418,12 +418,12 @@ _vgw_prompt_and_apply_common() {
     local default_offer_value="${current_offer:-wl-lte}"
 
     while true; do
-        public_domain=$(safe_read "Домен лендинга" "${default_public}") || return 1
+        public_domain=$(safe_read "Домен целевой страницы" "${default_public}") || return 1
         [[ -n "$public_domain" ]] || { printf_error "Поле не может быть пустым."; continue; }
         if _vgw_is_domain_like "$public_domain" || _vgw_is_ipv4 "$public_domain"; then
             break
         fi
-        printf_error "Домен лендинга заполнен неверно. Пример: vpn.example.com или 203.0.113.10"
+        printf_error "Домен целевой страницы заполнен неверно. Пример: vpn.example.com или 203.0.113.10"
     done
 
     while true; do
@@ -436,12 +436,12 @@ _vgw_prompt_and_apply_common() {
     done
 
     while true; do
-        default_offer=$(safe_read "Оффер по умолчанию" "${default_offer_value}") || return 1
+        default_offer=$(safe_read "Тариф по умолчанию" "${default_offer_value}") || return 1
         [[ -n "$default_offer" ]] || { printf_error "Поле не может быть пустым."; continue; }
         if _vgw_is_offer_like "$default_offer"; then
             break
         fi
-        printf_error "Оффер заполнен неверно. Используйте 2-64 символа: буквы, цифры, точка, дефис, подчёркивание."
+        printf_error "Тариф заполнен неверно. Используйте 2-64 символа: буквы, цифры, точка, дефис, подчёркивание."
     done
 
     local acme_default="y"
@@ -467,7 +467,7 @@ _vgw_prompt_and_apply_common() {
     fi
 
     _vgw_update_quick_setup "$public_domain" "$origin_domain" "$default_offer" "$acme_enabled" "$acme_email" || return 1
-    printf_ok "Конфиг обновлен"
+    printf_ok "Конфигурация обновлен"
 
     if [[ "$mode" == "install" ]]; then
         _vgw_run_action install
@@ -480,8 +480,8 @@ show_vpn_gateway_menu() {
     enable_graceful_ctrlc
     while true; do
         clear
-        menu_header "🛡️ Маскировщик лендинга VPS Manager" 64 "${C_CYAN}"
-        # Автовосстановление конфига и сертификатов если git pull их удалил
+        menu_header "🛡️ Маскировщик целевой страницы VPS Manager" 64 "${C_CYAN}"
+        # Автовосстановление конфигурации и сертификатов если git pull их удалил
         _vgw_cfg_restore_if_needed
         _vgw_certs_restore_if_needed
         # Умный статус-блок: установлен или нет
@@ -497,7 +497,7 @@ show_vpn_gateway_menu() {
         echo ""
         printf_menu_option "b" "🔙 Назад в главное меню" "${C_CYAN}"
         print_separator "─" 64
-        local choice; choice=$(safe_read "Твой выбор" "") || break
+        local choice; choice=$(safe_read "Выберите пункт меню" "") || break
         [[ "$choice" =~ ^[bB]$ ]] && break
         if [[ "$choice" =~ ^[wW]$ && -n "$public_domain" && "$public_domain" != "vpn.example.com" ]]; then
             _vgw_warn_merchant_return
@@ -510,15 +510,15 @@ show_vpn_gateway_menu() {
     disable_graceful_ctrlc
 }
 
-# Умный статус-блок шапки меню:
-# — если лендинг не настроен → жёлтое уведомление «нужна установка»
+# Умный статус-блок заголовка меню:
+# — если целевая страница не настроен → жёлтое уведомление «нужна установка»
 # — если настроен           → синий статус с реальными данными
 _vgw_menu_status_block() {
     local public_domain
     public_domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
     local W="$C_YELLOW" C="$C_CYAN" G="$C_GREEN" R="$C_RED" B="$C_BOLD" E="$C_RESET"
 
-    # ── Лендинг НЕ настроен ───────────────────────────────────────
+    # ── Целевая страница НЕ настроен ───────────────────────────────────────
     if [[ -z "$public_domain" || "$public_domain" == "vpn.example.com" || "$public_domain" == "cabinet.example.com" ]]; then
         # Проверяем — вдруг контейнеры всё равно запущены (осиротевшие после git pull)
         local orphan_running=0
@@ -535,9 +535,9 @@ _vgw_menu_status_block() {
             echo ""
             echo -e "  ${W}${B}╔══════════════════════════════════════════════════════════════╗${E}"
             if [[ "$cfg_missing" -eq 1 ]]; then
-                echo -e "  ${W}${B}║${E}  🔄  ${B}Конфиг удалён при обновлении — стек продолжает работать${E} ${W}${B}║${E}"
+                echo -e "  ${W}${B}║${E}  🔄  ${B}Конфигурация удалён при обновлении — службы продолжают работать${E} ${W}${B}║${E}"
             else
-                echo -e "  ${W}${B}║${E}  🔄  ${B}Конфиг сброшен — стек работает со старыми данными${E}      ${W}${B}║${E}"
+                echo -e "  ${W}${B}║${E}  🔄  ${B}Конфигурация сброшен — службы используют предыдущие настройки${E}      ${W}${B}║${E}"
             fi
             echo -e "  ${W}${B}╠══════════════════════════════════════════════════════════════╣${E}"
             echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
@@ -548,8 +548,8 @@ _vgw_menu_status_block() {
             fi
             echo -e "  ${W}${B}║${E}  Контейнеры ${G}vpn-gateway / vpn-edge-nginx${E} продолжают работать.  ${W}${B}║${E}"
             echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
-            echo -e "  ${W}${B}║${E}  ${G}${B}▶ Нажми [1]${E} — укажи домены заново, стек перезапустится    ${W}${B}║${E}"
-            echo -e "  ${W}${B}║${E}    с правильным конфигом. Ничего не потеряется.              ${W}${B}║${E}"
+            echo -e "  ${W}${B}║${E}  ${G}${B}▶ Нажмите [1]${E} и повторно укажите домены.    ${W}${B}║${E}"
+            echo -e "  ${W}${B}║${E}    Службы будут перезапущены с обновлёнными настройками. ${W}${B}║${E}"
             echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
             echo -e "  ${W}${B}║${E}  ${R}${B}[d]${E} — Полностью удалить и начать с нуля                    ${W}${B}║${E}"
             echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
@@ -558,7 +558,7 @@ _vgw_menu_status_block() {
         else
             echo ""
             echo -e "  ${W}${B}╔══════════════════════════════════════════════════════════════╗${E}"
-            echo -e "  ${W}${B}║${E}  🚧  ${B}Лендинг ещё не установлен${E}                              ${W}${B}║${E}"
+            echo -e "  ${W}${B}║${E}  🚧  ${B}Целевая страница ещё не установлен${E}                              ${W}${B}║${E}"
             echo -e "  ${W}${B}╠══════════════════════════════════════════════════════════════╣${E}"
             echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
             echo -e "  ${W}${B}║${E}  Для запуска маскировщика выполни первичную настройку:      ${W}${B}║${E}"
@@ -573,7 +573,7 @@ _vgw_menu_status_block() {
     fi
 
 
-    # ── Лендинг настроен — показываем статус ─────────────────────
+    # ── Целевая страница настроен — показываем статус ─────────────────────
     local hide_return acme_enabled
     hide_return=$(_vgw_read_hide_payment_return 2>/dev/null || echo "unknown")
     acme_enabled=$(_vgw_read_quick_field acme_enabled 2>/dev/null || echo "true")
@@ -630,7 +630,7 @@ _vgw_menu_status_block() {
 
     echo ""
     echo -e "  ${C}╔══════════════════════════════════════════════════════════════╗${E}"
-    echo -e "  ${C}║${E}  🌐  ${B}Статус лендинга${E}                                         ${C}║${E}"
+    echo -e "  ${C}║${E}  🌐  ${B}Статус целевой страницы${E}                                         ${C}║${E}"
     echo -e "  ${C}╠══════════════════════════════════════════════════════════════╣${E}"
     printf  "  ${C}║${E}  %-15s ${B}${proto}://${public_domain}${E}\n"  "Адрес:"
     printf  "  ${C}║${E}  %-15s ${gw_color}%s${E}\n"  "Контейнер:"  "$gw_status"
@@ -1040,7 +1040,7 @@ _vgw_detect_cert_source() {
         echo "letsencrypt:/etc/letsencrypt:/etc/letsencrypt"
         return 0
     fi
-    # Наш рабочий каталог сертификатов (всегда отдаем его, так как авто-восстановление переносит бэкапы сюда)
+    # Наш рабочий каталог сертификатов (всегда отдаем его, так как авто-восстановление переносит резервные копии сюда)
     local live_certs_dir; live_certs_dir="$(_vgw_certs_dir)"
     local domain; domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
     local domain_backup=""
@@ -1054,7 +1054,7 @@ _vgw_detect_cert_source() {
     echo "none"
 }
 
-# Находит конфиг-директорию хостового nginx (для sites-available → sites-enabled)
+# Находит каталог конфигурации Nginx на сервере (для sites-available → sites-enabled)
 _vgw_find_nginx_conf_dir() {
     if [[ -d /etc/nginx/sites-available ]]; then echo "/etc/nginx/sites-available"; return; fi
     for d in /etc/nginx/conf.d /etc/nginx/vhosts.d; do
@@ -1065,7 +1065,7 @@ _vgw_find_nginx_conf_dir() {
 
 # Генерирует nginx server-block для proxy_pass на наш gateway
 # Аргументы: public_domain gateway_port ssl_cert_path ssl_key_path [csrc]
-# csrc используется для выбора правильных путей к сертификатам в конфиге
+# csrc используется для выбора правильных путей к сертификатам в конфигурации
 _vgw_nginx_generate_conf() {
     local domain="$1" gw_port="$2" cert="${3:-}" key="${4:-}" csrc="${5:-}" cname="${6:-}"
     
@@ -1118,7 +1118,7 @@ PY
     fi
     cat <<NGINXCONF
 # ================================================================
-# VPS Manager LANDING GATEWAY — proxy_pass конфиг
+# VPS Manager LANDING GATEWAY — proxy_pass файл конфигурации
 # Домен:     ${domain}
 # Дополнительные домены: ${add_domains:-нет}
 # Gateway:   ${upstream_host}:${gw_port}
@@ -1166,7 +1166,7 @@ ${ssl_block}
 NGINXCONF
 }
 
-# Сохраняет данные об инжектированном nginx-конфиге в /etc/vps-manager-gateway/
+# Сохраняет данные об инжектированном nginx-конфигурации в /etc/vps-manager-gateway/
 _vgw_prepare_monolith_certs() {
     local domain="$1"
     local persist_certs_dir; persist_certs_dir="$(_vgw_certs_dir)"
@@ -1223,7 +1223,7 @@ _vgw_detect_show_plan() {
             ;;
         host:nginx:installable)
             echo -e "  ${C}║${E}  Тип:        ${G}Nginx не установлен — порты свободны!${E}"
-            echo -e "  ${C}║${E}  Стратегия:  ${G}Авто-установка nginx + proxy_pass конфиг${E}"
+            echo -e "  ${C}║${E}  Стратегия:  ${G}Автоматическая установка Nginx и настройка proxy_pass${E}"
             echo -e "  ${C}║${E}  Gateway:    порт ${G}${gport}${E}"
             ;;
         docker:conf.d:*)
@@ -1335,12 +1335,12 @@ _vgw_detect_show_plan() {
 # ══════════════════════════════════════════════════════════════════
 # Разрешает реальные пути к SSL-сертификатам внутри контейнера
 # с учётом csrc (certwarden / letsencrypt / vps-manager / none)
-# и public_domain (домен лендинга).
+# и public_domain (домен целевой страницы).
 #
 # Аргументы:
 #   $1 cname         — имя nginx-контейнера
 #   $2 csrc          — строка certwarden:HOST:CONTAINER_PATH / ...
-#   $3 public_domain — домен лендинга (lendinghello.mooo.com)
+#   $3 public_domain — домен целевой страницы (lendinghello.mooo.com)
 #
 # Устанавливает переменные:
 #   CERT, KEY            — пути к сертификату внутри nginx (или на хосте)
@@ -1404,7 +1404,7 @@ _vgw_resolve_ssl_paths() {
                 # ❌ certwarden для ДРУГОГО домена (donmatteo.monster ≠ lendinghello.mooo.com)
                 # → Используем наши vps-manager/acme сертификаты для public_domain
                 warn "certwarden смонтирован для домена '${cw_domain}',"
-                warn "  а домен лендинга '${public_domain:-?}' — это другой домен."
+                warn "  а домен целевой страницы '${public_domain:-?}' — это другой домен."
                 warn "  Переключаюсь на наши vps-manager-сертификаты (Let's Encrypt / ACME)."
                 CERT="/etc/nginx/certs/fullchain.pem"
                 KEY="/etc/nginx/certs/privkey.pem"
@@ -1534,7 +1534,7 @@ _vgw_check_our_certs_exist() {
         warn "    1. DNS A-запись для ${domain} указывает на этот server"
         warn "    2. Порты 80/443 (или настроенные) открыты"
         warn "    3. Запустите вручную: ./scripts/ensure-certs.sh"
-        warn "  Nginx конфиг будет создан, но SSL может не работать до выпуска сертификата."
+        warn "  Файл конфигурации Nginx будет создан, но SSL может не работать до выпуска сертификата."
     else
         # Проверяем что сертификат именно для нашего домена (через openssl если есть)
         if command -v openssl &>/dev/null && [[ -n "$domain" ]]; then
@@ -1554,7 +1554,7 @@ _vgw_check_our_certs_exist() {
 # ══════════════════════════════════════════════════════════════════
 # Добавляет volume и acme-challenge volume в docker-compose.yml
 # контейнера и перезапускает его если volumes изменились.
-# Возвращает 0 если контейнер готов к инжекту конфига.
+# Возвращает 0 если контейнер готов к инжекту конфигурации.
 # ══════════════════════════════════════════════════════════════════
 _vgw_ensure_container_volumes() {
     local cname="$1"
@@ -1793,7 +1793,7 @@ PY
     return 0
 }
 
-# Авто-инжект nginx конфига. Возвращает 0 при успехе, 1 при ошибке.
+# Авто-инжект nginx конфигурации. Возвращает 0 при успехе, 1 при ошибке.
 _vgw_nginx_inject_auto() {
     local ntype="$1" cname="${2:-}" cpath="${3:-}" csrc="${4:-none}" domain="$5" gport="$6"
     
@@ -1917,7 +1917,7 @@ PY
                 ln -sf "$conf_file" "/etc/nginx/sites-enabled/${domain}.conf" 2>/dev/null || true
             fi
             if ! nginx -t 2>/dev/null; then
-                printf_error "nginx -t ОШИБКА! Откатываю..."
+                printf_error "Проверка конфигурации Nginx не пройдена. Восстанавливается предыдущая версия."
                 rm -f "$conf_file" "/etc/nginx/sites-enabled/${domain}.conf"
                 return 1
             fi
@@ -2010,7 +2010,7 @@ PY
                 fi
             fi
 
-            # ── Шаг 2: Создаём конфиг nginx ─────────────────────
+            # ── Шаг 2: Создаём файл конфигурации nginx ─────────────────────
             local new_conf_content
             new_conf_content=$(_vgw_nginx_generate_conf "$domain" "$gport" "$CERT" "$KEY" "$csrc" "$cname")
 
@@ -2036,7 +2036,7 @@ PY
                 fi
             fi
 
-            # Если конфиг не изменился, но используется временный самоподписанный сертификат,
+            # Если файл конфигурации не изменился, но используется временный самоподписанный сертификат,
             # мы всё равно обязаны продолжить, чтобы перезапустить Nginx и выпустить настоящий сертификат Let's Encrypt!
             local is_self_signed_pre=0
             local fullchain_path="$(_vgw_certs_dir)/fullchain.pem"
@@ -2070,7 +2070,7 @@ PY
                 printf_error "Не удалось создать ${conf_host}"; return 1
             }
 
-            # ── Шаг 3: Проверяем конфиг nginx внутри контейнера ─
+            # ── Шаг 3: Проверяем файл конфигурации nginx внутри контейнера ─
             if [[ "$is_templates" -eq 1 ]]; then
                 # Компилируем шаблон внутри контейнера с заменой переменных (для корректной проверки и немедленного подхвата)
                 docker exec "$cname" sh -c "envsubst < /etc/nginx/templates/80-vps-manager.conf.template > /etc/nginx/conf.d/80-vps-manager.conf" || {
@@ -2081,10 +2081,10 @@ PY
             local nginx_test_output
             nginx_test_output=$(docker exec "$cname" nginx -t 2>&1)
             if [[ $? -ne 0 ]]; then
-                printf_error "nginx -t в контейнере ОШИБКА! Откатываю..."
+                printf_error "Проверка конфигурации Nginx в контейнере не пройдена. Восстанавливается предыдущая версия."
                 warn "Вывод nginx -t:"
                 echo "$nginx_test_output" | head -20 | sed 's/^/  /'
-                warn "Логи контейнера ${cname} (последние 30 строк):"
+                warn "Журналы контейнера ${cname} (последние 30 строк):"
                 docker logs "$cname" 2>&1 | tail -n 30 | sed 's/^/  /'
                 rm -f "$conf_host"
                 if [[ "$is_templates" -eq 1 ]]; then
@@ -2142,7 +2142,7 @@ PY
             fi
             monolith_cert_path="${monolith_cert_path%$'\r'}"
 
-            # Создаём бэкап nginx.conf.template перед инъекцией
+            # Создаём резервную копию nginx.conf.template перед инъекцией
             if [[ ! -f "${cpath}.bak" ]]; then
                 cp -f "$cpath" "${cpath}.bak"
             fi
@@ -2336,11 +2336,11 @@ PY
             local nginx_test_output
             nginx_test_output=$(docker exec "$cname" nginx -t 2>&1)
             if [[ $? -ne 0 ]]; then
-                printf_error "nginx -t в контейнере ОШИБКА! Откатываю..."
+                printf_error "Проверка конфигурации Nginx в контейнере не пройдена. Восстанавливается предыдущая версия."
                 warn "Вывод nginx -t:"
                 echo "$nginx_test_output" | head -20 | sed 's/^/  /'
                 
-                # Дополнительная диагностика: копируем скомпилированный конфиг и выводим проблемные строки
+                # Дополнительная диагностика: копируем скомпилированный файл конфигурации и выводим проблемные строки
                 local tmp_conf="/tmp/nginx_failed_${cname}.conf"
                 if docker cp "${cname}:/etc/nginx/nginx.conf" "$tmp_conf" 2>/dev/null; then
                     warn "Содержимое /etc/nginx/nginx.conf вокруг строки 374:"
@@ -2352,7 +2352,7 @@ PY
                     rm -f "$tmp_conf"
                 fi
 
-                warn "Логи контейнера ${cname} (последние 30 строк):"
+                warn "Журналы контейнера ${cname} (последние 30 строк):"
                 docker logs "$cname" 2>&1 | tail -n 30 | sed 's/^/  /'
                 [[ -f "${cpath}.bak" ]] && cp -f "${cpath}.bak" "$cpath"
                 if [[ -n "$compose_file" && -n "$svc_name" ]]; then
@@ -2436,7 +2436,7 @@ PY
                 fi
             fi
 
-            # ── Шаг 2: Инжект конфига через docker cp ───────────
+            # ── Шаг 2: Инжект конфигурации через docker cp ───────────
             local tmp_conf="/tmp/_vps-manager_${domain}.conf"
             local new_conf_content
             new_conf_content=$(_vgw_nginx_generate_conf "$domain" "$gport" "$CERT" "$KEY" "$csrc" "$cname")
@@ -2452,7 +2452,7 @@ PY
                 fi
             fi
 
-            # Если конфиг не изменился, но используется временный самоподписанный сертификат,
+            # Если файл конфигурации не изменился, но используется временный самоподписанный сертификат,
             # мы всё равно обязаны продолжить, чтобы перезапустить Nginx и выпустить настоящий сертификат Let's Encrypt!
             local is_self_signed_pre=0
             local fullchain_path="$(_vgw_certs_dir)/fullchain.pem"
@@ -2500,7 +2500,7 @@ PY
     fi
 
     if [[ "$is_self_signed" -eq 1 ]]; then
-        # Проверяем, включен ли Let's Encrypt вообще в конфиге gateway.yml перед выпуском
+        # Проверяем, включен ли Let's Encrypt вообще в конфигурации gateway.yml перед выпуском
         local cfg_file; cfg_file="$(_vgw_cfg_file)"
         local py_bin; py_bin="$(_vgw_python)"
         local acme_enabled
@@ -2653,7 +2653,7 @@ server {
     set_real_ip_from unix:;
     real_ip_header proxy_protocol;
 
-    # Логи
+    # Журналы
     access_log /var/log/nginx/${domain}_access.log;
     error_log /var/log/nginx/${domain}_error.log;
 
@@ -2692,7 +2692,7 @@ EOF
             echo -e "  ${G}       - $(_vgw_certs_dir):/etc/nginx/certs:ro${E}"
             echo -e "  ${G}       - $(_vgw_project_dir)/edge/acme-challenge:/var/www/acme-challenge:ro${E}"
             echo ""
-            echo -e "  2. Перезапустите контейнеры и проверьте логи командами:"
+            echo -e "  2. Перезапустите контейнеры и проверьте журналы командами:"
             echo -e "  ${G}     docker compose down && docker compose up -d && docker compose logs -f${E}"
             echo "  ────────────────────────────────────────────────────"
             echo ""
@@ -2731,7 +2731,7 @@ EOF
             echo -e "     После добавления volumes перезапустите контейнер Nginx:"
             echo -e "  ${G}     docker compose up -d${E}"
             echo ""
-            echo -e "     (Конфиг Nginx ниже уже преднастроен на пути ${G}/etc/nginx/certs/...${E})"
+            echo -e "     (Конфигурация Nginx ниже уже преднастроен на пути ${G}/etc/nginx/certs/...${E})"
         else
             echo -e "  ${G}${B}👉 ИСПОЛЬЗОВАНИЕ СУЩЕСТВУЮЩИХ СЕРТИФИКАТОВ (${CSRC_EFFECTIVE})${E}"
             echo -e "     Мы обнаружили, что ваш Nginx уже примонтирован к папке с сертификатами"
@@ -2739,14 +2739,14 @@ EOF
             echo ""
             echo -e "     Поскольку папка ${B}УЖЕ примонтирована${E}, вносить изменения"
             echo -e "     в ${B}docker-compose.yml${E} для Nginx ${G}НЕ ТРЕБУЕТСЯ!${E} Всё уже готово."
-            echo -e "     (Конфиг Nginx ниже автоматически настроен на пути внутри контейнера)"
+            echo -e "     (Конфигурация Nginx ниже автоматически настроен на пути внутри контейнера)"
             echo ""
             echo -e "  ${W}${B}👉 ЕСЛИ ВЫ ХОТИТЕ ПЕРЕЙТИ НА АВТО-СЕРТИФИКАТЫ VPS Manager${E}"
             echo -e "     Если хотите, чтобы наш встроенный Let's Encrypt сам получал/продлевал SSL:"
             echo -e "     1. Добавьте в секцию ${B}volumes:${E} вашего Nginx в ${B}docker-compose.yml${E}:"
             echo -e "  ${W}          - $(_vgw_certs_dir):/etc/nginx/certs:ro${E}"
             echo -e "     2. Перезапустите Nginx контейнер: ${W}docker compose up -d${E}"
-            echo -e "     3. В конфиге Nginx ниже замените пути к SSL на:"
+            echo -e "     3. В конфигурации Nginx ниже замените пути к SSL на:"
             echo -e "  ${W}          ssl_certificate     /etc/nginx/certs/fullchain.pem;${E}"
             echo -e "  ${W}          ssl_certificate_key /etc/nginx/certs/privkey.pem;${E}"
         fi
@@ -2757,7 +2757,7 @@ EOF
         echo -e "  На сервере найдены рабочие SSL-сертификаты в:"
         echo -e "  ${C}${VOLUME_HOST:-$csrc_host}${E}"
         echo ""
-        echo -e "  Конфиг ниже уже настроен на их использование напрямую!"
+        echo -e "  Конфигурация ниже уже настроен на их использование напрямую!"
         echo "  ────────────────────────────────────────────────────"
         echo ""
     fi
@@ -2765,7 +2765,7 @@ EOF
     case "$ntype" in
         host:nginx)
             local cdir; cdir=$(_vgw_find_nginx_conf_dir)
-            echo -e "  ${B}Шаг 1${E}: Создайте файл конфига"
+            echo -e "  ${B}Шаг 1${E}: Создайте файл конфигурации"
             echo -e "  ${G}  nano ${cdir}/${domain}.conf${E}"
             echo ""
             echo -e "  ${B}Шаг 2${E}: Вставьте содержимое:"
@@ -2814,15 +2814,15 @@ EOF
                 fi
                 echo -e "  ${G}  docker compose up -d <имя-сервиса-nginx>${E}"
                 echo ""
-                echo -e "  ${B}Шаг 3${E}: Создайте файл конфига VPS Manager"
+                echo -e "  ${B}Шаг 3${E}: Создайте файл конфигурации VPS Manager"
                 echo -e "  ${G}  nano ${cpath}/80-vps-manager.${ext}${E}"
                 echo ""
                 echo -e "  ${B}Шаг 4${E}: Вставьте содержимое:"
             else
-                # certwarden/letsencrypt уже смонтированы — сразу к конфигу
-                echo -e "  ✅ Сертификаты уже смонтированы (${csrc_type}). Только создать конфиг."
+                # certwarden/letsencrypt уже смонтированы — сразу к конфигурации
+                echo -e "  ✅ Сертификаты уже смонтированы (${csrc_type}). Создайте файл конфигурации."
                 echo ""
-                echo -e "  ${B}Шаг 1${E}: Создайте файл конфига VPS Manager"
+                echo -e "  ${B}Шаг 1${E}: Создайте файл конфигурации VPS Manager"
                 echo -e "  ${G}  nano ${cpath}/80-vps-manager.${ext}${E}"
                 echo ""
                 echo -e "  ${B}Шаг 2${E}: Вставьте содержимое:"
@@ -2853,13 +2853,13 @@ EOF
             ;;
         docker:monolith:*)
             local project_dir; project_dir=$(_vgw_project_dir)
-            echo -e "  ${R}${B}🐳 РУЧНЫЕ ШАГИ ДЛЯ NGINX-НОДЫ (МОНОЛИТНЫЙ ШАБЛОН):${E}"
+            echo -e "  ${R}${B}🐳 РУЧНЫЕ ШАГИ ДЛЯ NGINX-УЗЛА (МОНОЛИТНЫЙ ШАБЛОН):${E}"
             echo ""
             echo -e "  ${W}${B}⚠️  ВАЖНО: порядок шагов критичен!${E}"
             echo -e "  ${W}  Сначала — ACME-роутинг → перезагрузка nginx → выпуск сертификата.${E}"
             echo -e "  ${W}  Certbot упадёт если nginx не маршрутизирует port 80 до запуска certbot!${E}"
             echo ""
-            echo -e "  ${B}Шаг 1${E}: Откройте шаблон конфига:"
+            echo -e "  ${B}Шаг 1${E}: Откройте шаблон конфигурации:"
             echo -e "  ${G}  nano ${cpath}${E}"
             echo ""
             echo -e "  ${B}Шаг 2${E}: В секции ${B}stream → map \$ssl_preread_server_name \$route_to${E} добавьте:"
@@ -2887,10 +2887,10 @@ EOF
             echo -e "  ${G}      }${E}"
             echo -e "  ${G}  }${E}"
             echo ""
-            echo -e "  ${B}Шаг 4${E}: Убедитесь что в docker-compose.yml ноды есть volume:"
+            echo -e "  ${B}Шаг 4${E}: Проверьте наличие раздела volumes в docker-compose.yml узла:"
             echo -e "  ${G}  - ${project_dir}/edge/acme-challenge:/var/www/acme-challenge:ro${E}"
             echo ""
-            echo -e "  ${B}Шаг 5${E}: Перезапустите контейнер nginx ноды:"
+            echo -e "  ${B}Шаг 5${E}: Перезапустите контейнер nginx узла:"
             if [[ -n "$cname" ]]; then
                 local compose_hint; compose_hint=$(_vgw_find_compose_file "$cname" 2>/dev/null || echo "")
                 if [[ -n "$compose_hint" ]]; then
@@ -2912,7 +2912,7 @@ EOF
             echo -e "  ${R}${B}⚠️  Этот nginx использует unix-сокеты (network_mode:host).${E}"
             echo -e "  ${R}  Авто-инжект невозможен. Требуется ручная правка nginx.conf.${E}"
             echo ""
-            echo -e "  ${B}Шаг 1${E}: Откройте конфиг"
+            echo -e "  ${B}Шаг 1${E}: Откройте файл конфигурации"
             echo -e "  ${G}  nano ${cfgpath}${E}"
             echo ""
             echo -e "  ${B}Шаг 2${E}: В блоке ${B}http {}${E} перед закрывающей } добавьте:"
@@ -2926,11 +2926,11 @@ EOF
             ;;
 
         *)
-            echo -e "  Тип nginx не определён. Готовый конфиг для ручной установки:"
+            echo -e "  Тип nginx не определён. Готовый файл конфигурации для ручной установки:"
             echo ""
             echo "$conf_content" | sed 's/^/  /'
             echo ""
-            echo -e "  Вставьте в директорию nginx конфигов вашего сервера."
+            echo -e "  Вставьте в директорию nginx конфигураций вашего сервера."
             echo -e "  После вставки: ${G}nginx -t && nginx reload${E}"
             ;;
     esac
@@ -2940,7 +2940,7 @@ EOF
     echo ""
 }
 
-# Генерирует и показывает готовый nginx proxy_pass конфиг
+# Генерирует и показывает готовый nginx proxy_pass файл конфигурации
 _vgw_nginx_scan_and_show_config() {
     local http_port="$1" https_port="$2"
     local cfg_file="$(_vgw_cfg_file)"
@@ -2989,8 +2989,8 @@ print(c.get('quick_setup',{}).get('origin_domain','cabinet.example.com'))" 2>/de
     local nginx_conf
     nginx_conf=$(cat <<NGINXCONF
 # ================================================================
-# VPN Gateway: proxy_pass конфиг для ${public_domain}
-# Домен лендинга:  ${public_domain}
+# VPN Gateway: proxy_pass файл конфигурации для ${public_domain}
+# Домен целевой страницы:  ${public_domain}
 # Домен кабинета:  ${origin_domain}
 # Gateway слушает: HTTP=${http_port}, HTTPS=${https_port}
 # Сгенерировано:   $(date '+%Y-%m-%d %H:%M:%S')
@@ -3049,7 +3049,7 @@ NGINXCONF
     echo -e "  ${C_CYAN}║${C_RESET}  ${C_GREEN}✅ Порты изменены автоматически${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  Gateway теперь: HTTP=${C_YELLOW}${http_port}${C_RESET}, HTTPS=${C_YELLOW}${https_port}${C_RESET}"
     echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════╣${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}📋 Готовый nginx конфиг для вашего домена:${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}📋 Готовый файл конфигурации Nginx для вашего домена:${C_RESET}"
     echo -e "  ${C_CYAN}╚══════════════════════════════════════════════════════════╝${C_RESET}"
     echo ""
     echo "$nginx_conf"
@@ -3066,7 +3066,7 @@ NGINXCONF
     fi
 
     echo -e "  ${C_WHITE}Команды для применения:${C_RESET}"
-    echo -e "  ${C_CYAN}  nano ${conf_file}${C_RESET} ${C_GRAY}# Вставьте туда этот конфиг${C_RESET}"
+    echo -e "  ${C_CYAN}  nano ${conf_file}${C_RESET} ${C_GRAY}# Вставьте туда этот файл конфигурации${C_RESET}"
     if [[ ! -f "${resolved_cert_path}/fullchain.pem" ]]; then
         echo -e "  ${C_YELLOW}  certbot --nginx -d ${public_domain}${C_RESET} ${C_GRAY}# Обязательно получите SSL сертификат!${C_RESET}"
     fi
@@ -3075,7 +3075,7 @@ NGINXCONF
     echo ""
 }
 
-# Проверяет доступность лендинга через curl после применения nginx-конфига
+# Проверяет доступность целевой страницы через curl после применения nginx-конфигурации
 _vgw_post_nginx_check() {
     local public_domain="$1"
     info "Проверяю доступность ${public_domain} через curl..."
@@ -3094,11 +3094,11 @@ _vgw_post_nginx_check() {
     done
 
     if [[ "$ok" -eq 1 ]]; then
-        ok "Лендинг доступен через nginx! (HTTP ${code})"
+        ok "Целевая страница доступен через nginx! (HTTP ${code})"
         return 0
     else
-        warn "Лендинг пока недоступен (код: ${code:-000}). Проверьте что:"
-        warn "  1) Nginx конфиг вставлен и применён (nginx -t && reload)"
+        warn "Целевая страница пока недоступен (код: ${code:-000}). Проверьте что:"
+        warn "  1) Файл конфигурации Nginx вставлен и применён (nginx -t && reload)"
         warn "  2) Контейнер gateway запущен: docker ps"
         warn "  Если всё верно — возможно порты/сертификаты ещё не готовы."
         return 1
@@ -3164,24 +3164,24 @@ print(c.get('edge',{}).get('https_port',443))" 2>/dev/null || echo "443")
         ok "Порты в config/gateway.yml изменены: HTTP=${new_http}, HTTPS=${new_https}"
 
         if [[ "$domains_configured" -eq 0 ]]; then
-            # Домены не введены — конфиг nginx будет показан ПОСЛЕ мастера
+            # Домены не введены — файл конфигурации nginx будет показан ПОСЛЕ мастера
             echo ""
             echo -e "  ${C_YELLOW}╔══════════════════════════════════════════════════════════════${C_RESET}"
-            echo -e "  ${C_YELLOW}║${C_RESET}  ${C_BOLD}⚠️  Nginx-конфиг будет сгенерирован ПОСЛЕ ввода доменов${C_RESET}"
+            echo -e "  ${C_YELLOW}║${C_RESET}  ${C_BOLD}⚠️  Файл конфигурации Nginx будет сгенерирован ПОСЛЕ ввода доменов${C_RESET}"
             echo -e "  ${C_YELLOW}╠══════════════════════════════════════════════════════════════${C_RESET}"
             echo -e "  ${C_YELLOW}║${C_RESET}"
             echo -e "  ${C_YELLOW}║${C_RESET}  Порты заняты, поэтому Gateway будет работать на:"
             echo -e "  ${C_YELLOW}║${C_RESET}  ${C_GREEN}HTTP=${new_http}  HTTPS=${new_https}${C_RESET}"
             echo -e "  ${C_YELLOW}║${C_RESET}"
             echo -e "  ${C_YELLOW}║${C_RESET}  После того как укажешь домены — мастер покажет"
-            echo -e "  ${C_YELLOW}║${C_RESET}  готовый nginx-конфиг с твоими реальными данными."
+            echo -e "  ${C_YELLOW}║${C_RESET}  готовый файл конфигурации Nginx с указанными доменами."
             echo -e "  ${C_YELLOW}║${C_RESET}"
             echo -e "  ${C_YELLOW}╚══════════════════════════════════════════════════════════════${C_RESET}"
             echo ""
         else
-            # Домены уже есть — показываем готовый конфиг сразу
+            # Домены уже есть — показываем готовый файл конфигурации сразу
             _vgw_nginx_scan_and_show_config "$new_http" "$new_https"
-            echo -e "  ${C_YELLOW}👆 Скопируй конфиг выше в нужный файл, примени nginx и нажми Enter.${C_RESET}"
+            echo -e "  ${C_YELLOW}👆 Скопируйте приведённую конфигурацию в нужный файл, примените её в Nginx и нажмите Enter.${C_RESET}"
             wait_for_enter
             local public_domain
             public_domain=$(CFG_FILE="$cfg_file" "$py_bin" -c "
@@ -3238,7 +3238,7 @@ _vgw_nginx_auto_install() {
         return 1
     fi
 
-    # Создаём директории для ACME challenge и конфигов
+    # Создаём директории для ACME challenge и конфигураций
     mkdir -p /var/www/acme-challenge 2>/dev/null || true
     mkdir -p /etc/nginx/conf.d 2>/dev/null || true
     mkdir -p /etc/nginx/sites-available 2>/dev/null || true
@@ -3271,7 +3271,7 @@ vgw_install_wizard(){
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -qE '^(vpn-gateway|vpn-edge-nginx)$'; then
         echo ""
         echo -e "  ${W}${B}╔══════════════════════════════════════════════════════════════╗${E}"
-        echo -e "  ${W}${B}║${E}  ⚡  ${B}Лендинг уже запущен!${E}                                   ${W}${B}║${E}"
+        echo -e "  ${W}${B}║${E}  ⚡  ${B}Целевая страница уже запущен!${E}                                   ${W}${B}║${E}"
         echo -e "  ${W}${B}╠══════════════════════════════════════════════════════════════╣${E}"
         echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
         echo -e "  ${W}${B}║${E}  Контейнеры ${G}${B}vpn-gateway${E} и ${G}${B}vpn-edge-nginx${E} уже работают.   ${W}${B}║${E}"
@@ -3285,7 +3285,7 @@ vgw_install_wizard(){
         echo -e "  ${W}${B}║${E}  ${G}${B}[3]${E} Перезапуск стека — если что-то не работает             ${W}${B}║${E}"
         echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
         echo -e "  ${W}${B}║${E}  ${R}${B}[d]${E} Удаление — если хочешь начать с чистого листа          ${W}${B}║${E}"
-        echo -e "  ${W}${B}║${E}       (затем запусти [1] снова)                             ${W}${B}║${E}"
+        echo -e "  ${W}${B}║${E}       (затем запустите [1] снова)                             ${W}${B}║${E}"
         echo -e "  ${W}${B}║${E}                                                              ${W}${B}║${E}"
         echo -e "  ${W}${B}╚══════════════════════════════════════════════════════════════╝${E}"
         echo ""
@@ -3341,7 +3341,7 @@ vgw_install_wizard(){
                 echo ""
                 if ask_yes_no "Установить nginx автоматически? (y/n)" "y"; then
                     if _vgw_nginx_auto_install; then
-                        # После установки — инжектируем конфиг как host:nginx
+                        # После установки — добавляем файл конфигурации в Nginx на сервере
                         local csrc_inst; csrc_inst=$(_vgw_detect_cert_source "")
                         if ! _vgw_nginx_inject_auto "host:nginx" "" "" "$csrc_inst" "$public_domain" "$https_port"; then
                             warn "Авто-инжект не удался. Показываю инструкцию..."
@@ -3389,7 +3389,7 @@ vgw_install_wizard(){
 vgw_reconfigure_wizard(){
     _vgw_preflight_check || return 1
     _vgw_prompt_and_apply_common reconfigure
-    # После смены параметров — обновляем nginx конфиг если инжект был ранее
+    # После смены параметров — обновляем файл конфигурации Nginx если файл был добавлен ранее
     _vgw_nginx_injection_update_if_needed
     _vgw_show_landing_status
     _vgw_warn_merchant_return
@@ -3425,13 +3425,13 @@ _vgw_rollback_nginx_injection() {
         saved_file=$(grep '^CONF_FILE=' "$persist_inj" | cut -d= -f2-)
         saved_domain=$(grep '^DOMAIN=' "$persist_inj" | cut -d= -f2-)
         
-        info "Обнаружен внедрённый конфиг Nginx (${saved_type}): ${saved_file}"
-        if ask_yes_no "Удалить внедрённый конфиг из основного Nginx? (y/n)" "y"; then
+        info "Обнаружен внедрённый файл конфигурации Nginx (${saved_type}): ${saved_file}"
+        if ask_yes_no "Удалить внедрённый файл конфигурации из основного Nginx? (y/n)" "y"; then
             case "$saved_type" in
                 host:nginx)
                     rm -f "$saved_file" "/etc/nginx/sites-enabled/${saved_domain}.conf" 2>/dev/null
                     if nginx -t 2>/dev/null; then systemctl reload nginx 2>/dev/null || true; fi
-                    ok "Конфиг удалён из хостового nginx"
+                    ok "Конфигурация удалён из хостового nginx"
                     ;;
                 docker:conf.d|docker:templates)
                     rm -f "$saved_file" 2>/dev/null
@@ -3445,7 +3445,7 @@ _vgw_rollback_nginx_injection() {
                     local cname; cname=$(docker ps --format '{{.Names}}' | grep -i nginx | grep -v vpn-edge-nginx | head -1)
                     if [[ -n "$cname" ]]; then
                         if docker exec "$cname" nginx -t 2>/dev/null; then docker exec "$cname" nginx -s reload 2>/dev/null || true; fi
-                        ok "Конфиг удалён из docker nginx (${cname})"
+                        ok "Конфигурация удалён из docker nginx (${cname})"
                     fi
                     ;;
                 docker:monolith)
@@ -3505,7 +3505,7 @@ PY
                         else
                             docker restart "$cname" || true
                         fi
-                        ok "Конфиг монолита откачен, Nginx перезапущен"
+                        ok "Исходная конфигурация единого шаблона восстановлена, Nginx перезапущен"
                     fi
                     ;;
                 docker:nginx)
@@ -3513,7 +3513,7 @@ PY
                     if [[ -n "$cname" ]]; then
                         docker exec "$cname" rm -f "$saved_file" 2>/dev/null
                         if docker exec "$cname" nginx -t 2>/dev/null; then docker exec "$cname" nginx -s reload 2>/dev/null || true; fi
-                        ok "Конфиг удалён из docker nginx (${cname})"
+                        ok "Конфигурация удалён из docker nginx (${cname})"
                     fi
                     ;;
             esac
@@ -3593,7 +3593,7 @@ print((data.get('quick_setup') or {}).get('default_offer', ''))
 PY2
 )
 
-    echo -e "  ${C}ID    Путь (Path)           Оффер (Target Offer)  Домены (Domains)         Статус${E}"
+    echo -e "  ${C}ID    Путь (Path)           Тариф (Target Offer)  Домены (Domains)         Статус${E}"
     echo -e "  ${C}─────────────────────────────────────────────────────────────────────────────────────${E}"
     
     # Читаем страницы
@@ -3620,7 +3620,7 @@ PY2
                 status_parts+=("${C_CYAN}🏠 Главная${E}")
             fi
             if [[ "$target" == "$default_offer" ]]; then
-                status_parts+=("${G}🌟 Дефолтный оффер${E}")
+                status_parts+=("${G}🌟 Тариф по умолчанию${E}")
             fi
             
             local status=""
@@ -3652,7 +3652,7 @@ vgw_manage_landing_pages() {
 
     while true; do
         clear
-        menu_header "📄 Управление страницами лендинга" 64 "${C_CYAN}"
+        menu_header "📄 Управление страницами целевой страницы" 64 "${C_CYAN}"
         
         # Информационная сноска
         local default_offer public_domain
@@ -3660,18 +3660,18 @@ vgw_manage_landing_pages() {
         public_domain=$(_vgw_read_quick_field public_domain 2>/dev/null || echo "")
         echo -e "  ${C_GRAY}💡 Как это работает:${C_RESET}"
         echo -e "  • У вас есть кабинет (например: ${G}https://webcabinet.donmatteo.monster/buy/wl-lte${E})."
-        echo -e "  • В поле ${B}Оффер (Target Offer)${E} указывается только код тарифа: ${G}wl-lte${E}."
+        echo -e "  • В поле ${B}Тариф (Target Offer)${E} указывается только код тарифа: ${G}wl-lte${E}."
         echo -e "  • Шлюз при переходе на путь (Path) перенаправит клиента на ${G}/buy/<код_оффера>${E}"
         echo -e "    и проксирует страницу оплаты вашего реального кабинета."
-        echo -e "  • ${B}Дефолтный оффер (default_offer)${E} — резервный оффер панели (для редиректов ${C}/start${E})."
-        echo -e "    Текущий дефолтный оффер: ${G}[ ${default_offer} ]${E}"
+        echo -e "  • ${B}Тариф по умолчанию (default_offer)${E} — резервный тариф панели (для перенаправлений ${C}/start${E})."
+        echo -e "    Текущий тариф по умолчанию: ${G}[ ${default_offer} ]${E}"
         echo -e "  • Если у страницы указано ${C_GRAY}[Все домены]${E}, она будет открываться по всем доменам,"
         echo -e "    включая ваш основной рекламный домен: ${G}${public_domain}${E}."
         echo -e "  ───────────────────────────────────────────────────────────────────"
         echo ""
 
         # 1. Показываем список страниц
-        echo -e "  Текущие настроенные страницы лендинга:"
+        echo -e "  Текущие настроенные страницы целевой страницы:"
         echo ""
         
         _vgw_print_pages_table
@@ -3679,16 +3679,16 @@ vgw_manage_landing_pages() {
         
         # 2. Выводим опции меню управления
         echo -e "  ${C}Доступные действия:${E}"
-        printf_menu_option "1" "➕ Добавить новую страницу лендинга" "${C_CYAN}"
-        printf_menu_option "2" "✏️  Изменить оффер для существующей страницы" "${C_CYAN}"
-        printf_menu_option "3" "🌟 Установить оффер страницы по умолчанию (default_offer)" "${C_CYAN}"
-        printf_menu_option "4" "🗑️  Удалить страницу лендинга" "${C_CYAN}"
+        printf_menu_option "1" "➕ Добавить новую страницу целевой страницы" "${C_CYAN}"
+        printf_menu_option "2" "✏️  Изменить тариф для существующей страницы" "${C_CYAN}"
+        printf_menu_option "3" "🌟 Установить тариф страницы по умолчанию (default_offer)" "${C_CYAN}"
+        printf_menu_option "4" "🗑️  Удалить страницу целевой страницы" "${C_CYAN}"
         printf_menu_option "5" "🌐 Управление привязанными доменами" "${C_CYAN}"
         echo ""
         printf_menu_option "b" "🔙 Назад в меню маскировщика" "${C_CYAN}"
         print_separator "─" 64
         
-        local choice; choice=$(safe_read "Твой выбор" "") || break
+        local choice; choice=$(safe_read "Выберите пункт меню" "") || break
         [[ "$choice" =~ ^[bB]$ ]] && break
         
         case "$choice" in
@@ -3723,17 +3723,17 @@ vgw_manage_landing_pages() {
                 [[ -z "$new_path" ]] && continue
                 
                 echo ""
-                echo -e "  Укажите код тарифа (оффера) из вашей панели VPS Manager/Remnawave."
+                echo -e "  Укажите код тарифа из вашей панели VPS Manager/Remnawave."
                 echo -e "  При переходе на указанный путь клиент попадет именно на этот тариф."
-                echo -e "  Примеры офферов: ${G}wl-lte${E}, ${G}business${E}, ${G}promo-offer${E}"
+                echo -e "  Примеры тарифов: ${G}wl-lte${E}, ${G}business${E}, ${G}promo-offer${E}"
                 echo ""
                 
                 local new_target=""
                 while true; do
-                    new_target=$(safe_read "Введите код оффера для этого пути" "") || break
+                    new_target=$(safe_read "Введите код тарифа для этого пути" "") || break
                     [[ -z "$new_target" ]] && break
                     if [[ "$new_target" =~ [[:space:]] ]]; then
-                        printf_error "Код оффера не должен содержать пробелы!"
+                        printf_error "Код тарифа должен быть указан без пробелов."
                         continue
                     fi
                     break
@@ -3773,11 +3773,11 @@ PY2
                 ;;
                 
             2)
-                # ✏️  Изменить оффер
+                # ✏️  Изменить тариф
                 clear
-                menu_header "✏️ Изменение оффера страницы" 64 "${C_CYAN}"
+                menu_header "✏️ Изменение тарифа страницы" 64 "${C_CYAN}"
                 echo -e "  Эта операция позволяет привязать другой тариф к уже созданному адресу."
-                echo -e "  Сам адрес (путь) останется прежним, но клиенты пойдут на новый оффер."
+                echo -e "  По текущему адресу клиенты будут перенаправляться на новый тариф."
                 echo ""
                 
                 # Показываем список страниц, чтобы пользователь видел ID
@@ -3786,7 +3786,7 @@ PY2
                 
                 local edit_num=""
                 while true; do
-                    edit_num=$(safe_read "Введите номер страницы (ID) для изменения оффера" "") || break
+                    edit_num=$(safe_read "Введите номер страницы (ID) для изменения тарифа" "") || break
                     [[ -z "$edit_num" ]] && break
                     if ! [[ "$edit_num" =~ ^[0-9]+$ ]] || ((edit_num < 1 || edit_num > count)); then
                         printf_error "Неверный номер страницы!"
@@ -3814,17 +3814,17 @@ PY2
                 
                 local new_target=""
                 while true; do
-                    new_target=$(safe_read "Введите новый код оффера [текущий: ${current_target}]" "") || break
+                    new_target=$(safe_read "Введите новый код тарифа [текущий: ${current_target}]" "") || break
                     [[ -z "$new_target" ]] && break
                     if [[ "$new_target" =~ [[:space:]] ]]; then
-                        printf_error "Код оффера не должен содержать пробелы!"
+                        printf_error "Код тарифа должен быть указан без пробелов."
                         continue
                     fi
                     break
                 done
                 [[ -z "$new_target" ]] && continue
                 
-                info "Обновляю оффер страницы..."
+                info "Обновляю тариф страницы..."
                 local result
                 result=$(CFG_FILE="$cfg_file" EDIT_IDX="$edit_idx" NEW_TARGET="$new_target" "$py_bin" - <<'PY2'
 import os, yaml
@@ -3847,23 +3847,23 @@ else:
 PY2
 )
                 if [[ "$result" == "OK" ]]; then
-                    printf_ok "Оффер успешно обновлен!"
+                    printf_ok "Тариф успешно обновлен!"
                     _vgw_cfg_save_persistent
                     _vgw_restart_gateway_only
                 else
-                    printf_error "Не удалось обновить оффер."
+                    printf_error "Не удалось обновить тариф."
                 fi
                 wait_for_enter
                 ;;
                 
             3)
-                # 🌟 Установить оффер по умолчанию
+                # 🌟 Установить тариф по умолчанию
                 clear
-                menu_header "🌟 Установка оффера по умолчанию" 64 "${C_CYAN}"
-                echo -e "  Вы выбираете оффер, который будет использоваться в качестве дефолтного."
-                echo -e "  Этот оффер автоматически пропишется:"
+                menu_header "🌟 Установка тарифа по умолчанию" 64 "${C_CYAN}"
+                echo -e "  Выберите тариф по умолчанию."
+                echo -e "  Этот тариф будет назначен автоматически."
                 echo -e "  1. На главной странице ${G}/${E} (если вы перейдете на чистый домен)."
-                echo -e "  2. На специальном пути ${G}/start${E} (служит для редиректов оплаты)."
+                echo -e "  2. На специальном пути ${G}/start${E} (служит для перенаправлений оплаты)."
                 echo ""
                 
                 # Показываем список страниц, чтобы пользователь видел ID
@@ -3872,7 +3872,7 @@ PY2
                 
                 local def_num=""
                 while true; do
-                    def_num=$(safe_read "Введите номер страницы (ID), оффер которой хотите сделать дефолтным" "") || break
+                    def_num=$(safe_read "Введите номер страницы (ID), тариф которой нужно установить по умолчанию" "") || break
                     [[ -z "$def_num" ]] && break
                     if ! [[ "$def_num" =~ ^[0-9]+$ ]] || ((def_num < 1 || def_num > count)); then
                         printf_error "Неверный номер страницы!"
@@ -3884,7 +3884,7 @@ PY2
                 
                 local def_idx=$((def_num - 1))
                 
-                info "Устанавливаю оффер по умолчанию..."
+                info "Устанавливаю тариф по умолчанию..."
                 local result
                 result=$(CFG_FILE="$cfg_file" DEFAULT_IDX="$def_idx" "$py_bin" - <<'PY2'
 import os, yaml
@@ -3912,13 +3912,13 @@ else:
 PY2
 )
                 if [[ "$result" == "OK" ]]; then
-                    printf_ok "Оффер по умолчанию успешно обновлен!"
+                    printf_ok "Тариф по умолчанию успешно обновлен!"
                     _vgw_cfg_save_persistent
                     _vgw_restart_gateway_only
                 elif [[ "$result" == "NO_TARGET" ]]; then
-                    printf_error "У этой страницы отсутствует код оффера!"
+                    printf_error "У этой страницы отсутствует код тарифа!"
                 else
-                    printf_error "Не удалось изменить оффер по умолчанию."
+                    printf_error "Не удалось изменить тариф по умолчанию."
                 fi
                 wait_for_enter
                 ;;
@@ -3926,9 +3926,9 @@ PY2
             4)
                 # 🗑️  Удалить страницу
                 clear
-                menu_header "🗑️ Удаление страницы лендинга" 64 "${C_CYAN}"
+                menu_header "🗑️ Удаление страницы целевой страницы" 64 "${C_CYAN}"
                 echo -e "  Удаление страницы приведет к тому, что по этой ссылке клиенты"
-                echo -e "  больше не смогут открыть лендинг (будет показываться ошибка 404/перенаправление)."
+                echo -e "  больше не смогут открыть целевая страница (будет показываться ошибка 404/перенаправление)."
                 echo -e "  ${R}${B}Внимание:${E} Главную страницу ${G}/${E} удалить нельзя."
                 echo ""
                 
@@ -3979,9 +3979,9 @@ PY2
                         _vgw_cfg_save_persistent
                         _vgw_restart_gateway_only
                     elif [[ "$result" == "LAST_PAGE" ]]; then
-                        printf_error "Нельзя удалить последнюю страницу лендинга! Должен быть настроен хотя бы один путь."
+                        printf_error "Нельзя удалить последнюю страницу целевой страницы! Должен быть настроен хотя бы один путь."
                     elif [[ "$result" == "ROOT_PAGE" ]]; then
-                        printf_error "Нельзя удалить корневую страницу '/' лендинга! Она обязательна для работы главного домена."
+                        printf_error "Нельзя удалить корневую страницу '/' целевой страницы! Она обязательна для работы главного домена."
                     else
                         printf_error "Не удалось удалить страницу."
                     fi
@@ -3995,7 +3995,7 @@ PY2
                 # 🌐 Управление привязанными доменами
                 clear
                 menu_header "🌐 Управление привязанными доменами" 64 "${C_CYAN}"
-                echo -e "  Вы можете привязать конкретные домены к выбранной странице лендинга."
+                echo -e "  Вы можете привязать конкретные домены к выбранной странице целевой страницы."
                 echo -e "  Если у страницы нет привязанных доменов, она будет открываться по любым доменам."
                 echo ""
                 
@@ -4066,7 +4066,7 @@ PY2
                     printf_menu_option "b" "🔙 Вернуться к списку страниц" "${C_CYAN}"
                     print_separator "─" 64
                     
-                    local dom_choice; dom_choice=$(safe_read "Твой выбор" "") || break
+                    local dom_choice; dom_choice=$(safe_read "Выберите пункт меню" "") || break
                     [[ "$dom_choice" =~ ^[bB]$ ]] && break
                     
                     case "$dom_choice" in
@@ -4325,7 +4325,7 @@ _vgw_nginx_injection_update_if_needed() {
     fi
 }
 
-# ── Статус работающего лендинга ────────────────────────────────
+# ── Статус работающего целевой страницы ────────────────────────────────
 _vgw_show_landing_status() {
     local cfg_file="$(_vgw_cfg_file)"
     local py_bin; py_bin="$(_vgw_python)"
@@ -4345,7 +4345,7 @@ _vgw_show_landing_status() {
         gw_color="$C_GREEN"
     fi
 
-    # HTTP-проверка доступности лендинга
+    # HTTP-проверка доступности целевой страницы
     local http_ok="❌ недоступен"
     local http_color="$C_RED"
     if command -v curl > /dev/null 2>&1; then
@@ -4370,7 +4370,7 @@ _vgw_show_landing_status() {
 
     echo ""
     echo -e "  ${C_CYAN}╔══════════════════════════════════════════════════════════════╗${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}  🌐  ${C_BOLD}Статус лендинга${C_RESET}                                         ${C_CYAN}║${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}  🌐  ${C_BOLD}Статус целевой страницы${C_RESET}                                         ${C_CYAN}║${C_RESET}"
     echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════════╣${C_RESET}"
     printf  "  ${C_CYAN}║${C_RESET}  %-14s ${C_BOLD}%s${C_RESET}%*s${C_CYAN}║${C_RESET}\n" \
         "Домен:" "${proto}://${public_domain}" \

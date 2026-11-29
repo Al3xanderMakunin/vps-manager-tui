@@ -7,7 +7,7 @@
 
 UPDATER_CONF="${SCRIPT_DIR}/config/updater.conf"
 
-# Инициализация конфига
+# Инициализация конфигурации
 init_updater_config() {
     if [ ! -f "$UPDATER_CONF" ]; then
         touch "$UPDATER_CONF"
@@ -123,7 +123,7 @@ scan_system_for_services() {
         local dir
         dir=$(dirname "$file")
         
-        # Пропускаем, если уже есть в текущем конфиге
+        # Пропускаем, если уже есть в текущем конфигурации
         local exists=0
         for existing in "${UPDATER_PATHS[@]}"; do
             if [[ "$existing" == "$dir" ]]; then
@@ -164,7 +164,7 @@ scan_system_for_services() {
             UPDATER_LABELS+=("${detected_labels[$i]}")
         done
         save_updater_config
-        printf_ok "Все сервисы добавлены в конфиг!"
+        printf_ok "Все сервисы добавлены в файл конфигурации!"
     elif [[ "$choice" == "2" ]]; then
         for i in "${!detected_paths[@]}"; do
             if ask_yes_no "Добавить ${detected_paths[$i]} [${detected_labels[$i]}]?" "y"; then
@@ -186,7 +186,7 @@ show_updater_config_menu() {
         
         echo -e "  ${C_YELLOW}Текущие сервисы в очереди обновления:${C_RESET}"
         if [ ${#UPDATER_PATHS[@]} -eq 0 ]; then
-            echo -e "  ${C_GRAY}Пусто. Запусти сканирование или добавь вручную.${C_RESET}"
+            echo -e "  ${C_GRAY}Пусто. Запустите сканирование или добавь вручную.${C_RESET}"
         else
             for i in "${!UPDATER_PATHS[@]}"; do
                 printf "  %b[%d]%b %-35s %b[%s]%b\n" "${C_YELLOW}" "$((i+1))" "${C_RESET}" "${UPDATER_PATHS[$i]}" "${C_GREEN}" "${UPDATER_STRATEGIES[$i]}" "${C_RESET}"
@@ -238,7 +238,7 @@ show_updater_config_menu() {
             3)
                 if [ ${#UPDATER_PATHS[@]} -gt 0 ]; then
                     local idx
-                    idx=$(ask_number_in_range "Введи номер для удаления (0 для отмены)" 0 "${#UPDATER_PATHS[@]}") || continue
+                    idx=$(ask_number_in_range "Введите номер для удаления (0 для отмены)" 0 "${#UPDATER_PATHS[@]}") || continue
                     if [[ "$idx" -gt 0 ]]; then
                         local real_idx=$((idx-1))
                         unset 'UPDATER_PATHS[real_idx]'
@@ -257,7 +257,7 @@ show_updater_config_menu() {
             4)
                 if [ ${#UPDATER_PATHS[@]} -gt 0 ]; then
                     local idx
-                    idx=$(ask_number_in_range "Введи номер для изменения (0 для отмены)" 0 "${#UPDATER_PATHS[@]}") || continue
+                    idx=$(ask_number_in_range "Введите номер для изменения (0 для отмены)" 0 "${#UPDATER_PATHS[@]}") || continue
                     if [[ "$idx" -gt 0 ]]; then
                         local real_idx=$((idx-1))
                         local current_strat="${UPDATER_STRATEGIES[real_idx]}"

@@ -33,7 +33,7 @@ show_rkhunter_menu() {
             printf_menu_option "1" "Включить/Выключить еженедельное сканирование"
             printf_menu_option "2" "Запустить сканирование сейчас"
             printf_menu_option "3" "Обновить базы rkhunter"
-            printf_menu_option "4" "Показать лог сканирования"
+            printf_menu_option "4" "Показать журнал сканирования"
         fi
         
         echo ""
@@ -51,7 +51,7 @@ show_rkhunter_menu() {
                 if [[ -f "$RKHUNTER_LOG_FILE" ]]; then
                     run_cmd less "$RKHUNTER_LOG_FILE"
                 else
-                    warn "Лог-файл не найден."
+                    warn "Журнал-файл не найден."
                 fi
                 ;;
             i|I) _rkh_setup; wait_for_enter;;

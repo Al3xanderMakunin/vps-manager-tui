@@ -12,7 +12,7 @@ set -e
 # --- Настройки (можно вынести, но для простоты оставим здесь) ---
 REPO_OWNER="Al3xanderMakunin"
 REPO_NAME="vps-manager-tui"
-REPO_BRANCH="main" # <-- ВАЖНО: Укажи правильную ветку!
+REPO_BRANCH="main" # <-- ВАЖНО: Укажите правильную ветку!
 
 # --- Цвета ---
 C_RESET='\033[0m'; C_CYAN='\033[0;36m'; C_RED='\033[0;31m'; C_GREEN='\033[0;32m';
@@ -31,7 +31,7 @@ TEMP_DIR=$(mktemp -d /tmp/vps_manager_bootstrap.XXXXXX)
 
 echo -e "${C_CYAN}[i] Скачиваю последнюю версию из ветки '${REPO_BRANCH}'...${C_RESET}"
 if ! curl -sL --fail -o "${TEMP_DIR}/vps-manager.tar.gz" "$REPO_ARCHIVE_URL"; then
-    echo -e "${C_RED}[✗] Не удалось скачать архив. Проверь интернет или доступность репозитория.${C_RESET}"
+    echo -e "${C_RED}[✗] Не удалось скачать архив. Проверьте интернет или доступность репозитория.${C_RESET}"
     rm -rf "$TEMP_DIR"
     exit 1
 fi

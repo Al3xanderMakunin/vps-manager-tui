@@ -74,7 +74,7 @@ _show_memory_status() {
 _show_memory_instructions() {
     clear
     menu_header "ИНСТРУКЦИЯ: ПАМЯТЬ И DOCKER"
-    printf_description "Правильная настройка памяти защитит ноду от зависаний (OOM)."
+    printf_description "Правильная настройка памяти защитит узел от зависаний (OOM)."
     echo ""
     
     echo -e "  ${C_CYAN}${C_BOLD}[ ЧАСТЬ 1 ] ЧТО ВЫБРАТЬ: ZRAM ИЛИ DISK SWAP?${C_RESET}"
@@ -261,7 +261,7 @@ manage_swap() {
         echo ""
         
         local choice
-        choice=$(safe_read "Твой выбор" "") || break
+        choice=$(safe_read "Выберите пункт меню" "") || break
         
         case "$choice" in
             1) 

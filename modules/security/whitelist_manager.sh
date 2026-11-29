@@ -176,7 +176,7 @@ global_whitelist_prepend_system_ips() {
     done
 
     if [[ "$added_any" -gt 0 ]]; then
-        # Вставляем новый блок ПОСЛЕ шапки (первые строки с #)
+        # Вставляем новый блок ПОСЛЕ заголовка (первые строки с #)
         run_cmd python3 - "$GLOBAL_WHITELIST_FILE" "$new_block" <<'PYEOF'
 import sys
 fpath = sys.argv[1]
@@ -202,7 +202,7 @@ PYEOF
         debug_log "GWL_PREPEND: Новых системных IP нет, пропуск добавления."
     fi
 
-    # Очистка возможных дублей шапки (авто-фикс для существующих файлов)
+    # Очистка возможных дублей заголовка (авто-фикс для существующих файлов)
     run_cmd python3 - "$GLOBAL_WHITELIST_FILE" <<'PYEOF'
 import sys
 fpath = sys.argv[1]
@@ -358,7 +358,7 @@ PYEOF
 
 # Синхронизация с eBPF Шейпером
 _gwl_sync_shaper() {
-    # Ищем конфиг шейпера
+    # Ищем файл конфигурации шейпера
     local shaper_config_dir="/etc/vps-manager/traffic_limiter"
     local shaper_whitelist="${shaper_config_dir}/global-whitelist.txt"
     local ctrl_py="${SCRIPT_DIR}/modules/local/vps_manager_ctrl.py"

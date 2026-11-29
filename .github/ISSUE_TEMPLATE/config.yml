@@ -2,8 +2,8 @@ blank_issues_enabled: false
 contact_links:
   - name: 💬 Чат
     url: https://github.com/Al3xanderMakunin/vps-manager-tui/discussions
-    about: Оперативные вопросы лучше решать в чате с братвой.
-    
+    about: Вопросы по использованию можно задать в обсуждениях GitHub.
+
   - name: 📚 Документация (Wiki)
     url: https://github.com/Al3xanderMakunin/vps-manager-tui/tree/main/docs/
-    about: Сначала читай мануал, потом пиши тикет.
+    about: См. руководства по настройке и эксплуатации VPS Manager.

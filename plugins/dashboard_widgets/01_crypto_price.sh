@@ -1,6 +1,6 @@
 #!/bin/bash
 # TITLE: Курс биткоина (BTC)
-# Виджет для дашборда "VPS Manager": показывает цену BTC в USD.
+# Виджет для панели состояния "VPS Manager": показывает цену BTC в USD.
 #
 # КАК НАСТРОИТЬ ПОД СЕБЯ:
 #   - Хочешь другую монету (например ETH) — поменяй `ids=bitcoin` на `ids=ethereum` в API_URL.
@@ -25,7 +25,7 @@ if ! command -v curl &>/dev/null || ! command -v jq &>/dev/null; then
     exit 0
 fi
 
-# 2. Дёргаем API с небольшим таймаутом, чтобы не вешать дашборд
+# 2. Дёргаем API с небольшим таймаутом, чтобы не вешать панель состояния
 RESPONSE=$(curl -s --connect-timeout 3 "$API_URL")
 PRICE_USD=$(echo "$RESPONSE" | jq -r '.bitcoin.usd' 2>/dev/null)
 PRICE_RUB=$(echo "$RESPONSE" | jq -r '.bitcoin.rub' 2>/dev/null)

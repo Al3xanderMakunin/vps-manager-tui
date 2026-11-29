@@ -49,7 +49,7 @@ show_firewall_menu() {
             printf_menu_option "4" "Удалить правило"
             echo ""
             printf_menu_option "5" "⚙️ Anti-DDoS лимиты (CONN/RATE)"
-            printf_menu_option "6" "📊 Логи и Аналитика (Кто атакует?)"
+            printf_menu_option "6" "📊 Журналы и Аналитика (Кто атакует?)"
             echo ""
             printf_menu_option "s" "Показать статус UFW (systemd)"
             printf_menu_option "e" "Включить UFW"
@@ -240,7 +240,7 @@ _firewall_reconfigure_wizard() {
     echo ""
     info "Шаг 1: Роль сервера"
     local role_choice
-    role_choice=$(ask_selection "" "Это главный сервер (Панель управления)" "Это управляемый узел (Нода Skynet)") || return 2
+    role_choice=$(ask_selection "" "Это главный сервер (Панель управления)" "Это управляемый узел (Узел Skynet)") || return 2
 
     echo ""
     info "Шаг 2: Настройка доступа"
@@ -258,7 +258,7 @@ _firewall_reconfigure_wizard() {
     fi
 
     local panel_ip=""
-    if [[ "$role_choice" == "2" ]]; then # Если это Нода
+    if [[ "$role_choice" == "2" ]]; then # Если это Узел
         panel_ip=$(ask_non_empty "IP адрес Панели управления (для полного доступа)") || return 2
         if ! validate_ip "$panel_ip"; then
             err "Некорректный IP панели."
@@ -289,7 +289,7 @@ _firewall_reconfigure_wizard() {
         run_cmd ufw allow 80/tcp comment 'HTTP'
         run_cmd ufw allow 443/tcp comment 'HTTPS'
         ok "Открыты порты 80 (HTTP) и 443 (HTTPS)."
-    else # Нода
+    else # Узел
         if [[ -n "$panel_ip" ]]; then
             run_cmd ufw allow from "$panel_ip" comment 'Panel Full Access'
             ok "Предоставлен полный доступ для Панели ($panel_ip)."
@@ -297,7 +297,7 @@ _firewall_reconfigure_wizard() {
         run_cmd ufw allow 443/tcp comment 'VPN/HTTPS'
         ok "Открыт порт 443 (VPN/HTTPS)."
         
-        if ask_yes_no "Открыть доп. порты для VPN на ноде?"; then
+        if ask_yes_no "Открыть доп. порты для VPN на узле?"; then
             local extra_ports
             extra_ports=$(safe_read "Введите порты через пробел (напр. 8443 9443)" "")
             for port in $extra_ports; do
@@ -725,7 +725,7 @@ PYEOF
 
 _firewall_logs_analytics() {
     print_separator
-    menu_header "📊 Логи и Аналитика UFW"
+    menu_header "📊 Журналы и Аналитика UFW"
     print_separator
 
     if ! command -v ufw &>/dev/null; then
@@ -733,12 +733,12 @@ _firewall_logs_analytics() {
         return 1
     fi
 
-    # Автоматически гарантируем включение логов на низком уровне
+    # Автоматически гарантируем включение журналов на низком уровне
     run_cmd ufw logging low >/dev/null 2>&1 || true
 
     local log_file; log_file=$(find_log_file "ufw")
     if [[ ! -f "$log_file" ]]; then
-        warn "Файлы логов UFW не найдены."
+        warn "Файлы журналов UFW не найдены."
         return 1
     fi
 
@@ -834,7 +834,7 @@ _firewall_reinstall() {
     fi
     info "Сбрасываем UFW..."
     echo "y" | run_cmd ufw --force reset 2>/dev/null || true
-    info "Удаляем UFW и конфиги..."
+    info "Удаляем UFW и конфигурации..."
     run_cmd apt purge -y ufw || true
     run_cmd apt autoremove -y || true
     run_cmd rm -rf /etc/ufw

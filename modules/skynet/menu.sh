@@ -1,17 +1,17 @@
 #!/bin/bash
 # ============================================================ #
-# ==             SKYNET: ЦЕНТР УПРАВЛЕНИЯ ФЛОТОМ            == #
+# ==             SKYNET: ЦЕНТР УПРАВЛЕНИЯ СЕРВЕРАМИ            == #
 # ============================================================ #
 #
 #   ( РОДИТЕЛЬ | КЛАВИША | НАЗВАНИЕ | ФУНКЦИЯ | ПОРЯДОК | ГРУППА | ОПИСАНИЕ )
 # @menu.manifest
 #
-# @item( main | 0 | 🌐 Управление флотом ${C_GREEN}(Skynet Mode)${C_RESET} | show_fleet_menu | 0 | 0 | Добавление/удаление серверов, выполнение команд. )
+# @item( main | 0 | 🌐 Управление серверами ${C_GREEN}(Skynet Mode)${C_RESET} | show_fleet_menu | 0 | 0 | Добавление/удаление серверов, выполнение команд. )
 #
 # @item( skynet | a | ➕ Добавить новый сервер | _skynet_add_server_wizard | 10 | 1 | Запускает мастер добавления сервера в базу. )
 # @item( skynet | d | 🗑️  Удалить сервер | _skynet_delete_server_wizard | 20 | 1 | Удаляет выбранный сервер из базы данных. )
 # @item( skynet | k | 🔑 Управление ключами | _show_keys_menu | 30 | 2 | Просмотр, импорт и удаление SSH-ключей. )
-# @item( skynet | c | ☢️  Выполнить команду на флоте | _run_fleet_command | 40 | 2 | Запускает плагины на всех или выбранных серверах. )
+# @item( skynet | c | ☢️  Выполнить команду на серверах | _run_fleet_command | 40 | 2 | Запускает плагины на всех или выбранных серверах. )
 # @item( skynet | m | 📝 Ручной редактор базы | _skynet_manual_edit_db | 80 | 3 | Открывает файл базы данных в 'nano' для правок. )
 # @item( skynet | s | ⚙️  Авто-скан SSH | _skynet_toggle_autoscan | 90 | 3 | Включает/выключает проверку доступности серверов. )
 #
@@ -25,7 +25,7 @@
 # @item( skynet_server_security | 2 | 🔢 Сменить порт SSH | _sss_change_port | 30 | 2 | Меняет порт SSH с автоматическим обновлением Firewall и Fail2Ban. )
 # @item( skynet_server_security | 3 | 🔥 Настроить Firewall | _sss_setup_ufw | 40 | 3 | Установка UFW и синхронизация с Глобальным Белым Списком. )
 # @item( skynet_server_security | 4 | 🔨 Настроить Fail2Ban | _sss_setup_f2b | 50 | 3 | Установка Fail2Ban и добавление Белого Списка в ignoreip. )
-# @item( skynet_server_security | r | 🔄 Сброс (Rollback) | _sss_rollback_security | 90 | 5 | Возвращает доступ по паролю и дефолтные настройки. )
+# @item( skynet_server_security | r | 🔄 Сброс (Rollback) | _sss_rollback_security | 90 | 5 | Возвращает доступ по паролю и стандартные настройки. )
 #
 
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1
@@ -57,7 +57,7 @@ _skynet_add_server_wizard() {
     s_pass="${s_pass//|/}"
 
     echo
-    printf_info "Выбери SSH ключ для этого сервера:"
+    printf_info "Выберите SSH ключ для этого сервера:"
     printf_menu_option "1" "Использовать общий Мастер-ключ"
     printf_menu_option "2" "Создать новый УНИКАЛЬНЫЙ ключ"
     printf_menu_option "3" "Выбрать из списка существующих"
@@ -99,7 +99,7 @@ _skynet_add_server_wizard() {
     printf_info "🚀 Пробуем закинуть ключ на сервер..."
     if _deploy_key_to_host "$s_ip" "$s_port" "$s_user" "$final_key"; then
         echo "$s_name|$s_user|$s_ip|$s_port|$final_key|$s_pass" >> "$FLEET_DATABASE_FILE"
-        printf_ok "Сервер '${s_name}' добавлен в флот."
+        printf_ok "Сервер '${s_name}' добавлен в список."
         
         # Проверяем соединение и предлагаем усилить безопасность
         if ssh -q -F /dev/null -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -i "$final_key" -p "$s_port" "${s_user}@${s_ip}" "echo OK" &>/dev/null; then
@@ -133,7 +133,7 @@ _skynet_add_server_wizard() {
             fi
         fi
     else
-        printf_error "Не удалось добавить сервер. Проверь данные."
+        printf_error "Не удалось добавить сервер. Проверьте данные."
     fi
     wait_for_enter
 }
@@ -166,7 +166,7 @@ _skynet_manual_edit_db() { ensure_package "nano"; nano "$FLEET_DATABASE_FILE"; }
 _skynet_toggle_autoscan() { local a; a=$(get_config_var "SKYNET_AUTO_SSH_SCAN" "on"); if [[ "$a" == "on" ]]; then set_config_var "SKYNET_AUTO_SSH_SCAN" "off"; warn "Авто-скан выключен."; else set_config_var "SKYNET_AUTO_SSH_SCAN" "on"; ok "Авто-скан включен."; fi; sleep 1; }
 
 # ============================================================ #
-#                ГЛАВНОЕ МЕНЮ УПРАВЛЕНИЯ ФЛОТОМ                #
+#                ГЛАВНОЕ МЕНЮ УПРАВЛЕНИЯ СЕРВЕРАМИ                #
 # ============================================================ #
 show_fleet_menu() {
     touch "$FLEET_DATABASE_FILE"; enable_graceful_ctrlc
@@ -196,8 +196,8 @@ show_fleet_menu() {
             done
         fi
 
-        menu_header "🌐 SKYNET: ЦЕНТР УПРАВЛЕНИЯ ФЛОТОМ"
-        printf_description "Здесь ты управляешь базой серверов и запускаешь команды на флоте."
+        menu_header "🌐 SKYNET: ЦЕНТР УПРАВЛЕНИЯ СЕРВЕРАМИ"
+        printf_description "Управление списком серверов и выполнение команд."
         printf "\n   Авто-скан SSH: ${C_YELLOW}%s${C_RESET} (переключить [s])\n\n" "$auto_scan"
         info "📂 База данных: ${C_GRAY}${FLEET_DATABASE_FILE}${C_RESET}"; printf "\n"; print_separator "-"
         
@@ -265,7 +265,7 @@ _show_server_management_menu() {
                 # ВАЖНО: убираем IdentitiesOnly=yes — он блокирует аутентификацию паролем!
                 # ssh-copy-id должен войти паролем, чтобы скопировать ключ.
                 if ! ssh-copy-id -f -o StrictHostKeyChecking=no -i "${s_key}.pub" -p "$s_port" "${s_user}@${s_ip}"; then
-                    err "Не удалось установить ключ. Проверь пароль или доступность SSH."
+                    err "Не удалось установить ключ. Проверьте пароль или доступность SSH."
                     wait_for_enter
                     return
                 fi
@@ -294,7 +294,7 @@ _show_server_management_menu() {
                 # s_pass остаётся пустым, sudo -n будет использоваться ниже
             else
                 printf "${C_YELLOW}требуется пароль${C_RESET}\n"
-                s_pass=$(ask_password "Введи пароль sudo для '$s_user': ")
+                s_pass=$(ask_password "Введите пароль sudo для '$s_user': ")
                 if [[ -n "$s_pass" ]] && ask_yes_no "Сохранить пароль в базу?" "n"; then
                     server_data="$s_name|$s_user|$s_ip|$s_port|$s_key|$s_pass"
                     _update_fleet_record "$server_idx" "$server_data"
@@ -523,7 +523,7 @@ _show_server_security_menu() {
         _skynet_run_plugin_on_server_with_env "plugins/skynet_commands/security/01_harden_ssh.sh" "$env" "$s_name" "$s_user" "$s_ip" "$s_port" "$s_key" "$s_pass"
     }
     _sss_change_port() {
-        local new_port; new_port=$(ask_number_in_range "Введи новый порт SSH: " 1024 65535 "2222") || return
+        local new_port; new_port=$(ask_number_in_range "Введите новый порт SSH: " 1024 65535 "2222") || return
         local env; env=$(_sss_get_gwl_env)
         env="${env} OLD_SSH_PORT=$s_port NEW_SSH_PORT=$new_port"
         
@@ -563,7 +563,7 @@ _show_server_security_menu() {
     while true; do
         clear
         menu_header "🛡️ Безопасность: ${s_name}"
-        printf_description "Выбери действие для применения на удаленном сервере."
+        printf_description "Выберите действие для применения на удаленном сервере."
         echo ""
 
         render_menu_items "skynet_server_security"
@@ -573,7 +573,7 @@ _show_server_security_menu() {
         print_separator "-"
 
         local choice
-        choice=$(safe_read "Твой выбор, босс") || { return 2; }
+        choice=$(safe_read "Выберите пункт меню") || { return 2; }
 
         if [[ "$choice" == "b" || "$choice" == "B" ]]; then
             return 2

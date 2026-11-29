@@ -4,12 +4,12 @@
 # ============================================================ #
 # Этот модуль — детектив. Он ищет Docker-контейнеры Remnawave,
 # определяет роли сервера, версии, пути docker-compose и докладывает
-# обстановку для дашборда и логов.
+# обстановку для панели состояния и журналов.
 #
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1
 
 # Глобальные переменные, которые мы заполняем для других модулей
-SERVER_TYPE="Чистый сервак"
+SERVER_TYPE="Компоненты Remnawave не обнаружены"
 PANEL_VERSION=""
 NODE_VERSION=""
 PANEL_NODE_PATH=""
@@ -19,7 +19,7 @@ BOT_PATH=""
 SUBPAGE_VERSION=""
 WEB_SERVER="Не определён"
 
-# Флаг, чтобы не пересканировать Remnawave/бота на каждом кадре дашборда
+# Флаг, чтобы не пересканировать Remnawave/бота на каждом кадре панели состояния
 REMNA_STATE_SCANNED=0
 
 # НИЖЕ — портированная логика из старого install_vps_manager.sh
@@ -52,14 +52,14 @@ _state_clean_version() {
     fi
 }
 
-# Извлекает версию ноды и Xray из логов
+# Извлекает версию узла и Xray из журналов
 _state_get_node_version_from_logs() {
     local container="$1"
     local logs
     logs=$(run_cmd docker logs --tail 10000 "$container" 2>&1)
 
     local node_ver
-    # Ищем самую свежую запись о версии ноды, допускаем как "v2.2.3", так и "2.2.3"
+    # Ищем самую свежую запись о версии узла, допускаем как "v2.2.3", так и "2.2.3"
     node_ver=$(echo "$logs" | grep -oE "Remnawave Node v?[0-9.]+" | tail -n 1 | grep -oE "v?[0-9.]+")
 
     local xray_ver
@@ -76,12 +76,12 @@ _state_get_node_version_from_logs() {
             echo "${node_ver}"
         fi
     else
-        # Логов с версией не нашли — честно говорим, что знаем только, что образ latest
+        # Журналов с версией не нашли — честно говорим, что знаем только, что образ latest
         echo "latest"
     fi
 }
 
-# Извлекает версию панели, сканируя логи
+# Извлекает версию панели, сканируя журналы
 _state_get_panel_version_from_logs() {
     local container_names
     # grep -E: ищем как remnawave-* так и просто remnawave (новые версии)
@@ -112,7 +112,7 @@ _state_get_panel_version_from_logs() {
         fi
     done <<< "$container_names"
 
-    # Если в логах не нашли, пробуем через инспекцию контейнера (Labels/Env)
+    # Если в журналах не нашли, пробуем через инспекцию контейнера (Labels/Env)
     local first_panel; first_panel=$(echo "$container_names" | head -n 1)
     if [[ -n "$first_panel" ]]; then
         _state_get_docker_version "$first_panel"
@@ -159,7 +159,7 @@ scan_remnawave_state() {
         return
     fi
 
-    SERVER_TYPE="Чистый сервак"
+    SERVER_TYPE="Компоненты Remnawave не обнаружены"
     PANEL_VERSION=""
     NODE_VERSION=""
     PANEL_NODE_PATH=""
@@ -173,7 +173,7 @@ scan_remnawave_state() {
     container_names=$(run_cmd docker ps --format '{{.Names}}' 2>/dev/null) || true
 
     if [ -z "$container_names" ]; then
-        SERVER_TYPE="Чистый сервак"
+        SERVER_TYPE="Компоненты Remnawave не обнаружены"
         return
     fi
 
@@ -197,7 +197,7 @@ scan_remnawave_state() {
             is_subpage=1
             subpage_container="$name"
         elif [[ "$name" == "remnanode"* ]] || [[ "$name" == "remnawave-node"* ]]; then
-            # Нода: классическое и новое именование
+            # Узел: классическое и новое именование
             is_node=1
             node_container="$name"
         elif [[ "$name" == "remnawave_bot" ]]; then
@@ -219,7 +219,7 @@ scan_remnawave_state() {
     done <<< "$container_names"
 
     if [ $is_panel -eq 1 ] && [ $is_node -eq 1 ] && [ $is_subpage -eq 1 ]; then
-        SERVER_TYPE="Панель, Нода и Sub-page"
+        SERVER_TYPE="Панель, Узел и Sub-page"
         PANEL_NODE_PATH=$(run_cmd docker inspect --format='{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$panel_container" 2>/dev/null)
         local raw_p_ver; raw_p_ver=$(_state_get_panel_version_from_logs)
         PANEL_VERSION=$(_state_clean_version "$raw_p_ver")
@@ -230,7 +230,7 @@ scan_remnawave_state() {
         SUBPAGE_VERSION=$(_state_clean_version "${raw_sub_ver:-latest}")
 
     elif [ $is_panel -eq 1 ] && [ $is_node -eq 1 ]; then
-        SERVER_TYPE="Панель и Нода"
+        SERVER_TYPE="Панель и Узел"
         PANEL_NODE_PATH=$(run_cmd docker inspect --format='{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$panel_container" 2>/dev/null)
         local raw_p_ver; raw_p_ver=$(_state_get_panel_version_from_logs)
         PANEL_VERSION=$(_state_clean_version "$raw_p_ver")
@@ -253,7 +253,7 @@ scan_remnawave_state() {
         PANEL_VERSION=$(_state_clean_version "$raw_p_ver")
 
     elif [ $is_subpage -eq 1 ] && [ $is_node -eq 1 ]; then
-        SERVER_TYPE="Sub-page и Нода"
+        SERVER_TYPE="Sub-page и Узел"
         PANEL_NODE_PATH=$(run_cmd docker inspect --format='{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$subpage_container" 2>/dev/null)
         local raw_sub_ver
         raw_sub_ver=$(run_cmd docker logs "$subpage_container" 2>/dev/null | grep -oE 'Remnawave Subscription Page v[0-9.]*' | tail -n 1 | sed 's/Remnawave Subscription Page v//')
@@ -269,15 +269,15 @@ scan_remnawave_state() {
         SUBPAGE_VERSION=$(_state_clean_version "${raw_sub_ver:-latest}")
 
     elif [ $is_node -eq 1 ]; then
-        SERVER_TYPE="Нода"
+        SERVER_TYPE="Узел"
         PANEL_NODE_PATH=$(run_cmd docker inspect --format='{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$node_container" 2>/dev/null)
         local raw_n_ver; raw_n_ver=$(_state_get_node_version_from_logs "$node_container")
         NODE_VERSION=$(_state_clean_version "$raw_n_ver")
 
     elif [ $has_foreign -eq 1 ]; then
-        SERVER_TYPE="Сервак не целка"
+        SERVER_TYPE="Обнаружены сторонние компоненты"
     else
-        SERVER_TYPE="Чистый сервак"
+        SERVER_TYPE="Компоненты Remnawave не обнаружены"
     fi
 
     # Помечаем, что картина мира по Remnawave/боту собрана и её можно переиспользовать

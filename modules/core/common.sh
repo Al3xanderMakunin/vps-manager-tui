@@ -167,7 +167,7 @@ run_cmd() {
     elif command -v sudo &>/dev/null; then
         sudo "$@"
     else
-        err "Команда 'sudo' не найдена. Запусти скрипт от имени root."
+        err "Команда 'sudo' не найдена. Запустите скрипт от имени root."
         return 1
     fi
 }
@@ -220,8 +220,8 @@ disable_graceful_ctrlc() {
 
 # --- Ввод данных ---
 
-# Безопасный ввод с дефолтным значением
-# safe_read "Вопрос" "Дефолт"
+# Безопасный ввод со значением по умолчанию
+# safe_read "Вопрос" "Значение по умолчанию"
 safe_read() {
     local prompt="$1"
     local default="${2:-}"
@@ -330,11 +330,11 @@ ask_float_in_range() {
         if [[ "$value" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
             # Проверяем диапазон через bc
             if (( $(echo "$value < $min" | bc -l) )); then
-                err "Введи число >= ${min}."
+                err "Введите число >= ${min}."
                 continue
             fi
             if (( $(echo "$value > $max" | bc -l) )); then
-                err "Введи число <= ${max}."
+                err "Введите число <= ${max}."
                 continue
             fi
             echo "$value"
@@ -373,7 +373,7 @@ ask_selection() {
     done
     
     local choice
-    choice=$(ask_number_in_range "Твой выбор" 1 "$cnt" "") || return 130
+    choice=$(ask_number_in_range "Выберите пункт меню" 1 "$cnt" "") || return 130
     # Возвращаем индекс (1-based) в stdout
     echo "$choice"
     return 0
@@ -469,7 +469,7 @@ validate_ip_or_cidr() {
     return 1
 }
 
-# Функция автоматического поиска лог-файлов
+# Функция автоматического поиска файлов журналов
 find_log_file() {
     local log_name="$1" # "ufw", "auth", "kernel"
     case "$log_name" in
@@ -531,10 +531,10 @@ get_config_var() {
 }
 
 wait_for_enter() {
-    read -rp $'\nНажми Enter, чтобы продолжить...' || return 130
+    read -rp $'\nНажмите Enter, чтобы продолжить...' || return 130
 }
 
-# --- Логи (legacy wrappers) ---
+# --- Журналы (legacy wrappers) ---
 view_logs_realtime() {
     local log_path="$1"
     local log_name="$2"

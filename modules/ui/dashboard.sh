@@ -12,10 +12,10 @@ source "${SCRIPT_DIR}/modules/core/menu_generator.sh"
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
 # ============================================================ #
-#          БЛОК СБОРА ИНФОРМАЦИИ О СИСТЕМЕ И ЖЕЛЕЗЕ           #
+#          БЛОК СБОРА ИНФОРМАЦИИ О СИСТЕМЕ И ОБОРУДОВАНИИ           #
 # ============================================================ #
 # Здесь собраны все функции, которые выдёргивают сырые данные
-# о системе и железе для дашборда. Не трогаем поведение без
+# о системе и оборудовании для панели состояния. Не трогаем поведение без
 # серьёзной причины: на них завязаны почти все экраны.
 
 _get_os_ver() { grep -oP 'PRETTY_NAME="\K[^\"]+' /etc/os-release 2>/dev/null || echo "Linux"; }
@@ -27,7 +27,7 @@ _get_virt_type() {
     local result=""
 
     case "$virt_type_clean" in
-        kvm|qemu) result="KVM (Честное железо)" ;;
+        kvm|qemu) result="KVM (аппаратная виртуализация)" ;;
         lxc|openvz) result="Container (${virt_type_clean^}) - ⚠️ Хуйня в контейнере (Беги отсюда)" ;; 
         none) result="Физический сервер (Дед)" ;;
         *) result="${virt_type_clean^}" ;;
@@ -218,18 +218,18 @@ DASHBOARD_IP_ADDR=""
 DASHBOARD_LOCATION=""
 DASHBOARD_HOSTER_INFO=""
 
-# Общий кэш метрик дашборда (легкий TTL, чтобы не дёргать систему при быстрых переходах)
+# Общий кэш метрик панели состояния (легкий TTL, чтобы не дёргать систему при быстрых переходах)
 DASHBOARD_CACHE_TS=0
 
-# Профиль нагрузки дашборда: normal / light / ultra_light
-# Хранится в конфиге через set_config_var "DASHBOARD_LOAD_PROFILE".
+# Профиль нагрузки панели состояния: normal / light / ultra_light
+# Хранится в конфигурации через set_config_var "DASHBOARD_LOAD_PROFILE".
 # Если не указан, используем normal.
 DASHBOARD_LOAD_PROFILE=$(get_config_var "DASHBOARD_LOAD_PROFILE")
 if [[ -z "$DASHBOARD_LOAD_PROFILE" ]]; then
     DASHBOARD_LOAD_PROFILE="normal"
 fi
 
-# Базовые TTL берём из конфига (readonly-константы), если они есть
+# Базовые TTL берём из конфигурации (readonly-константы), если они есть
 local_base_cache_ttl=${DASHBOARD_CACHE_TTL:-25}
 local_base_widget_ttl=${DASHBOARD_WIDGET_CACHE_TTL:-60}
 
@@ -336,15 +336,15 @@ show() {
     # --- Секция "Система" (жёсткое выравнивание, как в Primer/install_vps_manager.sh) ---
     print_section_title "СИСТЕМА"
     print_key_value "ОС / Ядро" "$os_ver ($kernel)" "$min_label_width"
-    print_key_value "Аптайм" "$uptime (Юзеров: $users_online)" "$min_label_width"
+    print_key_value "Время работы" "$uptime (Пользователей: $users_online)" "$min_label_width"
     print_key_value "Виртуалка" "${C_CYAN}$virt${C_RESET}" "$min_label_width"
     print_key_value "IP Адрес" "${C_YELLOW}$ip_addr${C_RESET} ($ping) [${C_CYAN}$location${C_RESET}]" "$min_label_width"
     print_key_value "Хостер" "${C_CYAN}$hoster_info${C_RESET}" "$min_label_width"
     
     print_vertical_line
 
-    # --- Секция "ЖЕЛЕЗО" ---
-    print_section_title "ЖЕЛЕЗО"
+    # --- Секция "ОБОРУДОВАНИЕ" ---
+    print_section_title "ОБОРУДОВАНИЕ"
     print_key_value "CPU Модель" "$cpu_info" "$min_label_width"
     print_key_value "Загрузка CPU" "$cpu_load_viz" "$min_label_width"
     print_key_value "Память (RAM)" "$ram_viz" "$min_label_width"
@@ -387,13 +387,13 @@ show() {
         fi
     fi
 
-    # Remnawave / Нода / Бот (данные даёт state_scanner)
+    # Remnawave / Узел / Бот (данные даёт state_scanner)
     case "$SERVER_TYPE" in
-        "Панель и Нода")
-            print_key_value "Remnawave" "${C_GREEN}🔥 COMBO (Панель + Нода)${C_RESET}" "$min_label_width"
+        "Панель и Узел")
+            print_key_value "Remnawave" "${C_GREEN}Панель и узел${C_RESET}" "$min_label_width"
             print_key_value "Версии" "P: ${panel_ver_pretty:-?} | N: ${node_ver_pretty:-?}" "$min_label_width"
             ;;
-        "Панель, Нода и Sub-page")
+        "Панель, Узел и Sub-page")
             print_key_value "Версии" "P: ${panel_ver_pretty:-?} | N: ${node_ver_pretty:-?} | S: ${sub_ver_pretty:-?}" "$min_label_width"
             ;;
         "Панель + Sub-page")
@@ -402,17 +402,17 @@ show() {
         "Панель")
             print_key_value "Remnawave" "${C_GREEN}Панель управления${C_RESET} (${panel_ver_pretty:-unknown})" "$min_label_width"
             ;;
-        "Нода")
-            print_key_value "Remnawave" "${C_GREEN}Боевая Нода${C_RESET} (${node_ver_pretty:-unknown})" "$min_label_width"
+        "Узел")
+            print_key_value "Remnawave" "${C_GREEN}Узел${C_RESET} (${node_ver_pretty:-unknown})" "$min_label_width"
             ;;
-        "Sub-page и Нода")
-            print_key_value "Remnawave" "${C_CYAN}Sub-page (${sub_ver_pretty:-?}) + Нода (${node_ver_pretty:-?})${C_RESET}" "$min_label_width"
+        "Sub-page и Узел")
+            print_key_value "Remnawave" "${C_CYAN}Sub-page (${sub_ver_pretty:-?}) + Узел (${node_ver_pretty:-?})${C_RESET}" "$min_label_width"
             ;;
         "Sub-page подписки")
             print_key_value "Remnawave" "${C_CYAN}Страница подписки (Sub-page)${C_RESET} (${sub_ver_pretty:-unknown})" "$min_label_width"
             ;;
-        "Сервак не целка")
-            print_key_value "Remnawave" "${C_RED}НЕ НАЙДЕНО / СТОРОННИЙ СОФТ${C_RESET}" "$min_label_width"
+        "Обнаружены сторонние компоненты")
+            print_key_value "Remnawave" "${C_RED}Обнаружены сторонние компоненты${C_RESET}" "$min_label_width"
             ;;
         *)
             print_key_value "Remnawave" "Не установлена" "$min_label_width"
@@ -434,10 +434,10 @@ show() {
     # === ИЗМЕНЕНИЕ: Порядок отображения изменен ===
     local capacity_display; capacity_display=$(get_config_var "LAST_VPN_CAPACITY")
     if [[ -n "$capacity_display" ]]; then
-        print_key_value "Вместимость юзеров" "${C_GREEN}$capacity_display${C_RESET}" "$min_label_width"
+        print_key_value "Расчётное число пользователей" "${C_GREEN}$capacity_display${C_RESET}" "$min_label_width"
     else
         local maintenance_key; maintenance_key=$(get_key_for_menu_action "show_maintenance_menu" "main")
-        print_key_value "Вместимость юзеров" "${C_YELLOW}Газуй в спидтест (меню [${maintenance_key}])${C_RESET}" "$min_label_width"
+        print_key_value "Расчётное число пользователей" "${C_YELLOW}Выполните тест скорости (меню [${maintenance_key}])${C_RESET}" "$min_label_width"
     fi
 
     local shaper_status; shaper_status=$(_get_traffic_limiter_status_string)
@@ -452,7 +452,7 @@ show() {
     # === НОВЫЙ БЛОК: ДИНАМИЧЕСКИЕ ВИДЖЕТЫ С ПЕРЕКЛЮЧАТЕЛЕМ = #
     # ======================================================= #
     local WIDGETS_DIR="${SCRIPT_DIR}/plugins/dashboard_widgets"
-    # Получаем список ВКЛЮЧЕННЫХ виджетов из конфига
+    # Получаем список ВКЛЮЧЕННЫХ виджетов из конфигурации
     local enabled_widgets; enabled_widgets=$(get_config_var "ENABLED_WIDGETS")
 
     if [ -d "$WIDGETS_DIR" ] && [ -n "$enabled_widgets" ]; then

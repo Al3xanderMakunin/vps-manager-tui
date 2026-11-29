@@ -3,7 +3,7 @@
 # TITLE: (System) Setup UFW Firewall
 # SKYNET_HIDDEN: true
 #
-# Настраивает UFW для роли "Нода".
+# Настраивает UFW для роли "Узел".
 # Принимает PANEL_IP, ADMIN_IP, SSH_PORT через переменные окружения.
 
 # --- Standard helpers for Skynet plugins ---
@@ -34,7 +34,7 @@ fi
 # --- Настройка правил ---
 info "Конфигурирую правила UFW..."
 
-# Включаем поддержку IPv6 в конфиге UFW
+# Включаем поддержку IPv6 в конфигурации UFW
 if [[ -f "/etc/default/ufw" ]]; then
     sed -i 's/^IPV6=.*/IPV6=yes/' "/etc/default/ufw"
 fi

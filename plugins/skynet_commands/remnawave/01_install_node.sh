@@ -1,8 +1,8 @@
 #!/bin/bash
-# TITLE: Установить ноду Remnawave на выбранный сервер (через Skynet)
+# TITLE: Установить узел Remnawave на выбранный сервер (через Skynet)
 # SKYNET_HIDDEN: true
 # ============================================================ #
-# ==   SKYNET ПЛАГИН: УСТАНОВКА REMNAWAVE НОДЫ НА СЕРВЕР    == #
+# ==   SKYNET ПЛАГИН: УСТАНОВКА REMNAWAVE УЗЛА НА СЕРВЕР    == #
 # ============================================================ #
 #
 # ВАЖНО: этот скрипт выполняется НА УДАЛЁННОМ СЕРВЕРЕ через Skynet.
@@ -10,10 +10,10 @@
 # Все параметры прилетают через переменные окружения.
 #
 # Ожидаемые переменные окружения:
-#   SELFSTEAL_DOMAIN  — домен ноды (обязателен)
-#   NODE_PORT         — порт ноды (опционально, по умолчанию 2222)
+#   SELFSTEAL_DOMAIN  — домен узла (обязателен)
+#   NODE_PORT         — порт узла (опционально, по умолчанию 2222)
 #   NODE_SECRET_KEY   — публичный x25519 ключ (SECRET_KEY) от панели; если не задан, ставится плейсхолдер в docker-compose.yml
-#   CERT_MODE         — режим TLS для ноды: "" = только HTTP; "node_acme" = сразу выписать Let's Encrypt (ACME HTTP-01) на selfsteal-домен
+#   CERT_MODE         — режим TLS для узла: "" = только HTTP; "node_acme" = сразу выписать Let's Encrypt (ACME HTTP-01) на selfsteal-домен
 #   LETSENCRYPT_EMAIL — (опционально) e-mail для регистрации в certbot; если не задан, используется --register-unsafely-without-email
 #
 set -euo pipefail
@@ -132,7 +132,7 @@ start_containers() {
     fi
 
     ( cd /opt/remnanode && docker compose up -d ) || {
-        log_error "docker compose up -d для удалённой ноды отработал с ошибкой."
+        log_error "docker compose up -d для удалённого узла отработал с ошибкой."
         exit 1
     }
 }
@@ -145,7 +145,7 @@ install_remask_tool_remote() {
 
     cat > /opt/remnanode/tools/remask.sh <<'EOF'
 #!/bin/bash
-# remask.sh (remote) — рандомная маскировка для selfsteal-домена ноды
+# remask.sh (remote) — рандомная маскировка для selfsteal-домена узла
 set -euo pipefail
 
 log() {
@@ -233,12 +233,12 @@ EOF
         local current
         current=$(crontab -u root -l 2>/dev/null || true)
         printf '%s\n%s\n' "$current" "17 3 */14 * * /opt/remnanode/tools/remask.sh >/var/log/remnanode_remask.log 2>&1" | crontab -u root - || {
-            log "не получилось прописать cron для remask.sh. Проверь crontab вручную."
+            log "не получилось прописать cron для remask.sh. Проверьте crontab вручную."
         }
     fi
 }
 
-# TLS (ACME HTTP-01) для удалённой ноды (упрощённый вариант)
+# TLS (ACME HTTP-01) для удалённого узла (упрощённый вариант)
 write_nginx_tls_remote() {
     local selfsteal_domain="$1"
 
@@ -271,7 +271,7 @@ setup_tls_renew_remote() {
     local renewal_conf="/etc/letsencrypt/renewal/$selfsteal_domain.conf"
 
     if [[ ! -f "$renewal_conf" ]]; then
-        log "не нашёл $renewal_conf — renew_hook для удалённой ноды не настроен."
+        log "не нашёл $renewal_conf — renew_hook для удалённого узла не настроен."
         return 1
     fi
 
@@ -289,7 +289,7 @@ setup_tls_renew_remote() {
         local current
         current=$(crontab -u root -l 2>/dev/null || true)
         printf '%s\n%s\n' "$current" "0 5 * * * /usr/bin/certbot renew --quiet" | crontab -u root - || {
-            log "не получилось прописать cron для certbot renew на удалённой ноде."
+            log "не получилось прописать cron для certbot renew на удалённой узле."
         }
     fi
 
@@ -300,7 +300,7 @@ setup_tls_acme_remote() {
     local selfsteal_domain="$1"
 
     if ! command -v certbot >/dev/null 2>&1; then
-        log "certbot не установлен на удалённом сервере, TLS для ноды пропускаем."
+        log "certbot не установлен на удалённом сервере, TLS для узла пропускаем."
         return 1
     fi
 
@@ -341,7 +341,7 @@ setup_tls_acme_remote() {
     write_nginx_tls_remote "$selfsteal_domain" || return 1
     setup_tls_renew_remote "$selfsteal_domain" || true
 
-    log "TLS для удалённой ноды настроен. nginx будет слушать 443 с сертификатом Let's Encrypt."
+    log "TLS для удалённого узла настроен. nginx будет слушать 443 с сертификатом Let's Encrypt."
     return 0
 }
 
@@ -354,7 +354,7 @@ main() {
     fi
     local node_port secret_key
     node_port="${NODE_PORT:-2222}"
-    # Если ключ не передан, используем тот же плейсхолдер, что и в локальном шаблоне ноды
+    # Если ключ не передан, используем тот же плейсхолдер, что и в локальном шаблоне узла
     secret_key="${NODE_SECRET_KEY:-PUBLIC KEY FROM REMNAWAVE-PANEL}"
 
     log_info "Готовлю /opt/remnanode на удалённом сервере для домена ${SELFSTEAL_DOMAIN} (HTTP-режим)..."
@@ -363,20 +363,20 @@ main() {
     if [[ "${CERT_MODE:-}" == "node_acme" ]]; then
         log_info "Пробую сразу выписать HTTPS/TLS-сертификат Let's Encrypt (ACME HTTP-01) для ${SELFSTEAL_DOMAIN} (шифрует трафик и даёт нормальный https-замочек)."
         if ! setup_tls_acme_remote "$SELFSTEAL_DOMAIN"; then
-            log_warn "TLS для удалённой ноды получить не удалось, остаёмся на HTTP."
+            log_warn "TLS для удалённого узла получить не удалось, остаёмся на HTTP."
         fi
     fi
 
-    log_info "Ставлю remask.sh на удалённой ноде (автосмена морды раз в ~14 дней)..."
-    install_remask_tool_remote || log_warn "remask.sh на удалённой ноде накатить не удалось, маскировку придётся обновлять руками."
+    log_info "Ставлю remask.sh на удалённой узле (автосмена морды раз в ~14 дней)..."
+    install_remask_tool_remote || log_warn "remask.sh на удалённой узле накатить не удалось, маскировку придётся обновлять руками."
 
     log_info "Стартую контейнеры remnanode и remnanode-nginx через docker compose..."
     start_containers
 
     if [[ "${CERT_MODE:-}" == "node_acme" ]]; then
-        log_info "Удалённая нода Remnawave поднята (HTTPS-маскировка на https://${SELFSTEAL_DOMAIN}, порт ноды ${node_port})."
+        log_info "Удалённый узел Remnawave запущен (HTTPS-маскировка на https://${SELFSTEAL_DOMAIN}, порт узла ${node_port})."
     else
-        log_info "Удалённая нода Remnawave поднята (HTTP-маскировка на http://${SELFSTEAL_DOMAIN}, порт ноды ${node_port})."
+        log_info "Удалённый узел Remnawave запущен (HTTP-маскировка на http://${SELFSTEAL_DOMAIN}, порт узла ${node_port})."
     fi
 }
 

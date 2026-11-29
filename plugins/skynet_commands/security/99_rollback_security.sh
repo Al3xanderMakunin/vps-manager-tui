@@ -39,7 +39,7 @@ if [[ -f "$SSH_CONFIG_FILE" ]]; then
     (systemctl restart sshd || systemctl restart ssh)
     ok "Вход по паролю включен."
 else
-    err "Конфиг SSH не найден!"
+    err "Конфигурация SSH не найден!"
 fi
 
 # --- 2. Firewall (UFW) ---

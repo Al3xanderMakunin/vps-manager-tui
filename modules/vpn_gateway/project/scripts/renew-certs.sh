@@ -64,7 +64,7 @@ fi
 
 cd "${ROOT_DIR}"
 
-# Генерируем edge/.env.edge из конфига (нужен docker-compose.edge.yml для парсинга)
+# Генерируем edge/.env.edge из конфигурации (нужен docker-compose.edge.yml для парсинга)
 mkdir -p "${ROOT_DIR}/edge"
 cat > "${ROOT_DIR}/edge/.env.edge" << ENVEOF
 EDGE_DOMAIN=${EDGE_DOMAIN}
@@ -100,15 +100,15 @@ else
   fi
 fi
 
-# Синхронизация с персистентным хранилищем бэкапа
+# Синхронизация с персистентным хранилищем резервной копии
 PERSIST_CERTS_DIR="/etc/vps-manager-gateway/certs/${EDGE_DOMAIN}"
 if [[ -f "${CERTS_DIR}/fullchain.pem" && -f "${CERTS_DIR}/privkey.pem" ]]; then
   mkdir -p "${PERSIST_CERTS_DIR}" 2>/dev/null && \
     cp -f "${CERTS_DIR}/fullchain.pem" "${PERSIST_CERTS_DIR}/fullchain.pem" && \
     cp -f "${CERTS_DIR}/privkey.pem"   "${PERSIST_CERTS_DIR}/privkey.pem"   && \
     chmod 600 "${PERSIST_CERTS_DIR}/privkey.pem" && \
-    echo "[ok] Сертификат продублирован в бэкап ${PERSIST_CERTS_DIR}" || \
-    echo "[warn] Не удалось скопировать сертификат в бэкап ${PERSIST_CERTS_DIR}"
+    echo "[ok] Сертификат продублирован в резервную копию ${PERSIST_CERTS_DIR}" || \
+    echo "[warn] Не удалось скопировать сертификат в резервную копию ${PERSIST_CERTS_DIR}"
 fi
 
 # Релоад встроенного nginx (только если запущен)

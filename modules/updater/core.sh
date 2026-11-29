@@ -14,7 +14,7 @@ run_update_sequence() {
     load_updater_config
     
     if [ ${#UPDATER_PATHS[@]} -eq 0 ]; then
-        # Если конфиг пустой, предлагаем сканирование
+        # Если файл конфигурации пустой, предлагаем сканирование
         printf_warning "Список сервисов для обновления пуст!"
         if ask_yes_no "Запустить авто-сканирование системы?" "y"; then
             scan_system_for_services
@@ -71,7 +71,7 @@ run_update_sequence() {
         if [ $? -eq 0 ]; then 
             printf_ok "Остановлен."
         else 
-            printf_error "Ошибка остановки $dir. Проверь логи."
+            printf_error "Ошибка остановки $dir. Проверьте журналы."
         fi
     done
     
@@ -119,7 +119,7 @@ run_update_sequence() {
             if [ $? -eq 0 ]; then
                 printf_ok "Сборка завершена успешно."
             else
-                printf_error "Ошибка сборки $dir. Проверь логи docker compose build."
+                printf_error "Ошибка сборки $dir. Проверьте журналы docker compose build."
             fi
         fi
     done
@@ -147,5 +147,5 @@ run_update_sequence() {
     
     print_section_title "ИТОГ"
     printf_ok "ПРОЦЕСС ОБНОВЛЕНИЯ ЗАВЕРШЕН!"
-    printf_info "Если что-то не работает, проверьте логи: docker compose logs -f"
+    printf_info "Если что-то не работает, проверьте журналы: docker compose logs -f"
 }

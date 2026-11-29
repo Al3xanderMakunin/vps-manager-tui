@@ -1430,7 +1430,7 @@ export SCRIPT_DIR="/opt/vps-manager"
 source "${SCRIPT_DIR}/modules/core/common.sh" 2>/dev/null || true
 source "${SCRIPT_DIR}/modules/security/geoblock.sh" 2>/dev/null || true
 
-# Временный лог
+# Временный журнал
 exec 1>>/var/log/vps-manager-geoblock-update.log 2>&1
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Запуск автообновления..."

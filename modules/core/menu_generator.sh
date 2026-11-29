@@ -52,7 +52,7 @@ _parse_manifest_file() {
     fi
     debug_log "PARSER: Manifest marker FOUND in $file"
 
-    # Основная магия парсинга с помощью awk.
+    # Разбор манифестов с помощью awk.
     # Конструкция 'while ... done < <(awk...)' используется, чтобы избежать
     # создания subshell, в котором терялись бы значения переменных.
     local awk_script='
