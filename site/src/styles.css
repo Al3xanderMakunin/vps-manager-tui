@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -27,7 +28,7 @@
   --muted-foreground: #b4c4b9;
   --primary: #a9f4bb;
   --accent: #26382c;
-  font: 100%/1.6 system-ui, sans-serif;
+  font: 100%/1.6 var(--font-sans);
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--foreground); background: var(--background); }
@@ -39,7 +40,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 header { border-bottom: 1px solid var(--border); }
 footer { border-top: 1px solid var(--border); color: var(--muted-foreground); }
 a.brand { color: var(--foreground); font-weight: 750; text-decoration: none; }
-.brand span, .eyebrow, .prompt { color: var(--primary); }
+.brand, .icon-link { display: inline-flex; align-items: center; gap: .4rem; }
+.brand svg, .feature-icon, .eyebrow, .prompt { color: var(--primary); }
 .hero {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -49,10 +51,9 @@ a.brand { color: var(--foreground); font-weight: 750; text-decoration: none; }
 }
 .eyebrow, .terminal, code { font-family: ui-monospace, monospace; }
 .eyebrow { font-size: .85rem; letter-spacing: .09em; }
-h1, h2, h3 { line-height: 1.15; }
+h1, h2, h3 { font: 700 1em/1.15 "Manrope Variable", var(--font-sans); }
 h1 { margin: .3em 0; font-size: clamp(2.8rem, 7vw, 5.3rem); letter-spacing: -.055em; }
 h2 { margin: 0 0 1.4rem; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
-h1, h2, h3 { font-weight: 700; }
 h3 { font-size: 1.15rem; }
 .intro { max-width: 35rem; font-size: 1.15rem; }
 p { margin-block: 1em; color: var(--muted-foreground); }
