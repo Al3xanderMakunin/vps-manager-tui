@@ -51,6 +51,8 @@
 
 Send `/status` from the linked chat to see the local server's uptime, load averages, memory usage, and root filesystem usage. The bot checks thresholds about once a minute and sends alerts when usage crosses a threshold in either direction. The background service requires Python 3.8+, systemd 247+, and outbound HTTPS access to Telegram.
 
+Release notifications are enabled by default and can be turned off in notification settings. The bot checks GitHub at startup and once an hour. If the latest release is newer than the installed version, the bot sends its version and link to the linked chat. If you connected the bot before this feature was added, save the notification settings once from the Telegram menu.
+
 ---
 
 ### 🗺️ ROADMAP

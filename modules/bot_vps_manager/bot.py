@@ -20,6 +20,7 @@ CONFIG = DIRECTORY / "config.json"
 SERVICE = "vps-manager-telegram.service"
 UNIT = Path("/etc/systemd/system") / SERVICE
 INTERVAL = 60
+RELEASE_INTERVAL = 3600
 METRICS = {"ram": "Оперативная память", "disk": "Корневой раздел"}
 UNIT_TEMPLATE = """[Unit]
 Description=VPS Manager Telegram bot
@@ -31,6 +32,7 @@ Type=exec
 ExecStart="{python}" -I "{worker}" run
 LoadCredential=config.json:{config}
 DynamicUser=yes
+StateDirectory=vps-manager-telegram
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
@@ -157,6 +159,50 @@ def check_alerts(bot, config, active):
         active[key] = exceeded
 
 
+def version_parts(tag):
+    if re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", tag):
+        return tuple(map(int, tag.lstrip("v").split(".")))
+    return ()
+
+
+def check_release(bot, config, state_path):
+    repo_url = config["repository"]
+    prefix = f"{repo_url}/releases/tag/"
+    try:
+        with urlopen(f"{repo_url}/releases/latest", timeout=8) as response:
+            release_url = response.geturl()
+    except HTTPError as error:
+        with error:
+            if error.code == 404:
+                return
+        raise BotError(f"GitHub вернул HTTP {error.code} при проверке релиза.") from None
+    except (OSError, ValueError):
+        raise BotError("Не удалось проверить релиз VPS Manager на GitHub.") from None
+    tag = release_url[len(prefix):] if release_url.startswith(prefix) else ""
+    latest = version_parts(tag)
+    installed = config["installed_version"]
+    try:
+        current = Path(config["version_file"]).read_text().strip()
+        if version_parts(current):
+            installed = current
+    except OSError:
+        pass
+    if latest <= version_parts(installed):
+        return
+
+    previous = {}
+    if state_path.exists():
+        previous = json.loads(state_path.read_text())
+    chat_id = config["chat_id"]
+    if (previous.get("repository") == repo_url and previous.get("chat_id") == chat_id
+            and latest <= version_parts(previous["tag"])):
+        return
+    bot.send(chat_id, f"Доступен релиз VPS Manager {tag}\n"
+             f"Установленная версия: {installed}\n{release_url}")
+    state = {"repository": repo_url, "chat_id": chat_id, "tag": tag}
+    write_file(state_path, json.dumps(state).encode(), 0o600)
+
+
 def run_bot():
     credential = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "config.json"
     config = json.loads(credential.read_text())
@@ -165,6 +211,7 @@ def run_bot():
     offset = 0
     active = {}
     next_check = 0
+    next_release_check = 0
     while True:
         now = time.monotonic()
         if now >= next_check:
@@ -173,6 +220,14 @@ def run_bot():
                 check_alerts(bot, config, active)
             except BotError as error:
                 print(error, file=sys.stderr, flush=True)
+        if config.get("release_alerts") and now >= next_release_check:
+            next_release_check = now + RELEASE_INTERVAL
+            try:
+                state_path = Path(os.environ["STATE_DIRECTORY"]) / "release.json"
+                check_release(bot, config, state_path)
+            except (BotError, OSError, ValueError) as error:
+                print(f"Проверка релиза: {error}", file=sys.stderr, flush=True)
+                next_release_check = now + INTERVAL
         try:
             for update in bot.updates(offset, 20):
                 message = update.get("message", {})
@@ -220,7 +275,23 @@ def thresholds(defaults):
     return result
 
 
-def apply_config(config):
+def notification_settings(config):
+    config["thresholds"] = thresholds(config.get("thresholds", {"ram": 90, "disk": 90}))
+    default = config.get("release_alerts", True)
+    label = "да" if default else "нет"
+    while True:
+        value = input(f"Уведомлять о релизах VPS Manager? (д/н) [{label}]: ").strip().lower()
+        if value in ("", "д", "н", "y", "n"):
+            config["release_alerts"] = default if not value else value in ("д", "y")
+            return
+        print("Введите д или н.")
+
+
+def apply_config(config, repository):
+    version_file = Path(__file__).resolve().parents[2] / "version.txt"
+    config["version_file"] = str(version_file)
+    config["installed_version"] = version_file.read_text().strip()
+    config["repository"] = repository
     worker = DIRECTORY / "bot.py"
     unit = UNIT_TEMPLATE.format(python=sys.executable, worker=worker, config=CONFIG)
     files = {
@@ -253,7 +324,7 @@ def apply_config(config):
         raise
 
 
-def configure(current):
+def configure(current, repository):
     print("Шаг 1/3. Создайте отдельного бота командой /newbot в @BotFather.")
     token = getpass.getpass("Вставьте токен" + (" [Enter — сохранить]: " if current else ": ")).strip()
     if not token and current:
@@ -268,12 +339,13 @@ def configure(current):
     else:
         chat_id = pair(bot, username)
     print("Шаг 3/3. Настройте уведомления.")
-    limits = thresholds(current["thresholds"] if current else {"ram": 90, "disk": 90})
-    apply_config({"token": token, "chat_id": chat_id, "thresholds": limits})
+    config = {**(current or {}), "token": token, "chat_id": chat_id}
+    notification_settings(config)
+    apply_config(config, repository)
     print(f"Бот @{username} подключён. Отправьте /status в личном чате.")
 
 
-def manage(action):
+def manage(action, repository=None):
     if not shutil.which("systemctl") or not Path("/run/systemd/system").is_dir():
         raise BotError("Для Telegram-бота требуется запущенный systemd.")
     if action == "setup":
@@ -288,11 +360,13 @@ def manage(action):
             raise BotError("Настройка Telegram уже открыта в другом сеансе.") from None
         current = json.loads(CONFIG.read_text()) if CONFIG.exists() else None
         if action == "setup":
-            configure(current)
+            configure(current, repository)
             return
         if action == "remove":
             if UNIT.exists():
                 systemctl("disable", "--now", SERVICE)
+                if Path("/var/lib/private/vps-manager-telegram").is_dir():
+                    systemctl("clean", "--what=state", SERVICE)
                 UNIT.unlink()
                 systemctl("daemon-reload")
             CONFIG.unlink(missing_ok=True)
@@ -302,8 +376,8 @@ def manage(action):
         if not current:
             raise BotError("Сначала подключите бота через мастер.")
         if action == "notifications":
-            current["thresholds"] = thresholds(current["thresholds"])
-            apply_config(current)
+            notification_settings(current)
+            apply_config(current, repository)
             print("Настройки уведомлений сохранены.")
         elif action == "test":
             Telegram(current["token"]).send(current["chat_id"], "VPS Manager — тестовое уведомление\n" + server_status())
@@ -318,7 +392,7 @@ if __name__ == "__main__":
         if action == "run":
             run_bot()
         else:
-            manage(action)
+            manage(action, *sys.argv[2:])
     except (KeyboardInterrupt, EOFError):
         sys.exit("\nДействие отменено.")
     except BotError as error:

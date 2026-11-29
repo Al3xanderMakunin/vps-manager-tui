@@ -33,6 +33,6 @@ show_vps_manager_bot_menu() {
             printf_error "Требуется Python 3.8 или новее."
             continue
         fi
-        run_cmd python3 -I "${SCRIPT_DIR}/modules/bot_vps_manager/bot.py" "$action"
+        run_cmd python3 -I "${SCRIPT_DIR}/modules/bot_vps_manager/bot.py" "$action" "$REPO_URL"
     done
 }
