@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-release=go-tui-v0.1.0
-base_url="https://github.com/Al3xanderMakunin/vps-manager-tui/releases/download/$release"
+releases_url="https://github.com/Al3xanderMakunin/vps-manager-tui/releases"
 
 case "$(uname -s)" in
   Linux) platform=linux ;;
@@ -23,6 +22,17 @@ else
 fi
 
 archive="vps-manager-tui_${platform}_${arch}.tar.gz"
+release=${VPS_MANAGER_GO_RELEASE:-}
+if [[ -z "$release" ]]; then
+  release_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$releases_url/latest")
+  if [[ "$release_url" != "$releases_url/tag/"* ]]; then
+    printf '%s\n' 'Could not resolve the latest VPS Manager release.' >&2
+    exit 1
+  fi
+  release=${release_url#"$releases_url/tag/"}
+fi
+base_url="$releases_url/download/$release"
+
 bin_dir="$HOME/.local/bin"
 mkdir -p "$bin_dir"
 work_dir=$(mktemp -d "$bin_dir/.vps-manager-tui.XXXXXXXX")
