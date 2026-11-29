@@ -43,21 +43,28 @@
 - Remove unused images, networks, volumes, and stopped containers after confirmation.
 - View logs and statistics, and start, stop, or restart containers.
 
+#### 🤖 Telegram bot
+
+1. Create a dedicated bot with `/newbot` in @BotFather and copy its token.
+2. Press `t` in the VPS Manager main menu and select the first option. Enter the token in the hidden prompt and send the displayed `/start <code>` command to the bot in a private chat.
+3. Set RAM and root filesystem usage thresholds from 1 to 100%. Enter `0` to disable the corresponding alert. Use the Telegram menu to change thresholds or send a test message.
+
+Send `/status` from the linked chat to see the local server's uptime, load averages, memory usage, and root filesystem usage. The bot checks thresholds about once a minute and sends alerts when usage crosses a threshold in either direction. The background service requires Python 3.8+, systemd 247+, and outbound HTTPS access to Telegram.
+
 ---
 
 ### 🗺️ ROADMAP
 
 Planned features
 
-- **[ ] 🤖 VPS Manager Telegram bot:** Installation and configuration.
 - **[ ] 🚀 Full Telegram Integration:**
   - Manage servers and your fleet via commands in a Telegram bot.
-  - Receive notifications about critical events (high load, Fail2Ban attacks, low disk space).
+  - Receive notifications about high CPU load and Fail2Ban events.
   - Request the status of any server in the fleet with a single command.
 - **[ ] 🌐 Web Interface (Long-Term Goal):**
   - A lightweight web panel for visually monitoring the Skynet fleet.
 - **[ ] 🔔 Advanced Monitoring and Alerting:**
-  - Configure thresholds for CPU, RAM, and disk usage to automatically send notifications.
+  - Configure a CPU load threshold for automatic notifications.
 - **[ ] 🛡️ Enhanced Security Scenarios:**
   - Automated incident response (e.g., blocking IPs that initiate scanning attempts).
 

@@ -116,6 +116,12 @@ WRAPPER_EOF
 uninstall_script() {
     warn "Точно хочешь выгнать VPS Manager НАХУЙ? УДАЛЮТСЯ ВСЕ ЕЁ ФАЙЛЫ!"
     if ! ask_yes_no "(y/n): " "n"; then info "Отмена удаления. VPS Manager остаётся."; return; fi
+    if [[ -f /etc/vps-manager-telegram/config.json || -f /etc/systemd/system/vps-manager-telegram.service ]]; then
+        if ! run_cmd python3 -I "${SCRIPT_DIR}/modules/bot_vps_manager/bot.py" remove; then
+            warn "Не удалось отключить Telegram-бота. Удаление VPS Manager остановлено."
+            return 1
+        fi
+    fi
     info "Удаление команды запуска, каталога /opt/vps-manager, журнала и базы серверов..."
     run_cmd rm -f "$INSTALL_PATH"
     run_cmd rm -rf "/opt/vps-manager"
