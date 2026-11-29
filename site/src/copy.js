@@ -7,9 +7,9 @@ if (navigator.clipboard) {
       const command = document.getElementById(button.dataset.copy);
       try {
         await navigator.clipboard.writeText(command.textContent);
-        status.textContent = 'Команда скопирована.';
+        status.textContent = status.dataset.success;
       } catch {
-        status.textContent = 'Скопируйте команду вручную.';
+        status.textContent = status.dataset.error;
       }
     });
   }
