@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v2.0.0...v2.1.0) (2026-11-29)
+
+
+### Features
+
+* добавить установку Beszel Agent ([379e374](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/379e37450a714f883e0bd98a714b37947e9f7b2e))
+* добавить установку Docker в сервисное меню ([7507d48](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/7507d48e664565aaac8a4fd2b5ce157e9320b63c))
+* добавить установку кастомного MOTD ([752a0f6](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/752a0f6fa1a633607f9bb33b3a50433a1c9b5362))
+* перенести диагностику серверов Skynet в Go ([46a9713](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/46a97135041d40d5407b6ed95b04af802d5eed23))
+* перенести очистку архивов системного журнала в Go ([3ba68ea](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/3ba68ea635cb13609b9e3578fe0a0190a81ded18))
+* перенести очистку кэша APT в Go ([2d854de](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/2d854deab2956cbc0a3ec1cd42163919f1b24d05))
+* перенести просмотр состояния ОЗУ и swap в Go ([0ab3e46](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/0ab3e460a2b3f1e289d12867238fe014706ed984))
+
 ## [2.0.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.3.0...v2.0.0) (2026-11-29)
 
 
