@@ -1,0 +1,50 @@
+# Changelog
+
+## 1.0.0 (2026-11-29)
+
+
+### Features
+
+* **core/ui:** стабилизация инфраструктуры и UX-полировка (Golden Standard 2026) ([628bdee](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/628bdee3703d08c47cbecff1edbcf38d1985c6be))
+* **gateway+core:** v3.025 — стабилизация лендинга, детект Remnawave, UX-фиксы ([69a33cd](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/69a33cd9c0fd6027f04cf251cb192c0ecec1be9b))
+* **gateway+skynet:** v3.022 — favicon override, uninstall fix, wizard defaults ([ada3b65](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/ada3b65ebc035c0fc08cd50ee8969b3538f3a007))
+* Refactor and bugfixes from Gemini session ([c17a08a](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/c17a08ac9be33f44d07d745680458e9517be00ff))
+* **security:** масштабное обновление UI Fail2Ban и гибкое управление правилами 🛡️🤖 ([37bc717](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/37bc7174ec2f78cde2b18e87faaef232c88fcfe2))
+* **services:** авто-установка внешних инструментов (SysBench, iperf3 и др.) ([9ba1ca3](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/9ba1ca318538dc848cde9752f61d83d2d41d590f))
+* **skynet+gateway:** sync fleet context, fix favicon & wizard defaults ([de36b40](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/de36b40342f57a62d25fde486501b14a38e372e3))
+* **updater:** интеграция мульти-модульного автообновлятора v2.0 💣 ([9a6b6ef](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/9a6b6efc8bf5028e6b746d4b21e59e1011da7f3a))
+* **vpn-gateway:** integrate gateway module UX hardening and payment return toggle ([132144a](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/132144a697715a6d132b2adcfa667696f87b9097))
+* Интеграция белого списка (Whitelist) и исправление багов шейпера ([a5508f2](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/a5508f27b69d7a337e51ce32eadcfa42e1e08744))
+* Интеграция белого списка (Whitelist) и исправление багов шейпера ([0183f52](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/0183f5219f1fab5a4a05d13a097fa5926dfcb037))
+* Интеграция белого списка (Whitelist) и исправление багов шейпера ([204aab1](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/204aab10ef2f7d5e136c47d917924937e6a7d9de))
+* Интеграция белого списка (Whitelist) и исправление багов шейпера ([32428d4](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/32428d483cd40079859031d1c61c5a4744fc3f18))
+* настроить автоматические релизы ([bd25a29](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/bd25a29e5168e72dbe2ab872e46fe6794c2bf5b0))
+
+
+### Bug Fixes
+
+* **fail2ban:** resolve bash syntax error in get_jail_var AWK block with portable quoting ([cd3ba07](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/cd3ba07dd9f37fd01ad2cf9a1bdb28710bde2824))
+* **scanner:** use latest Go (&gt;=1.26) instead of pinned go1.22.1 ([197858e](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/197858e594c17ff7a0c20cec729210ef70597753))
+* **scanner:** свежий Go (&gt;=1.26) вместо захардкоженного go1.22.1 — сборка RealiTLScanner ([bbb9662](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/bbb96623440c8751b8234f7b12d97dd8bd887d9b))
+* **security:** execute systemctl is-active directly without sudo wrapper ([165f605](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/165f60598c5af168bd28541c914418bf67e96e85))
+* **security:** execute systemctl is-active directly without sudo wrapper ([9bef93d](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/9bef93ddb84a473ef54005489e192cfa70f2eade))
+* **shaper:** xanmod bpftool + ложный success при сбое движка ([635e417](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/635e4175ddc680900a8593c05282e6cc9b1ec5c6))
+* **shaper:** подтягивать заголовки перед разбором — на virtio-net UDP не ограничивался ([99208d1](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/99208d1a51a27509c3df5abc9a1ac76ea9b009fe))
+* **shaper:** подтягивать заголовки перед разбором пакета ([c06a35d](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/c06a35db606dad7371dd1e6d64710d1414dc5c57))
+* **shaper:** подтягивать заголовки перед разбором пакета ([24301a3](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/24301a3f0c517c7538ef9ba01dac8763caf4e3d6))
+* **skynet:** Интерактивность терминала и логика паролей ([5680668](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/568066831c0338f817a8896d65e8ff08837f82c9))
+* **skynet:** исправление бесконечного цикла установки ключей и стабилизация SSH ([3691e63](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/3691e6331d24a1a8262fc4a8540ae742a715c105))
+* **skynet:** слияние контекста GWL на серверах с NOPASSWD sudo ([9ba1ca3](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/9ba1ca318538dc848cde9752f61d83d2d41d590f))
+* **skynet:** сохранение SSH/Sudo пароля в базе для всех пользователей ([8aa87f2](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/8aa87f25544e4466780f0cbe9c86917b420a53f4))
+* **skynet:** умное слияние Глобального Белого Списка по IP ([baff056](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/baff056783f2d9393bf2aee91cb83b27a5691c16))
+* **ui:** исправлен захват пароля в переменные (ask_password) ([0c69fa0](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/0c69fa032d4502f58de5f40ee26032c9491779bf))
+* **ui:** исправлен захват пароля в переменные (ask_password) ([73a9482](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/73a948275e457201a2a9da564a1cb42f34b103bd))
+* **ui:** убран двойной запрос Enter при синхронизации Шейпера ([5d65861](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/5d658610700550725e63df12160db655fc9030c7))
+* **v3.021:** vpn_gateway + kernel + dashboard — комплексный патч ([b92a1a8](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/b92a1a8073c90da70e66fed4831b60404f7e52f4))
+* **v3.021:** vpn_gateway + kernel + dashboard — комплексный патч ([d1c68e6](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/d1c68e6a6faf2db7d1a6ced0e4c32bb7e67297f0))
+* **vgw:** решение проблемы с отсутствующим модулем 'yaml' ([f6c8dd1](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/f6c8dd198124b4b9ff7307c2bb0ad6facbf4cbe1))
+* **vpn_gateway:** auto-create gateway.yml from template if missing (git pull wipes it); feat: CSS injection for Bedolaga-Cabinet offer description line breaks ([52d2f52](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/52d2f521a7ac1e383eee39a304432d6470cb82ba))
+* **vpn_gateway:** улучшение UX и надёжности маскировщика Bedolaga ([fa00566](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/fa005666ed6c7e8fe7b32091a7354b4d057b8754))
+* исправить синтаксическую ошибку в full-test.sh (незакрытая кавычка в echo + сломанный fi) ([65d22fb](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/65d22fb9f49a320e79567d329d47947c08f8152f))
+* исправление отображения версий Remnawave ([0c69fa0](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/0c69fa032d4502f58de5f40ee26032c9491779bf))
+* устранение критических ошибок после обновления (v3.032) ([41efc0c](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/41efc0cfabfd73b6611a74e4d4d271112ee86a5a))
