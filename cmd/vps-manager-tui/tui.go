@@ -42,6 +42,7 @@ type model struct {
 	logPath       string
 	log           *logView
 	maintenance   *maintenanceView
+	diagnostics   *diagnosticsView
 	width, height int
 }
 
@@ -150,6 +151,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
 		m.scenarios.SetSize(msg.Width, max(4, msg.Height-5))
+		if m.diagnostics != nil {
+			m.diagnostics.viewport.SetWidth(max(1, msg.Width))
+			m.diagnostics.viewport.SetHeight(max(1, msg.Height-3))
+		}
 		if m.log != nil {
 			follow := m.log.viewport.AtBottom()
 			m.log.viewport.SetWidth(max(1, msg.Width))
@@ -158,6 +163,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.log.viewport.GotoBottom()
 			}
 		}
+	case diagnosticsResult:
+		if m.diagnostics == msg.view {
+			m.diagnostics.showResult(msg, m.lang)
+		}
+		return m, nil
 	case logSnapshot:
 		if m.log == msg.view {
 			return m, m.log.refresh(msg)
@@ -210,6 +220,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.diagnostics != nil {
+			return m, m.updateDiagnostics(msg)
 		}
 		if m.maintenance != nil && m.form == nil {
 			return m, m.updateMaintenance(msg.String())
@@ -276,6 +289,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if s, ok := m.list.SelectedItem().(server); ok {
 				return m, m.deleteForm(s, m.list.GlobalIndex())
 			}
+		case "x":
+			if s, ok := m.list.SelectedItem().(server); ok {
+				m.diagnostics = newDiagnosticsView(s, m.width, m.height)
+				return m, nil
+			}
 		case "enter":
 			if s, ok := m.list.SelectedItem().(server); ok && !m.checking {
 				m.checking = true
@@ -303,7 +321,7 @@ func terminalText(value string) string {
 }
 
 func (m *model) View() tea.View {
-	content := m.list.View() + m.lang.text("\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  m сценарии  Ctrl+C выход\n", "\n↑/↓ select  / search  a add  e edit  d delete  Enter uptime  m workflows  Ctrl+C quit\n") + terminalText(m.status)
+	content := m.list.View() + m.lang.text("\n↑/↓ выбор  / поиск  a добавить  e править  d удалить  Enter uptime  x диагностика  m сценарии  Ctrl+C выход\n", "\n↑/↓ select  / search  a add  e edit  d delete  Enter uptime  x diagnostics  m workflows  Ctrl+C quit\n") + terminalText(m.status)
 	if m.showScenarios {
 		content = m.scenarios.View() + m.lang.text("\n↑/↓ выбор  Enter открыть  Esc серверы  Ctrl+C выход\n", "\n↑/↓ select  Enter open  Esc servers  Ctrl+C quit\n")
 	}
@@ -312,6 +330,9 @@ func (m *model) View() tea.View {
 	}
 	if m.maintenance != nil {
 		content = m.maintenance.view(m.lang)
+	}
+	if m.diagnostics != nil {
+		content = m.diagnostics.view(m.lang)
 	}
 	if m.form != nil {
 		content = m.form.View() + m.lang.text("\nEsc отмена  Ctrl+C выход", "\nEsc cancel  Ctrl+C quit")

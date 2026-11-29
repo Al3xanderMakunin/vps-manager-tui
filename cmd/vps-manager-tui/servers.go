@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -76,6 +77,23 @@ func saveServers(path string, servers []server) error {
 }
 
 func uptime(s server, lang language) (string, error) {
+	return runSSH(s, "uptime", lang)
+}
+
+type sshOutput struct {
+	buffer    bytes.Buffer
+	truncated bool
+}
+
+func (b *sshOutput) Write(p []byte) (int, error) {
+	const limit = 64 * 1024
+	keep := min(len(p), limit-b.buffer.Len())
+	b.buffer.Write(p[:keep])
+	b.truncated = b.truncated || keep < len(p)
+	return len(p), nil
+}
+
+func runSSH(s server, command string, lang language) (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -122,6 +140,16 @@ func uptime(s server, lang language) (string, error) {
 		return "", err
 	}
 	defer session.Close()
-	output, err := session.Output("uptime")
-	return strings.TrimSpace(string(output)), err
+	var output, stderr sshOutput
+	session.Stdout, session.Stderr = &output, &stderr
+	err = session.Run(command)
+	result := strings.TrimSpace(output.buffer.String())
+	if details := strings.TrimSpace(stderr.buffer.String()); details != "" {
+		result = strings.TrimSpace(result + "\n\n" + details)
+	}
+	result = strings.ToValidUTF8(result, "�")
+	if output.truncated || stderr.truncated {
+		result += "\n" + lang.text("… вывод сокращён", "… output truncated")
+	}
+	return result, err
 }

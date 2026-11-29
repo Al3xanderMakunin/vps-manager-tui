@@ -23,6 +23,7 @@ Run `~/.local/bin/vps-manager-tui` to open the application again. Set `VPS_MANAG
 
 - Choose Russian or English at startup. Use `--lang ru` or `--lang en` to skip the picker.
 - In the server list, press `a` to add, `e` to edit, `d` to delete an entry after confirmation, or `/` to search. Press `Enter` to run `uptime` over SSH on the selected host. Supply a private key without a passphrase and add the trusted host key to `~/.ssh/known_hosts` first. Deleting an entry leaves its key file on disk.
+- Press `x` on a selected server, then `1` to check disk usage and large directories under `/var`, or `2` to view load, top CPU processes, IPv4 addresses, and routes. Diagnostics run as the configured SSH user and can inspect the directories that user can access.
 - Press `m` for local workflows. Logs refreshes the selected file once a second. It reads `/var/log/vps-manager.log` by default. Use `--log-file` to select another readable file.
 - Maintenance runs an APT update on the local Debian or Ubuntu system. The application prompts for confirmation before starting APT, which requires root or `sudo`.
 - The server list lives in `vps-manager-tui/servers.json` under the user configuration directory (`$XDG_CONFIG_HOME` or `~/.config` on Linux, `~/Library/Application Support` on macOS). Use `--config` to select a different JSON file or `--nerd-icons` to show a Nerd Font icon.
