@@ -18,7 +18,7 @@
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
 # --- Конфигурация ---
-CLEANER_CONF="/etc/reshala/cleaner"
+CLEANER_CONF="/etc/vps-manager/cleaner"
 LIMITS_FILE="${CLEANER_CONF}/limits.txt"
 [[ ! -d "$CLEANER_CONF" ]] && mkdir -p "$CLEANER_CONF"
 [[ ! -f "$LIMITS_FILE" ]] && echo "50M 3" > "$LIMITS_FILE"
@@ -134,15 +134,15 @@ _inspect_directory() {
         menu_header "📁 Анализ папки"
         printf_info "Путь: ${C_WHITE}$dir${C_RESET}"
         echo ""
-        du -sh "$dir"/* 2>/dev/null | sort -hr | head -10 > /tmp/reshala_du.txt
-        if [ ! -s /tmp/reshala_du.txt ]; then printf_warning "Пусто или нет доступа."; declare -a paths=(); else
+        du -sh "$dir"/* 2>/dev/null | sort -hr | head -10 > /tmp/vps_manager_du.txt
+        if [ ! -s /tmp/vps_manager_du.txt ]; then printf_warning "Пусто или нет доступа."; declare -a paths=(); else
             local i=1; declare -a paths; declare -a types
             while read -r line; do
                 local size; size=$(echo "$line" | awk '{print $1}'); local fpath; fpath=$(echo "$line" | cut -f2-); local fname; fname=$(basename "$fpath")
                 if [ -d "$fpath" ]; then printf "  ${C_YELLOW}[$i]${C_RESET} 📁 ${C_CYAN}%-8s${C_RESET} %s/\n" "$size" "$fname"; types[$i]="dir";
                 else printf "  ${C_YELLOW}[$i]${C_RESET} 📄 ${C_GREEN}%-8s${C_RESET} %s\n" "$size" "$fname"; types[$i]="file"; fi
                 paths[$i]="$fpath"; ((i++))
-            done < /tmp/reshala_du.txt; rm -f /tmp/reshala_du.txt
+            done < /tmp/vps_manager_du.txt; rm -f /tmp/vps_manager_du.txt
         fi
         echo ""
         [[ "$mode" == "block" ]] && printf_warning "${C_RED}Только просмотр! Удаление может сломать систему.${C_RESET}"
@@ -189,7 +189,7 @@ _analyze_disk() {
 _lr_create_rule() {
     local target=$1; local size=$2; local count=$3
     local name; name=$(echo "$target" | sed -e 's/\//_/g' -e 's/^_//' -e 's/\*//g' -e 's/\.log//g')
-    local file="/etc/logrotate.d/reshala_${name}"
+    local file="/etc/logrotate.d/vps_manager_${name}"
 
     cat << EOF > "$file"
 ${target} {
@@ -276,7 +276,7 @@ _manage_logrotate() {
         case $choice in
             1) _lr_auto_scan ;;
             2) local p; p=$(safe_read "Путь (с /*.log)"); [[ -n "$p" ]] && _lr_create_rule "$p" "$d_size" "$d_count"; wait_for_enter ;;
-            3) clear; menu_header "Активные правила"; ls /etc/logrotate.d/reshala_* 2>/dev/null; wait_for_enter ;;
+            3) clear; menu_header "Активные правила"; ls /etc/logrotate.d/vps_manager_* 2>/dev/null; wait_for_enter ;;
             4) 
                local s_num; s_num=$(safe_read "Новый размер в МБ (только число)")
                if [[ ! "$s_num" =~ ^[0-9]+$ ]]; then

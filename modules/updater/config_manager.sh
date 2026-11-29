@@ -56,7 +56,7 @@ detect_service_info() {
         local dir_name
         dir_name=$(basename "$target_dir")
         
-        # 1. Известные модули Reshala / Remnawave
+        # 1. Известные модули VPS Manager / Remnawave
         if grep -q "image:.*remnawave/node" "$compose_file"; then
             label="🚜 РАБОТЯГА (NODE)"
             strategy="PULL_RESTART"
@@ -84,8 +84,10 @@ detect_service_info() {
             label="🛡️ MARZBAN ПАНЕЛЬ"
             strategy="PULL_RESTART"
         # 4. Боты и самописный софт
-        elif grep -q -E -i "bedolaga" "$compose_file"; then
-            label="🤖 BEDOLAGA BOT"
+        elif grep -qiE "^[[:space:]]*(container_name|image):.*vps[-_]manager[-_]bot" "$compose_file" ||
+             { grep -qiE "^[[:space:]]*(container_name|image):.*bot" "$compose_file" &&
+               grep -qE "^[[:space:]]+build:" "$compose_file"; }; then
+            label="🤖 VPS Manager BOT"
             strategy="BUILD_RESTART"
         elif grep -q -E -i "^ *(container_name|image):.*bot" "$compose_file" || [[ "${dir_name,,}" == *"bot"* ]]; then
             label="🤖 ПРОСТОЙ БОТ"

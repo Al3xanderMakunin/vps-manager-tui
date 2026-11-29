@@ -6,7 +6,7 @@
 # rkhunter.sh - Управление сканером руткитов (rkhunter)
 #
 
-RKHUNTER_CRON_FILE="/etc/cron.weekly/reshala-rkhunter-scan"
+RKHUNTER_CRON_FILE="/etc/cron.weekly/vps-manager-rkhunter-scan"
 RKHUNTER_LOG_FILE="/var/log/rkhunter.log"
 
 show_rkhunter_menu() {
@@ -120,15 +120,15 @@ _rkh_toggle_cron() {
             info "Включаю еженедельное сканирование..."
             run_cmd tee "$RKHUNTER_CRON_FILE" > /dev/null << 'CRON'
 #!/bin/bash
-# Reshala Security Module: Weekly rkhunter scan
+# VPS Manager Security Module: Weekly rkhunter scan
 (
 rkhunter --update --quiet
 rkhunter --check --cronjob --report-warnings-only
-) &> /var/log/reshala_rkhunter_last.log
+) &> /var/log/vps_manager_rkhunter_last.log
 CRON
             run_cmd chmod +x "$RKHUNTER_CRON_FILE"
             ok "Еженедельное сканирование включено."
-            warn "Результаты будут сохраняться в /var/log/reshala_rkhunter_last.log"
+            warn "Результаты будут сохраняться в /var/log/vps_manager_rkhunter_last.log"
         fi
     fi
 }

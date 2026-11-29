@@ -12,7 +12,7 @@
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && exit 1 # Защита от прямого запуска
 
 _clear_widget_cache() {
-    local cache_dir="/tmp/reshala_widgets_cache"
+    local cache_dir="/tmp/vps_manager_widgets_cache"
     if [ -d "$cache_dir" ]; then
         rm -rf "${cache_dir%/}/"* 2>/dev/null || true
         printf_ok "Кеш виджетов очищен. При следующем открытии дашборда данные обновятся."

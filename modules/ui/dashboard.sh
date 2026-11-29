@@ -193,7 +193,7 @@ _get_port_speed() {
 
 
 _get_traffic_limiter_status_string() {
-    local config_dir="/etc/reshala/traffic_limiter"
+    local config_dir="/etc/vps-manager/traffic_limiter"
     if ! ls -A "${config_dir}"/*.conf >/dev/null 2>&1; then
         echo ""
         return
@@ -261,7 +261,7 @@ DASHBOARD_CACHE_RAMVIZ=""
 DASHBOARD_CACHE_DISKRAW=""
 
 # Кэш для вывода виджетов (через файлы, чтобы не мудрить с eval)
-WIDGET_CACHE_DIR="/tmp/reshala_widgets_cache"
+WIDGET_CACHE_DIR="/tmp/vps_manager_widgets_cache"
 
 # ============================================================ #
 #                  ГЛАВНАЯ ФУНКЦИЯ ОТРИСОВКИ                   #
@@ -326,14 +326,14 @@ show() {
     if [ "${SKYNET_MODE:-0}" -eq 1 ]; then
         menu_header "👁️  ПОДКЛЮЧЕН ЧЕРЕЗ SKYNET (УДАЛЕННОЕ УПРАВЛЕНИЕ) 👁️" 64 "${C_RED}"
         print_vertical_line
-        print_key_value "Агент Решалы" "${VERSION}" "$min_label_width"
+        print_key_value "Агент VPS Manager" "${VERSION}" "$min_label_width"
         print_vertical_line
     else
-        menu_header "🧠 ИНСТРУМЕНТ «РЕШАЛА» ${VERSION}" 62 "${C_CYAN}"
+        menu_header "🧠 ИНСТРУМЕНТ «VPS Manager» ${VERSION}" 62 "${C_CYAN}"
         print_vertical_line
     fi
 
-    # --- Секция "Система" (жёсткое выравнивание, как в Primer/install_reshala.sh) ---
+    # --- Секция "Система" (жёсткое выравнивание, как в Primer/install_vps_manager.sh) ---
     print_section_title "СИСТЕМА"
     print_key_value "ОС / Ядро" "$os_ver ($kernel)" "$min_label_width"
     print_key_value "Аптайм" "$uptime (Юзеров: $users_online)" "$min_label_width"
@@ -420,7 +420,7 @@ show() {
     esac
 
     if [ "${BOT_DETECTED:-0}" -eq 1 ]; then
-        print_key_value "Bedolaga" "${C_CYAN}АКТИВЕН${C_RESET} (${bot_ver_pretty:-unknown})" "$min_label_width"
+        print_key_value "VPS Manager" "${C_CYAN}АКТИВЕН${C_RESET} (${bot_ver_pretty:-unknown})" "$min_label_width"
     fi
 
     if [[ "$WEB_SERVER" != "Не определён" ]]; then

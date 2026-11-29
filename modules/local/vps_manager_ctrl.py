@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ============================================================ #
-# ==        RESHALA eBPF TRAFFIC LIMITER CONTROLLER         == #
-# ==              reshala_ctrl.py  v4.0 (Multi-Rule)        == #
+# ==        VPS Manager eBPF TRAFFIC LIMITER CONTROLLER         == #
+# ==              vps_manager_ctrl.py  v4.0 (Multi-Rule)        == #
 # ============================================================ #
 #
 # Управляет BPF-картами шейпера через pinned path.
@@ -23,8 +23,8 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 
-DEFAULT_PIN_DIR   = "/sys/fs/bpf/reshala/maps"
-DEFAULT_RULES_FILE = "/etc/reshala/traffic_limiter/rules.json"
+DEFAULT_PIN_DIR   = "/sys/fs/bpf/vps-manager/maps"
+DEFAULT_RULES_FILE = "/etc/vps-manager/traffic_limiter/rules.json"
 MAX_PORTS  = 32   # Must match shaper.bpf.c #define MAX_PORTS
 MAX_RULES  = 32   # Must match shaper.bpf.c #define MAX_RULES
 
@@ -53,7 +53,7 @@ def bpftool_map_update(pin_dir, map_name, key_hex, value_hex):
     pin_path = os.path.join(pin_dir, map_name)
     if not os.path.exists(pin_path):
         print(f"❌ BPF map не найден: {pin_path}")
-        print(f"   Убедись что сервис запущен: systemctl status reshala-traffic-limiter")
+        print(f"   Убедись что сервис запущен: systemctl status vps-manager-traffic-limiter")
         sys.exit(1)
     run_cmd(f"bpftool map update pinned {pin_path} key hex {key_hex} value hex {value_hex}")
 
@@ -574,7 +574,7 @@ def dump_stats(pin_dir, rule_filter=None, full=False, rules_file=DEFAULT_RULES_F
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Reshala eBPF Traffic Limiter Controller v4.0 (Multi-Rule)")
+        description="VPS Manager eBPF Traffic Limiter Controller v4.0 (Multi-Rule)")
     parser.add_argument("--pin-dir",    default=DEFAULT_PIN_DIR)
     parser.add_argument("--rules-file", default=DEFAULT_RULES_FILE)
 

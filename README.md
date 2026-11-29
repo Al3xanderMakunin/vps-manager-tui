@@ -5,46 +5,14 @@
 
 <a id="ru"></a>
 
-# Инструмент «Решала» 🚀
+# VPS Manager 🚀
 
-![Лого Решалы](https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/main/static/awesome/reshala-logo.webp)
-
-<p align="center">
-  <br>
-  <strong>⚠️ ВНИМАНИЕ  ⚠️
-    <br> 🚀 Важное обновление для всех!
-
-Готовимся к запуску своего нового магазина, где соберу все мои работы и решения. Здесь вы найдёте как платные, так и полностью БЕСПЛАТНЫЕ варианты.
-
-⚠️ Из-за этого запуска я прекращаю выпускать поддержку и обновления для скрипта «Решала».
-
-📦 Что будет дальше:
-В ближайшее время я сделаю финальное обновление репозитория. Прямо в коде скрипта добавлю всю актуальную информацию, чтобы вы были в курсе всех изменений и могли спокойно перейти на новые решения.
-</strong>
-  <br>
-  <br>
-  <em>Данный скрипт используйте на свой страх и риск. Возможны баги и непредсказуемое поведение.</em>
-  <br>
-</p>
-
-<br>
-  
-### 🎯 КОРОТКО О ГЛАВНОМ
-
-**«Решала»** — это мой личный "специалист по решению проблем" в мире Linux-серверов, которым я делюсь с вами. Я херачил как конь, чтобы создать этот инструмент и избавить себя и вас от рутины. Это не просто скрипт, это полноценный TUI-фреймворк для управления как одиночным сервером, так и целым флотом.
-
-> **Философия проста:** максимум автоматизации, минимум рутины. Я сделал это, чтобы сервер работал на тебя, а не ты на него.
+**VPS Manager** — TUI для управления одним или несколькими Linux-серверами.
 
 ---
 
 <details>
   <summary><b>✨ КЛЮЧЕВЫЕ ВОЗМОЖНОСТИ</b></summary>
-
-<br>
-  
-Я потратил кучу времени, чтобы продумать каждый аспект управления сервером и собрать лучшие практики в удобные модули.
-
-<br>
 
 #### 🌐 Skynet: стань властелином своего флота
 >
@@ -52,7 +20,7 @@
 >
 > - **💥 Тотальный контроль:** Управляй десятками серверов как одним. Добавляй, удаляй, выполняй команды на всех сразу. Ты тут босс.
 > - **🚀 Телепортация:** Мгновенный вход на любую машину из списка. Ключи? Я сам за них решу.
-> - **🤖 Авто-захват:** Натравил Skynet на новый сервер без «Решалы»? Не проблема. Он сам туда десантируется, установится и доложит о готовности.
+> - **🤖 Авто-захват:** Натравил Skynet на новый сервер без «VPS Manager»? Не проблема. Он сам туда десантируется, установится и доложит о готовности.
 > - **🛠️ Умные команды:** Не просто `uptime`. Я разделил все команды по категориям, чтобы ты мог точечно бить по проблемам: диагностика, безопасность, система.
 
 <br>
@@ -97,10 +65,10 @@
 
 *Полное управление панелью и нодами*
 
-«Решала» — это лучший друг Remnawave. Я автоматизировал все, что мог.
+«VPS Manager» — это лучший друг Remnawave. Я автоматизировал все, что мог.
 
 - **🚀 Быстрый старт:** Установка панели, ноды или того и другого вместе в несколько простых шагов.
-- **🌐 Управление через Skynet:** Устанавливай ноды на удаленные серверы прямо из интерфейса «Решалы».
+- **🌐 Управление через Skynet:** Устанавливай ноды на удаленные серверы прямо из интерфейса «VPS Manager».
 - **📜 Все под рукой:** Удобный доступ к логам, перезапуску и управлению установкой.
 
 <br>
@@ -126,7 +94,7 @@ Docker — мощный инструмент, но он любит пожира�
 Я постоянно работаю над проектом. Вот что планирую сделать в ближайшем будущем:
 
 - **[ ] 💿 Панель Remnawave:** Установка, настройка и управление.
-- **[ ] 🤖 ТГ Бот "Бедолага":** Установка и настройка.
+- **[ ] 🤖 ТГ Бот "VPS Manager":** Установка и настройка.
 - **[ ] 🚀 Полноценная интеграция с Telegram:**
   - Управление серверами и флотом через команды в Telegram-боте.
   - Получение уведомлений о критических событиях (высокая нагрузка, атаки Fail2Ban, нехватка места на диске).
@@ -154,36 +122,26 @@ Docker — мощный инструмент, но он любит пожира�
 ### Стабильная ветка (main)
 
 ```bash
-wget -O install.sh https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/main/install.sh \
+wget -O install.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install.sh \
   && bash install.sh \
-  && reshala
+  && vps-manager
 ```
 
-  <br>
-  
-### Ветка разработчика (dev) — тестовая версия
+При переходе с предыдущей установки см. [перенос настроек](docs/MIGRATIONS.md#переход-на-vps-manager).
 
-⚠️ **НЕ ДЛЯ ПРОДАКШЕНА**:
-
-```bash
-wget -O install.sh https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/dev/install.sh \
-  && bash install.sh \
-  && reshala
-```
-
-### Если не работает команда reshala выполни команды ниже
+### Если не работает команда vps-manager выполни команды ниже
 
 ```bash
 # 1. Убрать алиас из текущей сессии
-unalias reshala 2>/dev/null
+unalias vps-manager 2>/dev/null
 
 # 2. Убрать из .bashrc
-sed -i "/alias reshala=/d" /root/.bashrc
+sed -i "/alias vps-manager=/d" /root/.bashrc
 
 # 3. Создать умный враппер вручную
-cat > /usr/local/bin/reshala << 'EOF'
+cat > /usr/local/bin/vps-manager << 'EOF'
 #!/bin/bash
-TARGET="/opt/reshala/reshala.sh"
+TARGET="/opt/vps-manager/vps-manager.sh"
 if [[ $EUID -eq 0 ]]; then
     exec "$TARGET" "$@"
 elif command -v sudo >/dev/null 2>&1; then
@@ -192,10 +150,10 @@ else
     exec "$TARGET" "$@"
 fi
 EOF
-chmod +x /usr/local/bin/reshala
+chmod +x /usr/local/bin/vps-manager
 
 # 4. Запуск
-reshala
+vps-manager
 ```
 
 </details>
@@ -210,19 +168,19 @@ reshala
 Просто напиши в консоли:
 
 ```bash
-sudo reshala
+sudo vps-manager
 ```
 
 **или**
 
 ```bash
-reshala
+vps-manager
 ```
 
 **Если что-то пошло не так, удали следы неудачной установки:**
 
 ```bash
-rm -f /usr/local/bin/reshala && rm -rf /opt/reshala && rm -f install.sh
+rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 ```
 
 </details>
@@ -234,7 +192,7 @@ rm -f /usr/local/bin/reshala && rm -rf /opt/reshala && rm -f install.sh
 
   <br>
   
-Этот README рассчитан на пользователя. Если ты разработчик и хочешь расширять «Решалу», начни с этих документов. Проект недавно перешел на современную архитектуру **«Манифест меню»**, которая делает добавление нового функционала простым и быстрым.
+Этот README рассчитан на пользователя. Если ты разработчик и хочешь расширять «VPS Manager», начни с этих документов. Проект недавно перешел на современную архитектуру **«Манифест меню»**, которая делает добавление нового функционала простым и быстрым.
 
 - **`docs/STYLE_GUIDE.md`** — **(Читать обязательно!)** Единый стандарт оформления кода, UI и использования внутренних хелперов.
 - `docs/GUIDE_MODULES.md` — Как правильно писать новые модули и встраивать их в меню.
@@ -273,7 +231,7 @@ rm -f /usr/local/bin/reshala && rm -rf /opt/reshala && rm -f install.sh
 <details>
   <summary><b>🌟 История успеха</b></summary>
   
-[![Star History Chart](https://api.star-history.com/svg?repos=DonMatteoVPN/Reshala-Remnawave-Bedolaga&type=Date)](https://star-history.com/#DonMatteoVPN/Reshala-Remnawave-Bedolaga&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Al3xanderMakunin/vps-manager-tui&type=Date)](https://star-history.com/#Al3xanderMakunin/vps-manager-tui&Date)
 
 </details>
 
@@ -281,6 +239,6 @@ rm -f /usr/local/bin/reshala && rm -rf /opt/reshala && rm -f install.sh
 
 Респект всем, кто помогает делать этот инструмент лучше:
 
-<a href="https://github.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=DonMatteoVPN/Reshala-Remnawave-Bedolaga" />
+<a href="https://github.com/Al3xanderMakunin/vps-manager-tui/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Al3xanderMakunin/vps-manager-tui" />
 </a>

@@ -316,7 +316,7 @@ setup_tls_acme_remote() {
     fi
 
     if command -v ufw >/dev/null 2>&1; then
-        ufw allow 80/tcp comment 'reshala remnanode acme http-01' >/dev/null 2>&1 || true
+        ufw allow 80/tcp comment 'vps-manager remnanode acme http-01' >/dev/null 2>&1 || true
     fi
 
     if ! "${certbot_args[@]}"; then
@@ -349,7 +349,7 @@ main() {
     ensure_root
 
     if [[ -z "${SELFSTEAL_DOMAIN:-}" ]]; then
-        log_error "SELFSTEAL_DOMAIN не задан. Плагин должен вызываться только из Решалы/Skynet с нужным окружением."
+        log_error "SELFSTEAL_DOMAIN не задан. Плагин должен вызываться только из VPS Manager/Skynet с нужным окружением."
         exit 1
     fi
     local node_port secret_key

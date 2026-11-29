@@ -10,7 +10,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 - To run the tool directly from this checkout without installing globally, from the repo root on a Linux host:
 
 ```bash
-sudo bash reshala.sh
+sudo bash vps-manager.sh
 ```
 
 - To exercise the bootstrap installer flow (downloads the latest code from GitHub based on `REPO_BRANCH` in `install.sh`, currently `dev`):
@@ -22,19 +22,19 @@ sudo bash install.sh
   This script downloads the selected branch archive to a temporary directory, unpacks it, and then runs:
 
 ```bash
-bash reshala.sh install
+bash vps-manager.sh install
 ```
 
   from that temporary checkout.
 
 ### After installation on a test server
 
-The in-repo installer (`modules/self_update.sh`) installs the framework into `/opt/reshala` and symlinks the main entrypoint to `/usr/local/bin/reshala` (see `INSTALL_PATH` in `config/reshala.conf`).
+The in-repo installer (`modules/self_update.sh`) installs the framework into `/opt/vps-manager` and symlinks the main entrypoint to `/usr/local/bin/vps-manager` (see `INSTALL_PATH` in `config/vps-manager.conf`).
 
 - Normal entrypoint after installation:
 
 ```bash
-sudo reshala
+sudo vps-manager
 ```
 
 - Inside the TUI main menu:
@@ -52,9 +52,9 @@ These flows are the primary way to verify that installation, update, and uninsta
 
 ### Entry point and control flow
 
-- `reshala.sh` is the main entrypoint and orchestration layer.
+- `vps-manager.sh` is the main entrypoint and orchestration layer.
   - Resolves `SCRIPT_DIR` robustly (handles symlinks) to locate config, modules, and plugins relative to the script location.
-  - Loads configuration from `config/reshala.conf` and shared utilities from `modules/common.sh`. Both are treated as fatal dependencies.
+  - Loads configuration from `config/vps-manager.conf` and shared utilities from `modules/common.sh`. Both are treated as fatal dependencies.
   - Exposes a generic `run_module <module_name> <function> [args...]` helper that:
     - Sources `modules/<module_name>.sh` on demand.
     - Invokes the requested function with any remaining arguments.
@@ -70,10 +70,10 @@ These flows are the primary way to verify that installation, update, and uninsta
 
 ### Configuration layer
 
-- `config/reshala.conf` centralizes configuration and constants, many of them marked `readonly` and assumed global:
+- `config/vps-manager.conf` centralizes configuration and constants, many of them marked `readonly` and assumed global:
   - Logging, paths and persistence:
     - `LOGFILE` – primary log file (used by `log`).
-    - `INSTALL_PATH` – symlink for the installed command (typically `/usr/local/bin/reshala`).
+    - `INSTALL_PATH` – symlink for the installed command (typically `/usr/local/bin/vps-manager`).
     - `FLEET_DATABASE_FILE` – file backing Skynet’s fleet database in the user’s home directory.
   - Update configuration:
     - `REPO_OWNER`, `REPO_NAME`, `REPO_BRANCH` – define which GitHub repo/branch to pull updates from.
@@ -108,13 +108,13 @@ These flows are the primary way to verify that installation, update, and uninsta
   - `ask_yes_no`, `ask_non_empty`, `ask_number_in_range` implement unified "anti-fool" input validation for yes/no, required strings and numeric ranges.
   - `enable_graceful_ctrlc` / `disable_graceful_ctrlc` provide a standard way to trap `CTRL+C` in menus and return back instead of killing the whole script.
   - `ensure_package` installs missing CLI tools via `apt-get` or `yum` when possible.
-  - `set_config_var` / `get_config_var` provide a simple key/value store on top of `config/reshala.conf` and are used by higher‑level modules (e.g., widget management).
+  - `set_config_var` / `get_config_var` provide a simple key/value store on top of `config/vps-manager.conf` and are used by higher‑level modules (e.g., widget management).
 
 Most other modules assume `SCRIPT_DIR`, `LOGFILE`, and these helpers are available; new modules should follow the same pattern (guard against direct execution and rely on `run_cmd`/`log` rather than calling `apt`, `sysctl`, etc. directly).
 
 ### Feature modules
 
-Each feature module lives under `modules/` and is intended to be sourced and invoked through `run_module` from `reshala.sh`.
+Each feature module lives under `modules/` and is intended to be sourced and invoked through `run_module` from `vps-manager.sh`.
 
 #### Core Modules (`modules/core/`)
 - `modules/core/common.sh`: Shared utilities, colors, logging, and helper functions.
@@ -154,12 +154,12 @@ This repo is designed to be extended primarily through plugins rather than modif
     - `01_get_uptime.sh` – prints `uptime -p` on each server.
     - `02_update_system.sh` – runs `apt-get update && apt-get upgrade -y` on Debian‑based servers.
 
-When adding new behavior, prefer creating a new module under `modules/` (invoked via `run_module`) or a new plugin script under the appropriate `plugins/` subdirectory, and wire any persistent config through `config/reshala.conf` using the existing helpers.
+When adding new behavior, prefer creating a new module under `modules/` (invoked via `run_module`) or a new plugin script under the appropriate `plugins/` subdirectory, and wire any persistent config through `config/vps-manager.conf` using the existing helpers.
 
 ## Agent journal (recent changes & context)
 
 ### 2025-12-28, Part 7 – Полная отладка и стабилизация модуля "Шейпер трафика"
-**Цель:** Устранить каскадную серию ошибок, препятствовавших запуску `reshala-traffic-limiter.service`.
+**Цель:** Устранить каскадную серию ошибок, препятствовавших запуску `vps-manager-traffic-limiter.service`.
 
 - **Проблема №1: `unbound variable: KERNEL_VERSION`**
     - **Симптом:** Сервис падал с ошибкой о неопределенной переменной.
@@ -177,15 +177,15 @@ When adding new behavior, prefer creating a new module under `modules/` (invoked
     - **Решение:** Ключевое слово `local` было удалено.
 
 **Статус:**
-- Все известные ошибки в модуле "Шейпер трафика" устранены. Сервис `reshala-traffic-limiter.service` теперь запускается корректно, без ошибок и предупреждений. Стабильность модуля восстановлена.
+- Все известные ошибки в модуле "Шейпер трафика" устранены. Сервис `vps-manager-traffic-limiter.service` теперь запускается корректно, без ошибок и предупреждений. Стабильность модуля восстановлена.
 
 ### 2025-12-28, Part 6 – Исправление `Exec format error` в сервисе Шейпера
-**Цель:** Устранить критическую ошибку `Exec format error`, которая возникала при запуске `reshala-traffic-limiter.service`.
+**Цель:** Устранить критическую ошибку `Exec format error`, которая возникала при запуске `vps-manager-traffic-limiter.service`.
 
 - **Проблема:**
     - После исправления ошибки `unbound variable` сервис все равно не запускался, но уже с ошибкой `Exec format error (code=exited, status=203/EXEC)`.
     - Глубокий анализ показал, что проблема была в **двойном экранировании** переменных и командной подстановки (`\$`) внутри heredoc-блока функции `_tl_generate_master_apply_script`.
-    - Это приводило к тому, что в сгенерированном скрипте `/usr/local/bin/reshala-traffic-limiter-apply.sh` оставались лишние символы `
+    - Это приводило к тому, что в сгенерированном скрипте `/usr/local/bin/vps-manager-traffic-limiter-apply.sh` оставались лишние символы `
 `, например `KERNEL_VERSION=\$(uname -r)`. Bash не интерпретировал это как команду, а ядро не могло исполнить файл с таким синтаксисом.
 
 - **Реализованные исправления:**
@@ -199,8 +199,8 @@ When adding new behavior, prefer creating a new module under `modules/` (invoked
 **Цель:** Устранить ошибку `unbound variable: KERNEL_VERSION` в модуле "Шейпер трафика".
 
 - **Проблема:**
-    - При запуске сервиса `reshala-traffic-limiter.service` происходило падение с ошибкой `unbound variable: KERNEL_VERSION`.
-    - Причина заключалась в том, что внутри генерируемого скрипта `/usr/local/bin/reshala-traffic-limiter-apply.sh` переменная `KERNEL_VERSION` определялась внутри условного блока `if`, но могла потребоваться для логирования ошибки в другой ветке, где она не была определена. Режим `set -u` приводил к аварийному завершению.
+    - При запуске сервиса `vps-manager-traffic-limiter.service` происходило падение с ошибкой `unbound variable: KERNEL_VERSION`.
+    - Причина заключалась в том, что внутри генерируемого скрипта `/usr/local/bin/vps-manager-traffic-limiter-apply.sh` переменная `KERNEL_VERSION` определялась внутри условного блока `if`, но могла потребоваться для логирования ошибки в другой ветке, где она не была определена. Режим `set -u` приводил к аварийному завершению.
 
 - **Реализованные исправления:**
     - В `modules/local/traffic_limiter.sh`, в функции `_tl_generate_master_apply_script`, определение переменной `KERNEL_VERSION=$(uname -r)` было вынесено в начало генерируемого скрипта, до всех условных блоков.
@@ -210,21 +210,21 @@ When adding new behavior, prefer creating a new module under `modules/` (invoked
 - Ошибка `unbound variable` устранена. Модуль "Шейпер трафика" теперь должен корректно создавать и запускать свой systemd-сервис.
 
 ### 2025-12-28, Part 5 – Исправление автозапуска агента Skynet
-**Цель:** Устранить баг, при котором агент "Решалы", устанавливаемый через Skynet на новый сервер, не запускался автоматически в интерактивном режиме и вызывал ошибку `TERM environment variable not set`.
+**Цель:** Устранить баг, при котором агент "VPS Manager", устанавливаемый через Skynet на новый сервер, не запускался автоматически в интерактивном режиме и вызывал ошибку `TERM environment variable not set`.
 
 - **Проблема:**
-    - При подключении к серверу, где агент отсутствовал, Skynet запускал установку. Установочный скрипт пытался сразу же запустить "Решалу" (`exec`).
+    - При подключении к серверу, где агент отсутствовал, Skynet запускал установку. Установочный скрипт пытался сразу же запустить "VPS Manager" (`exec`).
     - Так как эта установка происходила в неинтерактивной SSH-сессии (без `-t`), у сессии отсутствовал TTY, что приводило к ошибке `TERM environment variable not set` и некорректному отображению интерфейса в логах.
-    - Переменная `RESHALA_NO_AUTOSTART=1`, которая должна была предотвратить этот запуск, не передавалась корректно в `sudo` сессию.
+    - Переменная `VPS_MANAGER_NO_AUTOSTART=1`, которая должна была предотвратить этот запуск, не передавалась корректно в `sudo` сессию.
     - Также была обнаружена отсутствующая функция `_skynet_is_local_newer` для сравнения версий.
 
 - **Реализованные исправления:**
-    - **1. Корректная передача переменной:** В `modules/skynet/menu.sh`, команда установки была изменена с `RESHALA_NO_AUTOSTART=1 ...` на `export RESHALA_NO_AUTOSTART=1; ...`. Это гарантирует, что переменная окружения сохраняется даже при выполнении через `sudo bash -c '...'`, и установочный скрипт больше не пытается запустить TUI.
+    - **1. Корректная передача переменной:** В `modules/skynet/menu.sh`, команда установки была изменена с `VPS_MANAGER_NO_AUTOSTART=1 ...` на `export VPS_MANAGER_NO_AUTOSTART=1; ...`. Это гарантирует, что переменная окружения сохраняется даже при выполнении через `sudo bash -c '...'`, и установочный скрипт больше не пытается запустить TUI.
     - **2. Восстановлена проверка версий:** В `modules/skynet/menu.sh` был подключен модуль `modules/core/self_update.sh` и добавлена недостающая функция-обертка `_skynet_is_local_newer`, что восстановило логику проверки необходимости обновления агента.
 
 **Статус:**
 - Теперь после установки агента неинтерактивная сессия корректно завершается.
-- Скрипт продолжает выполнение и немедленно инициирует **новую, интерактивную** сессию (`ssh -t`), которая, как и положено, автоматически запускает агент "Решалы" на удаленном сервере. Ошибка `TERM` устранена.
+- Скрипт продолжает выполнение и немедленно инициирует **новую, интерактивную** сессию (`ssh -t`), которая, как и положено, автоматически запускает агент "VPS Manager" на удаленном сервере. Ошибка `TERM` устранена.
 
 ### 2025-12-28, Part 4 – Исправление ошибки 'unbound variable' в модуле Шейпера трафика
 **Цель:** Устранить критическую ошибку `unbound variable: C_BLUE`, которая возникала при входе в меню "Шейпер трафика".
@@ -263,8 +263,8 @@ source "$SCRIPT_DIR/modules/core/dependencies.sh"
 - **Стандартизация системы отладки:**
   - **Проблема:** Отладочные сообщения были разбросаны по коду в виде `echo` и `set -x`, что мешало чистому выводу и усложняло отладку.
   - **Решение:**
-    - Все отладочные `echo` в `reshala.sh` заменены на хелпер `debug_log`.
-    - В `modules/core/common.sh` функция `debug_log` теперь является стандартом для вывода отладочной информации. Она управляется параметром `DEBUG_MODE` в `config/reshala.conf`.
+    - Все отладочные `echo` в `vps-manager.sh` заменены на хелпер `debug_log`.
+    - В `modules/core/common.sh` функция `debug_log` теперь является стандартом для вывода отладочной информации. Она управляется параметром `DEBUG_MODE` в `config/vps-manager.conf`.
     - В `WARP.md` добавлено правило, обязывающее использовать `debug_log` для всей отладочной информации.
 
 - **Реализация меню безопасности Skynet:**
@@ -295,7 +295,7 @@ source "$SCRIPT_DIR/modules/core/dependencies.sh"
 - **Внедрение управляемого режима отладки:**
   - **Проблема:** Отладочный вывод был жестко закодирован с помощью `echo`, что неудобно для включения/выключения.
   - **Решение:**
-    - В `config/reshala.conf` добавлена новая переменная `DEBUG_MODE="off"`.
+    - В `config/vps-manager.conf` добавлена новая переменная `DEBUG_MODE="off"`.
     - В `modules/core/common.sh` создана новая функция `debug_log()`, которая выводит сообщение в `stderr` только если `DEBUG_MODE` установлен в `on`.
     - Все временные отладочные `echo` были заменены на вызовы `debug_log`. Теперь отладку можно включать и выключать централизованно.
 
@@ -338,7 +338,7 @@ source "$SCRIPT_DIR/modules/core/dependencies.sh"
 
 - **Полный рефакторинг:**
   - **`menu_generator.sh`:** Модуль был полностью переписан с нуля. Код стал чище и подробно прокомментирован.
-  - **Все модули:** Абсолютно все модули, содержащие меню (`reshala.sh`, `skynet`, `diagnostics`, `local_care`, `security` и все их дочерние модули, `telegram`, и т.д.), были переведены на новый формат манифестов.
+  - **Все модули:** Абсолютно все модули, содержащие меню (`vps-manager.sh`, `skynet`, `diagnostics`, `local_care`, `security` и все их дочерние модули, `telegram`, и т.д.), были переведены на новый формат манифестов.
 
 **Статус:** Система меню проекта полностью перестроена. Она стала значительно быстрее, проще в отладке и расширении. Управление иерархией меню (перенос пунктов, изменение порядка) теперь выполняется редактированием одной строки в манифесте модуля.
 
@@ -404,8 +404,8 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
 
 ### High-level purpose of the project
 
-- "Решала" is a Bash-based TUI framework for managing single Linux servers and fleets of servers (Skynet):
-  - Entry point: `reshala.sh`.
+- "VPS Manager" is a Bash-based TUI framework for managing single Linux servers and fleets of servers (Skynet):
+  - Entry point: `vps-manager.sh`.
   - Targets Debian/Ubuntu servers, assumes root privileges.
   - Combines: system dashboard, maintenance tasks, Docker management, Remnawave panel/node detection, and Skynet remote control.
 
@@ -415,7 +415,7 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
 
 - Dashboard core (`modules/dashboard.sh`):
   - Uses a TTL-based cache for heavy system metrics, with base TTL `DASHBOARD_CACHE_TTL` (default ~25s) and separate widget TTL `DASHBOARD_WIDGET_CACHE_TTL` (default ~60s).
-  - Introduced a dedicated widget cache directory `WIDGET_CACHE_DIR=/tmp/reshala_widgets_cache` with its own TTL; old cache files are refreshed in the background.
+  - Introduced a dedicated widget cache directory `WIDGET_CACHE_DIR=/tmp/vps_manager_widgets_cache` with its own TTL; old cache files are refreshed in the background.
   - Added `DASHBOARD_LOAD_PROFILE` (`normal` / `light` / `ultra_light`):
     - The profile multiplies both TTLs (x1/x2/x4) so on LIGHT/ULTRA the dashboard recomputes data much less often.
   - Widget cache behaviour:
@@ -443,14 +443,14 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
   - Uses the shared `menu_header` helper (see below) to render a consistent header.
   - Adds explanations at the top of the menu about what the widget manager does.
   - Helper `_clear_widget_cache`:
-    - Implements safe cache cleanup: `rm -rf /tmp/reshala_widgets_cache/*` wrapped with messaging.
+    - Implements safe cache cleanup: `rm -rf /tmp/vps_manager_widgets_cache/*` wrapped with messaging.
   - Key `[c]` in the widget menu:
     - "🧹 Очистить кеш виджетов (обновить данные дашборда)".
     - Clears widget cache and informs the user that the dashboard will rebuild data on the next draw.
 
 **Status:**
 - Widget rendering, caching, alignment and load profiles are stable and non-blocking.
-- If you see stale/malformed widget data, first check `/tmp/reshala_widgets_cache` and the corresponding `.sh` in `plugins/dashboard_widgets`.
+- If you see stale/malformed widget data, first check `/tmp/vps_manager_widgets_cache` and the corresponding `.sh` in `plugins/dashboard_widgets`.
 
 ### Recent work on Docker diagnostics module
 
@@ -517,7 +517,7 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
   - `modules/skynet.sh::show_fleet_menu` — uses `menu_header` + explanation of fleet DB actions.
   - `modules/skynet.sh::_show_keys_menu` — uses `menu_header` + warning about private keys.
 - PARTIAL / SPECIAL CASES:
-  - `modules/dashboard.sh::show` — рисует основную панель статуса (дашборд), а не простое меню; использует свой особый заголовок в стиле "ИНСТРУМЕНТ «РЕШАЛА»" и отдельный вариант для `SKYNET_MODE`. Пока оставлен как есть, чтобы не ломать визуальный бренд.
+  - `modules/dashboard.sh::show` — рисует основную панель статуса (дашборд), а не простое меню; использует свой особый заголовок в стиле "ИНСТРУМЕНТ «VPS Manager»" и отдельный вариант для `SKYNET_MODE`. Пока оставлен как есть, чтобы не ломать визуальный бренд.
 - TODO (when touching these areas):
   - Любые новые или ещё не тронутые меню в других модулях (например, будущие подменю в `self_update.sh` или дополнительных диагностических модулях) сразу делать через `menu_header` + 1–2 строки пояснения.
 
@@ -532,7 +532,7 @@ This section is a running log for AI agents (e.g., WARP assistants) so they imme
   - All current widgets are intentionally lightweight, but adding more (e.g., top processes, firewall status, SSH bruteforce detector) should continue to respect the widget cache pattern and avoid heavy synchronous work.
 
 If you are an AI agent picking up work on this repo, start by reading:
-- `reshala.sh` (entrypoint + main menu routing).
+- `vps-manager.sh` (entrypoint + main menu routing).
 - `modules/common.sh` (colors, helpers, menu_header, logging).
 - `modules/dashboard.sh` + `plugins/dashboard_widgets/*` (current widget implementation).
 - `modules/diagnostics.sh` (especially Docker sections) and `modules/local_care.sh` (maintenance flows).
@@ -550,7 +550,7 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
 
 ### 2025-11-25 – Plan: Remnawave panel/node modules and certificate strategy
 
-- **Goal:** integrate Remnawave panel and nodes into Reshala as first-class modules, using Skynet for remote node installs and keeping full compatibility with the existing Remnawave installer logic.
+- **Goal:** integrate Remnawave panel and nodes into VPS Manager as first-class modules, using Skynet for remote node installs and keeping full compatibility with the existing Remnawave installer logic.
 - **Modules to create:**
   - `modules/remnawave_panel_node.sh` – installs panel + node on the current server (port of donor `installation()` / `install_remnawave()`): asks for panel/subscription/selfsteal domains, prepares `/opt/remnawave` (`.env`, `docker-compose.yml`, `nginx.conf`), generates/attaches certificates, registers superadmin, creates config profile + node + host via HTTP API, updates squads, starts docker and sets up a masking site.
   - `modules/remnawave_panel.sh` – installs only the panel on the current server (port of `installation_panel()`), including API-driven config profile/node/host bootstrap without a local node container.
@@ -564,7 +564,7 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
   - The donor script already supports two methods via certbot:
     - **Cloudflare API (DNS-01, wildcard)**.
     - **ACME HTTP-01 (один домен, без wildcard)**.
-  - In the new Reshala modules, при установке **ноды** (локально или через Skynet) пользователь будет явно выбирать:
+  - In the new VPS Manager modules, при установке **ноды** (локально или через Skynet) пользователь будет явно выбирать:
     - `[1]` «Нода будет использовать wildcard-сертификат панели (Cloudflare API)» – допустимо **только если** панель действительно настроена на Cloudflare API / wildcard.
     - `[2]` «Сгенерировать отдельный сертификат на этой ноде (ACME HTTP-01 или свой Cloudflare)`. 
   - Для варианта `[1]` (Cloudflare/wildcard):
@@ -701,7 +701,7 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
     - `modules/skynet/executor.sh`: Remote command execution.
 
 - **Core Updates:**
-  - `reshala.sh` updated to import `modules/core/common.sh` and use new module paths in `run_module` calls.
+  - `vps-manager.sh` updated to import `modules/core/common.sh` and use new module paths in `run_module` calls.
   - All `run_module` calls in `dashboard.sh` and `diagnostics.sh` updated to point to `core/state_scanner`.
 
 ### 2025-12-17 – Centralized Dependency Management
@@ -714,7 +714,7 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
   - `ensure_dependencies <list...>`: Bulk check for multiple dependencies.
 - **Integration:**
   - Sourced automatically in `modules/core/common.sh`, making it available to all core modules.
-  - `reshala.sh` now exports `SCRIPT_DIR` so child processes (like widgets) can source `common.sh`.
+  - `vps-manager.sh` now exports `SCRIPT_DIR` so child processes (like widgets) can source `common.sh`.
 - **Usage in Widgets:**
   - Widgets can now source `common.sh` and call `ensure_dependencies "curl" "jq"` to guarantee their environment is ready.
   - Example applied to `plugins/dashboard_widgets/01_crypto_price.sh`.
@@ -810,29 +810,29 @@ Then consult this Agent journal to understand the latest UX and behavior decisio
 
  ## Project standards (do not break) 
 
-These are core conventions and contracts for «Решала». When you change or extend the code, treat these as **constraints** – breaking them может поломать обновления, плагины или мышечную память пользователей.
+These are core conventions and contracts for «VPS Manager». When you change or extend the code, treat these as **constraints** – breaking them может поломать обновления, плагины или мышечную память пользователей.
 
 ### 1. Entry point, layout and config
 
 - **Entry point:**
-  - `reshala.sh` is the only supported entrypoint.
+  - `vps-manager.sh` is the only supported entrypoint.
   - It must continue to support:
-    - `sudo reshala` – normal interactive run.
-    - `bash reshala.sh install` – local install mode used by `install.sh`.
+    - `sudo vps-manager` – normal interactive run.
+    - `bash vps-manager.sh install` – local install mode used by `install.sh`.
 - **Script layout:**
   - `SCRIPT_DIR` is the root for all relative paths; do not hardcode absolute paths to repo files.
-  - Config lives in `config/reshala.conf`. New persistent knobs must go there and be accessed via `get_config_var` / `set_config_var`.
+  - Config lives in `config/vps-manager.conf`. New persistent knobs must go there and be accessed via `get_config_var` / `set_config_var`.
   - Shared logic lives in `modules/common.sh`. New cross-cutting helpers go here, not ad‑hoc in random modules.
 - **Install location and symlink:**
-  - `INSTALL_PATH` is defined in `config/reshala.conf` (default `/usr/local/bin/reshala`).
-  - On install/update, `/opt/reshala` is the canonical home of the code; do **not** change this without also updating `install.sh`, `self_update.sh` and docs.
+  - `INSTALL_PATH` is defined in `config/vps-manager.conf` (default `/usr/local/bin/vps-manager`).
+  - On install/update, `/opt/vps-manager` is the canonical home of the code; do **not** change this without also updating `install.sh`, `self_update.sh` and docs.
 
 ### 2. Privileges, OS support and external commands
 
 - **Target OS:**
   - Only Linux, primarily Debian/Ubuntu. Do not silently add logic that breaks on these distros.
 - **Root requirement:**
-  - `reshala.sh::main` enforces `EUID == 0`. Do not remove this check; most modules assume root.
+  - `vps-manager.sh::main` enforces `EUID == 0`. Do not remove this check; most modules assume root.
 - **Command execution:**
   - Always use `run_cmd` for system-level actions (apt, sysctl, service management, file chmod/chown, etc.).
   - Do **not** call `sudo` directly inside modules – `run_cmd` encapsulates sudo vs root.
@@ -842,7 +842,7 @@ These are core conventions and contracts for «Решала». When you change o
 ### 3. Logging and error reporting
 
 - **Logging contract:**
-  - `LOGFILE` is defined in `config/reshala.conf`. Do not hardcode another main log path.
+  - `LOGFILE` is defined in `config/vps-manager.conf`. Do not hardcode another main log path.
   - Use `log ...` for anything that should end up in the central log (installs, updates, errors, Skynet ops, speedtests, etc.).
 - **User-facing messages:**
   - Use `info`, `ok`, `warn`, `err` (wrappers over `printf_info`/`printf_ok`/`printf_warning`/`printf_error`) for messages to the user.
@@ -850,7 +850,7 @@ These are core conventions and contracts for «Решала». When you change o
 - **Debug messages (NEW STANDARD):**
   - All debug output **MUST** use the `debug_log "..."` helper from `modules/core/common.sh`.
   - Do **not** use `echo` or `set -x` for debugging.
-  - The output of `debug_log` is controlled by the `DEBUG_MODE="on"` flag in `config/reshala.conf` and is written to `stderr`.
+  - The output of `debug_log` is controlled by the `DEBUG_MODE="on"` flag in `config/vps-manager.conf` and is written to `stderr`.
 
 ### 4. Menu and UX style
 
@@ -871,7 +871,7 @@ These are core conventions and contracts for «Решала». When you change o
 - **Headers:**
   - Use `menu_header "..."` for menu headers instead of hand-written `printf` blocks with `╔/║/╚`.
   - Under the header, print 1–2 explanatory lines describing what the menu does and warn about destructive actions.
-  - Exception: the main dashboard header in `modules/dashboard.sh::show` ("ИНСТРУМЕНТ «РЕШАЛА» …" and SKYNET banner) – keep its look & feel.
+  - Exception: the main dashboard header in `modules/dashboard.sh::show` ("ИНСТРУМЕНТ «VPS Manager» …" and SKYNET banner) – keep its look & feel.
 - **Navigation:**
   - `[b]` / `[B]` is the standard "Назад" key in submenus.
   - The main menu uses `q/Q` to exit; do not overload `q` in submenus for unrelated actions.
@@ -890,7 +890,7 @@ These are core conventions and contracts for «Решала». When you change o
   - Must be **non-interactive**: no `read`, no infinite loops, no `sleep` in the hot path.
   - Output format: one or more lines of the form `Label : Value`. The dashboard will split on the first `:` and align columns.
   - Heavy network or disk work should be done quickly or behind the widget cache:
-    - Respect that `modules/dashboard.sh` will cache your output in `/tmp/reshala_widgets_cache/<widget>.cache` and may call you from a background job.
+    - Respect that `modules/dashboard.sh` will cache your output in `/tmp/vps_manager_widgets_cache/<widget>.cache` and may call you from a background job.
   - If your widget calls external APIs, handle timeouts and failures gracefully and output a human-readable error instead of crashing.
 - **Skynet plugins (`plugins/skynet_commands/*.sh`):
   - Are executed remotely on many hosts. They must:
@@ -911,13 +911,13 @@ These are core conventions and contracts for «Решала». When you change o
   - Internal Skynet plugins used for Remnawave node install are marked with `# SKYNET_HIDDEN: true` and are not shown in the `[c]` commands menu.
   - These plugins are invoked programmatically from Remnawave modules and receive a **narrow set** of env-vars: `SELFSTEAL_DOMAIN`, `NODE_PORT`, `NODE_SECRET_KEY`, `CERT_MODE` (all strictly for panel/node interaction).
 - **Remote agent:**
-  - Skynet relies on being able to deploy and run the same `reshala.sh` on remote servers via `SCRIPT_URL_RAW`.
+  - Skynet relies on being able to deploy and run the same `vps-manager.sh` on remote servers via `SCRIPT_URL_RAW`.
   - If you change the install/update protocol, update both local and remote sides (the bootstrap `install.sh`, `self_update.sh`, and the Skynet deployment logic) in sync.
 
 ### 7. Self-update and versioning
 
 - **Version string:**
-  - `readonly VERSION="vX.YZZ"` in `reshala.sh` is parsed by `self_update::check_for_updates` using a simple `grep 'readonly VERSION=' ... | cut -d'"' -f2`.
+  - `readonly VERSION="vX.YZZ"` in `vps-manager.sh` is parsed by `self_update::check_for_updates` using a simple `grep 'readonly VERSION=' ... | cut -d'"' -f2`.
   - Do not change this pattern (no extra quotes, no comments on the same line, etc.).
 - **Update flow:**
   - `check_for_updates` sets `UPDATE_AVAILABLE` and `LATEST_VERSION` and is called once before `show_main_menu`.
@@ -926,9 +926,9 @@ These are core conventions and contracts for «Решала». When you change o
 - **Uninstall:**
   - `uninstall_script` must remove:
     - the symlink at `INSTALL_PATH`,
-    - `/opt/reshala`,
+    - `/opt/vps-manager`,
     - `LOGFILE` and `FLEET_DATABASE_FILE` (if set),
-    - the `alias reshala='sudo reshala'` line from `/root/.bashrc`.
+    - the `alias vps-manager='sudo vps-manager'` line from `/root/.bashrc`.
 
 ### 8. Coding style and language
 
@@ -951,11 +951,11 @@ These are core conventions and contracts for «Решала». When you change o
 When adding new functionality:
 
 1. Decide **where** it belongs:
-   - Core orchestration? → `reshala.sh` + `modules/common.sh`.
+   - Core orchestration? → `vps-manager.sh` + `modules/common.sh`.
    - A new big feature? → new `modules/<feature>.sh` + `run_module` entry from the main menu.
    - A per-server action for Skynet? → `plugins/skynet_commands/NN_name.sh`.
    - A dashboard metric? → new `plugins/dashboard_widgets/NN_name.sh`.
-2. Wire any persistent settings through `config/reshala.conf` via `set_config_var`/`get_config_var`.
+2. Wire any persistent settings through `config/vps-manager.conf` via `set_config_var`/`get_config_var`.
 3. Use `menu_header` and `info/ok/warn/err` for all new menus and messages.
 4. Update this WARP Agent journal if you change UX, data formats, or cross-cutting behaviours (widgets, Skynet, self-update, etc.).
 
@@ -1009,11 +1009,11 @@ EOF
 
 **Goal:** Fulfill the user's request to thoroughly study the project and prepare for active development.
 
-- **Action:** I have conducted a comprehensive analysis of the entire "Решала" project codebase and documentation.
+- **Action:** I have conducted a comprehensive analysis of the entire "VPS Manager" project codebase and documentation.
 - **Process:**
   - I began by studying `WARP.md` to understand the project's high-level architecture, development history, and core standards.
   - I then performed a deep dive into the source code, focusing on:
-    - **Core Logic:** `reshala.sh` (entrypoint), `config/reshala.conf` (configuration), and `modules/core/common.sh` (shared utilities).
+    - **Core Logic:** `vps-manager.sh` (entrypoint), `config/vps-manager.conf` (configuration), and `modules/core/common.sh` (shared utilities).
     - **Modularity:** The module loading mechanism (`run_module`) and the metadata-driven menu generation (`docs/GUIDE_MODULES.md`).
     - **UI/Dashboard:** The non-blocking, cache-heavy implementation of `modules/ui/dashboard.sh`.
     - **Plugin Architecture:** The implementation of both dashboard widgets (`plugins/dashboard_widgets/`) and Skynet commands (`plugins/skynet_commands/`).

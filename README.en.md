@@ -5,48 +5,20 @@
 
 <a id="en"></a>
 
-# Reshala Tool 🚀
+# VPS Manager 🚀
 
-![Reshala logo](https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/main/static/awesome/reshala-logo.webp)
-
-<p align="center">
-  <br>
-  <strong>⚠️ ATTENTION ⚠️
-<br> 🚀 An important update for everyone!
-
-I am preparing to launch a new store where I will bring together all my projects and solutions. You will find both paid and completely FREE options there.
-
-⚠️ Due to this launch, I am discontinuing support and updates for the "Reshala" script.
-
-📦 What’s next:
-I will soon release a final update to the repository. I will include all relevant information directly within the script's code so you stay informed about changes and can smoothly transition to the new solutions.
-</strong>
-<br>
-<br>
-<em>Use this script at your own risk. Bugs and unpredictable behavior may occur.</em>
-<br>
-</p>
-
-### 🎯 THE BIG PICTURE
-
-**Reshala** (from Russian "the Solver") is my personal "problem solver" for the world of Linux servers, and I'm sharing it with you. I've been grinding like hell to build this tool and save myself, and you, from the daily grind. This isn't just a script; it's a complete TUI framework for managing a single server or an entire fleet.
-
-> **The philosophy is simple:** maximum automation, minimum routine. I built this so the server works for you, not the other way around.
+**VPS Manager** is a terminal UI for managing one or more Linux servers.
 
 ---
 
 ### ✨ KEY FEATURES
-
-I've spent a ton of time thinking through every aspect of server management and bundling the best practices into convenient modules.
-
-<br>
 
 #### 🌐 Skynet: Become the Master of Your Fleet
 > This is the holy grail and my main source of pride. Forget having 20 SSH windows open. Skynet is your single command center that turns a zoo of servers into an obedient army.
 >
 > -   **💥 Total Control:** Manage dozens of servers like they're one. Add, remove, run commands on all of them at once. You're the boss here.
 > -   **🚀 Teleport:** Instantly jump into any machine on your list. Keys? I'll handle that for you.
-> -   **🤖 Auto-Capture:** Pointed Skynet at a new server without Reshala? Not a problem. It will parachute in, install itself, and report back when it's ready for duty.
+> -   **🤖 Auto-Capture:** Pointed Skynet at a new server without VPS Manager? Not a problem. It will parachute in, install itself, and report back when it's ready for duty.
 > -   **🛠️ Smart Commands:** This ain't just `uptime`. I've sorted all commands into categories so you can surgically strike at problems: diagnostics, security, system.
 
 <br>
@@ -85,9 +57,9 @@ I've gathered a "must-have" toolkit for any public server, all in one place.
 #### 💿 Remnawave Lifecycle Management
 *Full control over the panel and its nodes*
 
-Reshala is Remnawave's best friend. I've automated everything I could.
+VPS Manager is Remnawave's best friend. I've automated everything I could.
 - **🚀 Quick Start:** Install the panel, a node, or both together in a few simple steps.
-- **🌐 Management via Skynet:** Install nodes on remote servers directly from the Reshala interface.
+- **🌐 Management via Skynet:** Install nodes on remote servers directly from the VPS Manager interface.
 - **📜 Everything at Hand:** Convenient access to logs, restarts, and installation management.
 
 <br>
@@ -106,7 +78,7 @@ Docker is a powerful tool, but it loves to eat up disk space. This module solves
 I'm constantly working on the project. Here's what I plan to implement in the near future:
 
 - **[ ] 💿 Remnawave Panel:** Installation, configuration, and management.
-- **[ ] 🤖 Bedolaga TG Bot:** Installation and configuration.
+- **[ ] 🤖 VPS Manager TG Bot:** Installation and configuration.
 - **[ ] 🚀 Full Telegram Integration:**
   - Manage servers and your fleet via commands in a Telegram bot.
   - Receive notifications about critical events (high load, Fail2Ban attacks, low disk space).
@@ -126,17 +98,12 @@ Once. Forever. Copy, paste, press Enter.
 
 ### Stable branch (main):
 ```bash
-wget -O install.sh https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/main/install.sh \
+wget -O install.sh https://raw.githubusercontent.com/Al3xanderMakunin/vps-manager-tui/main/install.sh \
   && bash install.sh \
-  && reshala
+  && vps-manager
 ```
 
-### Dev branch (dev) — **NOT for production**
-```bash
-wget -O install.sh https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnawave-Bedolaga/dev/install.sh \
-  && bash install.sh \
-  && reshala
-```
+For existing installations, see the [migration notes](docs/MIGRATIONS.md#переход-на-vps-manager).
 
 ---
 
@@ -144,18 +111,18 @@ wget -O install.sh https://raw.githubusercontent.com/DonMatteoVPN/Reshala-Remnaw
 
 Just type in your console:
 ```bash
-sudo reshala
+sudo vps-manager
 ```
 **If something goes wrong, remove traces of the failed installation:**
 ```bash
-rm -f /usr/local/bin/reshala && rm -rf /opt/reshala && rm -f install.sh
+rm -f /usr/local/bin/vps-manager && rm -rf /opt/vps-manager && rm -f install.sh
 ```
 
 ---
 
 ## 🧩 IF YOU WANT TO HACK ON THE CODE
 
-This README is for users. If you are a developer who wants to extend Reshala, start with these documents. The project has recently been updated to a modern **"Menu Manifest" architecture**, which makes adding new features simple and fast.
+This README is for users. If you are a developer who wants to extend VPS Manager, start with these documents. The project has recently been updated to a modern **"Menu Manifest" architecture**, which makes adding new features simple and fast.
 
 - **`docs/STYLE_GUIDE.md`** — **(Must Read!)** The single source of truth for coding style, UI conventions, and using internal helpers.
 - `docs/GUIDE_MODULES.md` – How to write new modules and integrate them into the menu.

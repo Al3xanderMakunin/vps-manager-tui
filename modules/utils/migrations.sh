@@ -1,5 +1,5 @@
 #!/bin/bash
-# modules/utils/migrations.sh - Движок критических обновлений и миграций Reshala
+# modules/utils/migrations.sh - Движок критических обновлений и миграций VPS Manager
 #
 # ══════════════════════════════════════════════════════════════════════════
 # 📖 ПРАВИЛА ДЛЯ РАЗРАБОТЧИКОВ (КАК ДОБАВИТЬ МИГРАЦИЮ):
@@ -16,7 +16,7 @@
 # ══════════════════════════════════════════════════════════════════════════
 
 MIGRATIONS_DIR="${SCRIPT_DIR}/modules/utils/migrations"
-MIGRATIONS_LOG="/etc/reshala/applied_migrations.log"
+MIGRATIONS_LOG="/etc/vps-manager/applied_migrations.log"
 
 # --- Вспомогательные функции движка ---
 
@@ -28,7 +28,7 @@ is_migration_applied() {
 
 register_migration() {
     local mig_id="$1"
-    mkdir -p "/etc/reshala"
+    mkdir -p "/etc/vps-manager"
     echo "$mig_id" >> "$MIGRATIONS_LOG"
 }
 

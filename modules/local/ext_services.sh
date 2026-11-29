@@ -24,7 +24,7 @@
 #                  КОНФИГУРАЦИЯ И ХРАНИЛИЩЕ                    #
 # ============================================================ #
 
-_EXT_DB_DIR="/etc/reshala/ext_services"
+_EXT_DB_DIR="/etc/vps-manager/ext_services"
 _EXT_DB_FILE="${_EXT_DB_DIR}/scripts.db"
 
 # Инициализирует директорию и файл БД при первом запуске

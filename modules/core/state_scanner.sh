@@ -22,16 +22,16 @@ WEB_SERVER="Не определён"
 # Флаг, чтобы не пересканировать Remnawave/бота на каждом кадре дашборда
 REMNA_STATE_SCANNED=0
 
-# НИЖЕ — портированная логика из старого install_reshala.sh
+# НИЖЕ — портированная логика из старого install_vps_manager.sh
 
-# Проверяет, относится ли имя контейнера к экосистеме Remnawave или к Решале
+# Проверяет, относится ли имя контейнера к экосистеме Remnawave или к VPS Manager
 _state_is_remnawave_container() {
     local name="$1"
     case "$name" in
         # Remnawave-экосистема (все варианты именования)
         remnawave-*|remnawave|remnanode*|remnawave_bot|tinyauth|support-*)
             return 0 ;;
-        # Решала VPN Gateway stack — не чужой, наш собственный сервис
+        # VPS Manager VPN Gateway stack — не чужой, наш собственный сервис
         vpn-gateway|vpn-edge-nginx|project_vpn-gateway|project_vpn-edge-nginx)
             return 0 ;;
         *)

@@ -51,8 +51,8 @@ temp_gwl=$(mktemp)
 if [[ -n "${GWL_B64:-}" ]]; then
     echo "$GWL_B64" | base64 -d > "$temp_gwl" 2>/dev/null || true
 fi
-if [[ -f "/etc/reshala/global-whitelist.txt" ]]; then
-    cat "/etc/reshala/global-whitelist.txt" >> "$temp_gwl"
+if [[ -f "/etc/vps-manager/global-whitelist.txt" ]]; then
+    cat "/etc/vps-manager/global-whitelist.txt" >> "$temp_gwl"
 fi
 
 if [[ -s "$temp_gwl" ]]; then
@@ -75,7 +75,7 @@ rm -f "$temp_gwl"
 ufw allow "$TARGET_SSH_PORT"/tcp comment 'SSH Port' >/dev/null
 ok "Порт SSH ($TARGET_SSH_PORT) открыт."
 
-# Основной порт для VPN (стандарт Reshala)
+# Основной порт для VPN (стандарт VPS Manager)
 ufw allow 443/tcp comment 'VPN/HTTPS' >/dev/null
 ufw allow 443/udp comment 'VPN/UDP' >/dev/null
 ok "Порты 443 TCP/UDP (VPN) открыты."
@@ -86,8 +86,8 @@ if command -v docker &>/dev/null; then
     iface=$(ip -o -4 route show to default 2>/dev/null | awk '{print $5}' | head -1)
     iface=${iface:-eth0}
     after_rules="/etc/ufw/after.rules"
-    marker_start="# --- НАЧАЛО: Reshala Docker UFW Fix ---"
-    marker_end="# --- КОНЕЦ: Reshala Docker UFW Fix ---"
+    marker_start="# --- НАЧАЛО: VPS Manager Docker UFW Fix ---"
+    marker_end="# --- КОНЕЦ: VPS Manager Docker UFW Fix ---"
     
     # Чистим старое
     sed -i "/${marker_start}/,/${marker_end}/d" "$after_rules"

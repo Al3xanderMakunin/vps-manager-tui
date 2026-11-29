@@ -52,10 +52,10 @@ _apply_bbr() {
     local preferred_cc="bbr"; [[ $(sysctl net.ipv4.tcp_available_congestion_control 2>/dev/null) == *"bbr2"* ]] && preferred_cc="bbr2"
     local preferred_qdisc="fq"; [[ "$cake_available" == "true" ]] && preferred_qdisc="cake"
     
-    local CONFIG_SYSCTL="/etc/sysctl.d/99-reshala-boost.conf"
+    local CONFIG_SYSCTL="/etc/sysctl.d/99-vps-manager-boost.conf"
     printf_info "✍️  Устанавливаю новые, пиздатые настройки..."
     run_cmd tee "$CONFIG_SYSCTL" >/dev/null <<EOF
-# === КОНФИГ «ФОРСАЖ» ОТ РЕШАЛЫ — НЕ ТРОГАТЬ ===
+# === КОНФИГ «ФОРСАЖ» ОТ VPS Manager — НЕ ТРОГАТЬ ===
 net.core.default_qdisc = ${preferred_qdisc}
 net.ipv4.tcp_congestion_control = ${preferred_cc}
 net.ipv4.tcp_fastopen = 3
@@ -122,7 +122,7 @@ _run_system_update() {
         printf_error "ОШИБКА ОБНОВЛЕНИЯ! Похоже, твоя версия ОС устарела (EOL)."
         if ask_yes_no "🚑 Применить лечение (переключиться на архивные репозитории)? (y/n): " "n"; then
             log "Запуск процедуры EOL Fix..."
-            local backup_dir="/var/backups/reshala_apt_$(date +%F)"
+            local backup_dir="/var/backups/vps_manager_apt_$(date +%F)"
             printf_info "Делаю бэкап конфигов в ${backup_dir}..." ; run_cmd mkdir -p "$backup_dir"; run_cmd cp /etc/apt/sources.list "$backup_dir/"
             printf_info "🔧 Исправляю адреса серверов..."; run_cmd sed -i -r 's/([a-z]{2}\.)?archive.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list; run_cmd sed -i -r 's/security.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list
             printf_info "Пробую обновиться снова с архивных репозиториев..."
@@ -138,7 +138,7 @@ _run_system_update() {
     wait_for_enter
 }
 
-_process_and_display_speed_results() { local dl_mbps="$1"; local ul_mbps="$2"; local ping_ms="$3"; local url="$4"; echo "══════════════════════════════════════════════════"; if [[ -n "$ping_ms" ]]; then LC_NUMERIC=C printf "   %bPING:%b      %.2f ms\n" "${C_GRAY}" "${C_RESET}" "$ping_ms"; fi; printf "   %bСКАЧКА:%b    %s Mbit/s\n" "${C_GREEN}" "${C_RESET}" "$dl_mbps"; printf "   %bОТДАЧА:%b    %s Mbit/s\n" "${C_CYAN}" "${C_RESET}" "$ul_mbps"; echo "══════════════════════════════════════════════════"; if [[ -n "$url" ]]; then echo "   🔗 Линк на результат: $url"; fi; log "Speedtest: DL=${dl_mbps}, UL=${ul_mbps}, Ping=${ping_ms:-N/A}"; local clean_ul_int; clean_ul_int=$(echo "$ul_mbps" | cut -d'.' -f1); if [[ "$clean_ul_int" =~ ^[0-9]+$ ]] && [ "$clean_ul_int" -gt 0 ]; then local capacity; capacity=$(_calculate_vpn_capacity "$ul_mbps"); set_config_var "LAST_UPLOAD_SPEED" "$clean_ul_int"; set_config_var "LAST_VPN_CAPACITY" "$capacity"; printf "\n%b💎 ВЕРДИКТ РЕШАЛЫ:%b\n" "${C_BOLD}" "${C_RESET}"; printf "   С таким каналом эта нода потянет примерно: %b%s юзеров%b\n" "${C_GREEN}" "$capacity" "${C_RESET}"; echo "   (Результат сохранён для главного меню/дашборда)"; fi; }
+_process_and_display_speed_results() { local dl_mbps="$1"; local ul_mbps="$2"; local ping_ms="$3"; local url="$4"; echo "══════════════════════════════════════════════════"; if [[ -n "$ping_ms" ]]; then LC_NUMERIC=C printf "   %bPING:%b      %.2f ms\n" "${C_GRAY}" "${C_RESET}" "$ping_ms"; fi; printf "   %bСКАЧКА:%b    %s Mbit/s\n" "${C_GREEN}" "${C_RESET}" "$dl_mbps"; printf "   %bОТДАЧА:%b    %s Mbit/s\n" "${C_CYAN}" "${C_RESET}" "$ul_mbps"; echo "══════════════════════════════════════════════════"; if [[ -n "$url" ]]; then echo "   🔗 Линк на результат: $url"; fi; log "Speedtest: DL=${dl_mbps}, UL=${ul_mbps}, Ping=${ping_ms:-N/A}"; local clean_ul_int; clean_ul_int=$(echo "$ul_mbps" | cut -d'.' -f1); if [[ "$clean_ul_int" =~ ^[0-9]+$ ]] && [ "$clean_ul_int" -gt 0 ]; then local capacity; capacity=$(_calculate_vpn_capacity "$ul_mbps"); set_config_var "LAST_UPLOAD_SPEED" "$clean_ul_int"; set_config_var "LAST_VPN_CAPACITY" "$capacity"; printf "\n%b💎 ВЕРДИКТ VPS Manager:%b\n" "${C_BOLD}" "${C_RESET}"; printf "   С таким каналом эта нода потянет примерно: %b%s юзеров%b\n" "${C_GREEN}" "$capacity" "${C_RESET}"; echo "   (Результат сохранён для главного меню/дашборда)"; fi; }
 _get_cpu_load_percent() {
     local cpu_line1 cpu_line2
     cpu_line1=$(grep '^cpu ' /proc/stat)

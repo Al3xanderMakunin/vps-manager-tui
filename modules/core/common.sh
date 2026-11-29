@@ -415,7 +415,7 @@ validate_port() {
 # ============================================================ #
 # API Глобального Белого Списка (Global Whitelist)
 #
-# Файл: /etc/reshala/global-whitelist.txt
+# Файл: /etc/vps-manager/global-whitelist.txt
 # Менеджер: modules/security/whitelist_manager.sh
 #
 # Доступные функции (после source whitelist_manager.sh):
@@ -477,19 +477,19 @@ find_log_file() {
             if run_cmd test -f "/var/log/ufw.log" 2>/dev/null; then echo "/var/log/ufw.log"
             elif run_cmd test -f "/var/log/kern.log" 2>/dev/null; then echo "/var/log/kern.log"
             elif run_cmd test -f "/var/log/syslog" 2>/dev/null; then echo "/var/log/syslog"
-            else run_cmd sh -c "journalctl -k --no-pager | grep '\[UFW BLOCK\]' | tail -n 1000 > /tmp/reshala_ufw.log" 2>/dev/null; echo "/tmp/reshala_ufw.log"
+            else run_cmd sh -c "journalctl -k --no-pager | grep '\[UFW BLOCK\]' | tail -n 1000 > /tmp/vps_manager_ufw.log" 2>/dev/null; echo "/tmp/vps_manager_ufw.log"
             fi
             ;;
         auth)
             if run_cmd test -f "/var/log/auth.log" 2>/dev/null; then echo "/var/log/auth.log"
             elif run_cmd test -f "/var/log/secure" 2>/dev/null; then echo "/var/log/secure"
-            else run_cmd journalctl -t sshd | tail -n 100 > /tmp/reshala_auth.log; echo "/tmp/reshala_auth.log"
+            else run_cmd journalctl -t sshd | tail -n 100 > /tmp/vps_manager_auth.log; echo "/tmp/vps_manager_auth.log"
             fi
             ;;
         kernel)
             if run_cmd test -f "/var/log/kern.log" 2>/dev/null; then echo "/var/log/kern.log"
             elif run_cmd test -f "/var/log/syslog" 2>/dev/null; then echo "/var/log/syslog"
-            else run_cmd dmesg | tail -n 100 > /tmp/reshala_kern.log; echo "/tmp/reshala_kern.log"
+            else run_cmd dmesg | tail -n 100 > /tmp/vps_manager_kern.log; echo "/tmp/vps_manager_kern.log"
             fi
             ;;
     esac
@@ -514,7 +514,7 @@ ensure_package() {
 set_config_var() {
     local key="$1"
     local value="$2"
-    local config_file="${SCRIPT_DIR}/config/reshala.conf"
+    local config_file="${SCRIPT_DIR}/config/vps-manager.conf"
     if grep -q "^${key}=" "$config_file" 2>/dev/null; then
         sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$config_file"
     else
@@ -524,7 +524,7 @@ set_config_var() {
 
 get_config_var() {
     local key="$1"
-    local config_file="${SCRIPT_DIR}/config/reshala.conf"
+    local config_file="${SCRIPT_DIR}/config/vps-manager.conf"
     if [ -f "$config_file" ]; then
         grep "^${key}=" "$config_file" 2>/dev/null | cut -d'=' -f2- | sed 's/"//g'
     fi

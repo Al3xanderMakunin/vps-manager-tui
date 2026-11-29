@@ -5,8 +5,8 @@ set -euo pipefail
 # Единый управляющий модуль VPN Gateway.
 #
 # Назначение:
-# - работать как самостоятельная интерактивная "решала";
-# - работать как встраиваемый модуль для Reshala-Remnawave-Bedolaga.
+# - работать как самостоятельная интерактивная "VPS Manager";
+# - работать как встраиваемый модуль для VPS Manager.
 #
 # Подход:
 # - единая точка входа;
@@ -187,7 +187,7 @@ usage() {
   <команда>            Запуск конкретного action
 
 Флаги:
-  --non-interactive    Запрет интерактивных вопросов (для встраивания в решалу)
+  --non-interactive    Запрет интерактивных вопросов (для встраивания в VPS Manager)
   --yes                Подтверждение для action uninstall
   --yes-purge          Подтверждение для action uninstall-purge
   -h, --help           Показать справку
@@ -204,7 +204,7 @@ usage() {
   uninstall            Реальное удаление (нужен --yes в non-interactive)
   uninstall-purge      Реальное удаление + purge (нужен --yes-purge в non-interactive)
   status               Статус docker-compose сервисов
-  manifest             Технический манифест модуля для внешней решалы
+  manifest             Технический манифест модуля для внешней VPS Manager
   list-actions         Список action-имен для внешнего диспетчера
   help                 Показать эту справку
 EOF

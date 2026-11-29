@@ -20,7 +20,7 @@ printf_err()   { printf "%b[✗] %b%b\n" "${C_RED}" "$*" "${C_RESET}"; }
 printf_info()  { printf "%b[i] %b%b\n" "${C_GRAY}" "$*" "${C_RESET}"; }
 
 echo -e "${C_CYAN}${C_BOLD}╔══════════════════════════════════════════════════════════════════════════════╗${C_RESET}"
-echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_YELLOW}${C_BOLD}🔬  ПРОФЕССИОНАЛЬНАЯ ДИАГНОСТИКА: 🛡️  МАСКИРОВЩИК ЛЕНДИНГА BEDOLAGA${C_RESET}   ${C_CYAN}${C_BOLD}║${C_RESET}"
+echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_YELLOW}${C_BOLD}🔬  ПРОФЕССИОНАЛЬНАЯ ДИАГНОСТИКА: 🛡️  МАСКИРОВЩИК ЛЕНДИНГА VPS Manager${C_RESET}   ${C_CYAN}${C_BOLD}║${C_RESET}"
 echo -e "${C_CYAN}${C_BOLD}╚══════════════════════════════════════════════════════════════════════════════╝${C_RESET}"
 
 # Шаг 0: Проверка и создание виртуального окружения
@@ -62,7 +62,7 @@ else
   echo "   2. Если вы изменяли файлы в папке app/, возможно, была допущена ошибка."
   echo "      Вы можете вернуть оригинальный код команды через git:"
   echo "      git checkout app/"
-  echo "   3. Попробуйте сбросить конфигурацию или запустить перенастройку из меню Решалы."
+  echo "   3. Попробуйте сбросить конфигурацию или запустить перенастройку из меню VPS Manager."
 fi
 
 # Шаг 2: Компиляция файлов Python (Синтаксический анализ)
@@ -107,7 +107,7 @@ if command -v docker &>/dev/null; then
     local_nginx_active=1
   fi
 
-  persist_inj="/etc/reshala-bedolaga/nginx_injection.env"
+  persist_inj="/etc/vps-manager-gateway/nginx_injection.env"
   if [[ -f "$persist_inj" ]]; then
     saved_type=$(grep '^NGINX_TYPE=' "$persist_inj" | cut -d= -f2-)
     if [[ "$saved_type" == "host:nginx" ]]; then
@@ -136,7 +136,7 @@ fi
 if [[ $GW_RUNNING -eq 0 ]]; then
   echo -e "\n${C_YELLOW}${C_BOLD}💡 Рекомендация по решению:${C_RESET}"
   echo "   Контейнер ядра шлюза остановлен. Для его запуска выполните:"
-  echo "   Пункт 3 меню Решалы (Перезапуск стека) или Пункт 1/2 (Мастер настройки)."
+  echo "   Пункт 3 меню VPS Manager (Перезапуск стека) или Пункт 1/2 (Мастер настройки)."
 fi
 
 # Шаг 4: Тест сетевого отклика веб-сервера (Smoke Test)
@@ -180,7 +180,7 @@ PY
   HTTPS_PORT="${CFG_VALUES[2]:-443}"
 
   if [[ -n "$DOMAIN" && "$DOMAIN" != "vpn.example.com" ]]; then
-    persist_inj="/etc/reshala-bedolaga/nginx_injection.env"
+    persist_inj="/etc/vps-manager-gateway/nginx_injection.env"
     INJECTION_ACTIVE=0
     if [[ -f "$persist_inj" ]]; then
       INJECTION_ACTIVE=1
@@ -252,7 +252,7 @@ PY
           if [[ $SSL_STATUS -eq 60 || $SSL_STATUS -eq 51 ]]; then
             echo -e "   ${C_YELLOW}💡 Подсказка:${C_RESET} Скорее всего, используется самоподписанный (mock) сертификат"
             echo -e "                 или имя домена не совпадает с сертификатом."
-            echo -e "                 Запустите пункт [6] меню Решалы для выпуска реального сертификата Let's Encrypt!"
+            echo -e "                 Запустите пункт [6] меню VPS Manager для выпуска реального сертификата Let's Encrypt!"
           else
             echo -e "   ${C_YELLOW}💡 Подсказка:${C_RESET} Ошибка SSL: $SSL_RESP"
           fi
@@ -304,7 +304,7 @@ PY
           printf_err "Ошибка валидации SSL-сертификата (код curl: ${SSL_STATUS})."
           if [[ $SSL_STATUS -eq 60 || $SSL_STATUS -eq 51 ]]; then
             echo -e "   ${C_YELLOW}💡 Подсказка:${C_RESET} Используется самоподписанный (mock) сертификат."
-            echo -e "                 Запустите пункт [6] меню Решалы для выпуска реального сертификата Let's Encrypt!"
+            echo -e "                 Запустите пункт [6] меню VPS Manager для выпуска реального сертификата Let's Encrypt!"
           else
             echo -e "   ${C_YELLOW}💡 Подсказка:${C_RESET} Ошибка SSL: $SSL_RESP"
           fi
@@ -322,7 +322,7 @@ PY
         echo "      (например, Apache или другим Nginx на хосте). Проверить занятость портов:"
         echo "      netstat -tulpn | grep -E '${HTTP_PORT}|${HTTPS_PORT}'"
         echo "   2. Проверьте логи Nginx:"
-        echo "      В меню Решалы выберите пункт 4 (Статус и журналы)"
+        echo "      В меню VPS Manager выберите пункт 4 (Статус и журналы)"
         echo "   3. Если домен '${DOMAIN}' только что куплен, DNS A-запись могла ещё не обновиться."
       fi
     fi

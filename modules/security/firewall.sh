@@ -356,7 +356,7 @@ _firewall_add_rule() {
                 if ask_yes_no "Открыть порт ${port} только для IP ${ip}?"; then
                     run_cmd ufw allow from "$ip" to any port "$port" comment "Manual Rule"
                     # Если фикс докера применен, добавляем и в route только если порт в докере
-                    if grep -q "Reshala Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
+                    if grep -q "VPS Manager Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
                         if docker ps --format "{{.Ports}}" 2>/dev/null | grep -oE "0.0.0.0:${port}" >/dev/null; then
                             run_cmd ufw route allow from "$ip" to any port "$port" comment "Docker Sync" >/dev/null 2>&1 || true
                         fi
@@ -369,7 +369,7 @@ _firewall_add_rule() {
                 if ask_yes_no "Открыть порт ${port} для всех?"; then
                     run_cmd ufw allow "$port" comment "Manual Rule"
                     # Если фикс докера применен, добавляем и в route только если порт в докере
-                    if grep -q "Reshala Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
+                    if grep -q "VPS Manager Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
                         if docker ps --format "{{.Ports}}" 2>/dev/null | grep -oE "0.0.0.0:${port}" >/dev/null; then
                             run_cmd ufw route allow "$port" comment "Docker Sync" >/dev/null 2>&1 || true
                         fi
@@ -393,7 +393,7 @@ _firewall_add_rule() {
                 run_cmd ufw allow from "$ip" comment "Manual Whitelist"
                 
                 # 2. Docker Route (если фикс применен)
-                if grep -q "Reshala Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
+                if grep -q "VPS Manager Docker UFW Fix" /etc/ufw/after.rules 2>/dev/null; then
                     run_cmd ufw route allow from "$ip" comment "Docker Sync Whitelist" >/dev/null 2>&1 || true
                 fi
                 
@@ -467,8 +467,8 @@ _firewall_delete_rule() {
 #            ANTI-DDOS ЛИМИТЫ (CONN/RATE в before.rules)       #
 # ============================================================ #
 
-ANTIDDOS_MARKER_START="# --- НАЧАЛО: Reshala Anti-DDoS ---"
-ANTIDDOS_MARKER_END="# --- КОНЕЦ: Reshala Anti-DDoS ---"
+ANTIDDOS_MARKER_START="# --- НАЧАЛО: VPS Manager Anti-DDoS ---"
+ANTIDDOS_MARKER_END="# --- КОНЕЦ: VPS Manager Anti-DDoS ---"
 
 _firewall_antiddos_menu() {
     while true; do
@@ -571,15 +571,15 @@ with open(rules_file, 'r') as f:
     content = f.read()
 
 block = f"""
-{wl}# --- НАЧАЛО: Reshala Anti-DDoS ---
+{wl}# --- НАЧАЛО: VPS Manager Anti-DDoS ---
 # CONN limit: max {conn} connections per IP
 -A ufw-before-input -p tcp --syn -m connlimit --connlimit-above {conn} --connlimit-mask 32 -j DROP
 # RATE limit: max {rate} packets/sec per IP
--A ufw-before-input -p tcp -m hashlimit --hashlimit-above {rate}/sec --hashlimit-burst {int(int(rate)*2)} --hashlimit-mode srcip --hashlimit-name reshala_rate -j DROP
+-A ufw-before-input -p tcp -m hashlimit --hashlimit-above {rate}/sec --hashlimit-burst {int(int(rate)*2)} --hashlimit-mode srcip --hashlimit-name vps_manager_rate -j DROP
 # ICMP flood protection
 -A ufw-before-input -p icmp --icmp-type echo-request -m limit --limit 1/s --limit-burst 4 -j ACCEPT
 -A ufw-before-input -p icmp --icmp-type echo-request -j DROP
-# --- КОНЕЦ: Reshala Anti-DDoS ---
+# --- КОНЕЦ: VPS Manager Anti-DDoS ---
 """
 
 target = ':ufw-before-input - [0:0]'
@@ -609,7 +609,7 @@ _antiddos_remove_block() {
 import re
 with open('/etc/ufw/before.rules', 'r') as f:
     content = f.read()
-content = re.sub(r'\n# --- НАЧАЛО: Reshala Anti-DDoS ---.*?# --- КОНЕЦ: Reshala Anti-DDoS ---\n', '', content, flags=re.DOTALL)
+content = re.sub(r'\n# --- НАЧАЛО: VPS Manager Anti-DDoS ---.*?# --- КОНЕЦ: VPS Manager Anti-DDoS ---\n', '', content, flags=re.DOTALL)
 # Also remove whitelist entries above it
 content = re.sub(r'# Whitelist: [^\n]+\n-A ufw-before-input -s [^\n]+ -j ACCEPT\n', '', content)
 with open('/etc/ufw/before.rules', 'w') as f:
@@ -638,8 +638,8 @@ _firewall_fix_docker_ufw() {
     # 2. Добавляем правила в /etc/ufw/after.rules для DOCKER-USER chain
     # Эти правила выживают после ufw reset и не затрагиваются обычными правилами UFW
     local after_rules="/etc/ufw/after.rules"
-    local marker_start="# --- НАЧАЛО: Reshala Docker UFW Fix ---"
-    local marker_end="# --- КОНЕЦ: Reshala Docker UFW Fix ---"
+    local marker_start="# --- НАЧАЛО: VPS Manager Docker UFW Fix ---"
+    local marker_end="# --- КОНЕЦ: VPS Manager Docker UFW Fix ---"
 
     # Определяем имя основного интерфейса
     local iface

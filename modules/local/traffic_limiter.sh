@@ -32,14 +32,14 @@ source "$SCRIPT_DIR/modules/security/whitelist_manager.sh"
 # ============================================================ #
 
 readonly TL_MODULE_VERSION="3.2 (HighLoad)"
-readonly TL_CONFIG_DIR="/etc/reshala/traffic_limiter"
+readonly TL_CONFIG_DIR="/etc/vps-manager/traffic_limiter"
 readonly TL_BPF_SRC_PATH="${SCRIPT_DIR}/modules/local/shaper.bpf.c"
 readonly TL_BPF_OBJ_PATH="${TL_CONFIG_DIR}/shaper.bpf.o"
-readonly TL_CTRL_PY_PATH="${SCRIPT_DIR}/modules/local/reshala_ctrl.py"
-readonly TL_SERVICE_NAME="reshala-traffic-limiter.service"
+readonly TL_CTRL_PY_PATH="${SCRIPT_DIR}/modules/local/vps_manager_ctrl.py"
+readonly TL_SERVICE_NAME="vps-manager-traffic-limiter.service"
 readonly TL_SERVICE_PATH="/etc/systemd/system/${TL_SERVICE_NAME}"
-readonly TL_OLD_APPLY_SCRIPT="/usr/local/bin/reshala-traffic-limiter-apply.sh"
-readonly TL_BPF_PIN_DIR="/sys/fs/bpf/reshala"
+readonly TL_OLD_APPLY_SCRIPT="/usr/local/bin/vps-manager-traffic-limiter-apply.sh"
+readonly TL_BPF_PIN_DIR="/sys/fs/bpf/vps-manager"
 
 # Глобальные переменные
 IFACE=""
@@ -339,7 +339,7 @@ _tl_show_speed_reference() {
 
 _tl_show_shaper_intro() {
     echo -e "  ${C_CYAN}╔══════════════════════════════════════════════════════════╗${C_RESET}"
-    echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}⚡ Reshala eBPF Traffic Shaper v3.2 (HighLoad)${C_RESET}"
+    echo -e "  ${C_CYAN}║${C_RESET}  ${C_YELLOW}⚡ VPS Manager eBPF Traffic Shaper v3.2 (HighLoad)${C_RESET}"
     echo -e "  ${C_CYAN}╠══════════════════════════════════════════════════════════╣${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  ${C_GRAY}Что это?${C_RESET}"
     echo -e "  ${C_CYAN}║${C_RESET}  Ограничитель скорости на базе ${C_YELLOW}eBPF + EDT${C_RESET} (Linux ядро)"
@@ -730,7 +730,7 @@ _tl_generate_ebpf_service_file() {
 
     cat <<EOF
 [Unit]
-Description=Reshala eBPF Traffic Limiter (Multi-Rule)
+Description=VPS Manager eBPF Traffic Limiter (Multi-Rule)
 After=network.target network-online.target
 Wants=network-online.target
 
@@ -775,7 +775,7 @@ ExecStartPre=/bin/bash -c '\
 
 # === ВОССТАНОВЛЕНИЕ ПРАВИЛ И БЕЛОГО СПИСКА ===
 ExecStart=${python_path} ${TL_CTRL_PY_PATH} --pin-dir ${PIN_MAPS} --rules-file ${TL_CONFIG_DIR}/rules.json restore
-ExecStartPost=-${python_path} ${TL_CTRL_PY_PATH} --pin-dir ${PIN_MAPS} whitelist-sync --file ${TL_CONFIG_DIR}/whitelist.txt /etc/reshala/global-whitelist.txt
+ExecStartPost=-${python_path} ${TL_CTRL_PY_PATH} --pin-dir ${PIN_MAPS} whitelist-sync --file ${TL_CONFIG_DIR}/whitelist.txt /etc/vps-manager/global-whitelist.txt
 
 # === ОСТАНОВКА ===
 ExecStop=-/bin/bash -c "${rm_path} -rf ${TL_BPF_PIN_DIR}/*"
@@ -850,7 +850,7 @@ _tl_edit_whitelist() {
     clear; menu_header "🛡️ Белый список (Whitelist)"
     
     local whitelist_file="${TL_CONFIG_DIR}/whitelist.txt"
-    local global_file="/etc/reshala/global-whitelist.txt"
+    local global_file="/etc/vps-manager/global-whitelist.txt"
     mkdir -p "${TL_CONFIG_DIR}"
 
     # --- УМНОЕ ПРЕДЛОЖЕНИЕ ГЛОБАЛЬНОГО СПИСКА ---

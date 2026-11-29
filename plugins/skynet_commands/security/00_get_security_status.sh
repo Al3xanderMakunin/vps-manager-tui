@@ -38,7 +38,7 @@ else
 fi
 
 # Kernel Hardening
-if [[ -f "/etc/sysctl.d/99-reshala-hardening.conf" ]]; then
+if [[ -f "/etc/sysctl.d/99-vps-manager-hardening.conf" ]]; then
     if sysctl -n net.ipv4.tcp_syncookies | grep -q "1"; then
         echo "KERNEL_STATUS=applied"
     else
