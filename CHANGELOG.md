@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0](https://github.com/Al3xanderMakunin/vps-manager-tui/compare/v1.0.0...v1.1.0) (2026-11-29)
+
+
+### Features
+
+* добавить интеграцию с Telegram-ботом ([4db7ff9](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/4db7ff9187384c368d3f6764df971f8dd507d212))
+* добавить пользовательские Bash-скрипты по ссылке ([9c2348b](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/9c2348b8c62b0214276315f535a4bda47ee9dacc))
+* уведомлять в Telegram о новых релизах ([7c11ead](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/7c11eadc1fdd846ce4b6e7d035275bd161003c67))
+
+
+### Bug Fixes
+
+* добавить выход из главного меню по Ctrl+C и Ctrl+D ([e3785cb](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/e3785cb3969a873afc11d48ee91023866f241197))
+* привязать обновления VPS Manager к релизам ([798496c](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/798496c9c6eb8580b56bab1c15b8f95ce866faa1))
+* убрать из меню пункты в разработке ([d10730c](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/d10730c86478151ae362f0661e1b4edcf788a363))
+* убрать прощальную фразу при выходе ([cdafcfc](https://github.com/Al3xanderMakunin/vps-manager-tui/commit/cdafcfca5b163b639667d53c7bc28c30f15e0b95))
+
 ## 1.0.0 (2026-11-29)
 
 
