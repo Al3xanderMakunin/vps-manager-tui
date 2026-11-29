@@ -8,6 +8,7 @@ import (
 	"unicode"
 
 	"charm.land/bubbles/v2/list"
+	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
@@ -43,6 +44,7 @@ type model struct {
 	log           *logView
 	maintenance   *maintenanceView
 	diagnostics   *diagnosticsView
+	memory        *viewport.Model
 	width, height int
 }
 
@@ -151,6 +153,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 		m.list.SetSize(msg.Width, max(4, msg.Height-5))
 		m.scenarios.SetSize(msg.Width, max(4, msg.Height-5))
+		if m.memory != nil {
+			m.memory.SetWidth(max(1, msg.Width))
+			m.memory.SetHeight(max(1, msg.Height-3))
+		}
 		if m.diagnostics != nil {
 			m.diagnostics.viewport.SetWidth(max(1, msg.Width))
 			m.diagnostics.viewport.SetHeight(max(1, msg.Height-3))
@@ -220,6 +226,19 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.memory != nil {
+			switch msg.String() {
+			case "esc":
+				m.memory = nil
+			case "r":
+				m.refreshMemory()
+			default:
+				next, cmd := m.memory.Update(msg)
+				*m.memory = next
+				return m, cmd
+			}
+			return m, nil
 		}
 		if m.diagnostics != nil {
 			return m, m.updateDiagnostics(msg)
@@ -330,6 +349,10 @@ func (m *model) View() tea.View {
 	}
 	if m.maintenance != nil {
 		content = m.maintenance.view(m.lang)
+	}
+	if m.memory != nil {
+		content = m.lang.text("ОЗУ и swap", "RAM and swap") + "\n" + m.memory.View() +
+			m.lang.text("\n↑/↓ прокрутка  r обновить  Esc назад", "\n↑/↓ scroll  r refresh  Esc back")
 	}
 	if m.diagnostics != nil {
 		content = m.diagnostics.view(m.lang)
